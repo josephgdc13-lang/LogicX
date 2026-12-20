@@ -54,6 +54,7 @@ function Pill({ children, color = C.blue }) {
 export default function App() {
   const [screen, setScreen] = useState('chat');
   const [chats, setChats] = useState([]);
+  const [loaded, setLoaded] = useState(false);
   const [chatId, setChatId] = useState(null);
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState('');
@@ -68,13 +69,14 @@ export default function App() {
         const saved = raw ? JSON.parse(raw) : [];
         if (Array.isArray(saved)) setChats(saved);
       } catch { setChats([]); }
+      finally { setLoaded(true); }
       checkService();
     })();
   }, []);
 
   useEffect(() => {
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(chats)).catch(() => {});
-  }, [chats]);
+    if (loaded) AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(chats)).catch(() => {});
+  }, [chats, loaded]);
 
   useEffect(() => {
     if (messages.length) listRef.current?.scrollToEnd?.({ animated: true });
