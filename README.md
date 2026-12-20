@@ -7,7 +7,7 @@ A small cross-platform AI chat app with a Node.js API. The mobile app is built w
 1. Connect the private GitHub repository to Render using the Git deployment credentials in Render account settings.
 2. Create a Blueprint from this repository and select the free web-service plan only.
 3. Set `GEMINI_API_KEY` as a secret environment variable in Render. Do not commit the key.
-4. Set `GEMINI_MODEL=gemini-3.8-flash` and `MAX_DAILY_GEMINI_REQUESTS=50`.
+4. Set `GEMINI_MODEL=gemini-3.5-flash-lite` and `MAX_DAILY_GEMINI_REQUESTS=50`.
 5. Render generates an HTTPS URL for the service. Check `/health` and `/api/status`.
 6. Set `EXPO_PUBLIC_LOGICX_API_URL` to that HTTPS URL in the Expo/EAS environment before creating mobile builds.
 
