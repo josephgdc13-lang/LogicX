@@ -180,8 +180,51 @@ function finishDrawerGesture(e){
 }
 document.addEventListener('touchend',finishDrawerGesture,{passive:true});
 document.addEventListener('touchcancel',()=>{sidebar.style.transform='';drawerScrim.style.opacity='';drawerScrim.style.pointerEvents='';drawerGesture=null},{passive:true});
-$('#navLibrary').addEventListener('click',()=>{renderHistory();$('#chatTitle').textContent='Bibliothek · deine Chats';if(innerWidth<=720)setDrawer(true)});
-$('#navProjects').addEventListener('click',()=>alert('Projekte sind in dieser LogicX-Version noch nicht verfügbar. Deine Chats findest du unter „Letzte Chats“.'));
+function renderLibrary(filter=''){
+ const list=$('#libraryList');list.innerHTML='';
+ const query=filter.trim().toLocaleLowerCase('de');
+ const sorted=[...chats].sort((a,b)=>(b.updated||0)-(a.updated||0));
+ const matches=sorted.filter(chat=>{
+  if(!query)return true;
+  return (chat.title||'').toLocaleLowerCase('de').includes(query)||
+   (chat.messages||[]).some(message=>String(message.content||'').toLocaleLowerCase('de').includes(query));
+ });
+ if(!matches.length){const empty=document.createElement('div');empty.className='library-empty';empty.textContent=chats.length?'Keine passenden Chats gefunden.':'Hier erscheinen deine gespeicherten Chats.';list.append(empty);return}
+ matches.forEach(chat=>{
+  const button=document.createElement('button');button.type='button';button.className='library-item';
+  const title=document.createElement('strong');title.textContent=chat.title||'Neuer Chat';
+  const meta=document.createElement('small');const date=chat.updated?new Date(chat.updated).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}):'Lokal gespeichert';meta.textContent=(chat.messages?.length||0)+' Nachrichten · '+date;
+  button.append(title,meta);button.addEventListener('click',()=>{closeLibrary();openChat(chat.id)});list.append(button);
+ });
+}
+function openLibrary(){renderLibrary($('#librarySearch').value);$('#libraryBackdrop').classList.add('open');if(innerWidth<=720)setDrawer(false);$('#librarySearch').focus()}
+function closeLibrary(){$('#libraryBackdrop').classList.remove('open')}
+$('#navLibrary').addEventListener('click',openLibrary);
+$('#closeLibrary').addEventListener('click',closeLibrary);
+$('#libraryBackdrop').addEventListener('click',event=>{if(event.target.id==='libraryBackdrop')closeLibrary()});
+$('#librarySearch').addEventListener('input',event=>renderLibrary(event.target.value));
+$('#libraryNewChat').addEventListener('click',()=>{closeLibrary();createChat()});
+$('#navImages').addEventListener('click',()=>{if(innerWidth<=720)setDrawer(false);fileInput.click()});
+function openPlugins(){if(innerWidth<=720)setDrawer(false);$('#pluginsBackdrop').classList.add('open')}
+function closePlugins(){$('#pluginsBackdrop').classList.remove('open')}
+$('#navPlugins').addEventListener('click',openPlugins);
+$('#closePlugins').addEventListener('click',closePlugins);
+$('#pluginsBackdrop').addEventListener('click',event=>{if(event.target.id==='pluginsBackdrop')closePlugins()});
+document.querySelectorAll('[data-tool-prompt]').forEach(button=>button.addEventListener('click',()=>{
+ const prefix=button.dataset.toolPrompt||'';closePlugins();input.value=prefix;input.focus();input.setSelectionRange(input.value.length,input.value.length);input.dispatchEvent(new Event('input'));
+}));
+$('#toolFiles').addEventListener('click',()=>{closePlugins();fileInput.click()});
+$('#toolCopy').addEventListener('click',async()=>{
+ const last=[...(current()?.messages||[])].reverse().find(message=>message.role==='assistant');
+ if(!last){alert('In diesem Chat gibt es noch keine Antwort.');return}
+ try{await navigator.clipboard.writeText(last.content);alert('Die letzte Antwort wurde kopiert.')}catch{alert('Kopieren ist in diesem Browser gerade nicht möglich.')}
+});
+$('#toolExport').addEventListener('click',()=>{
+ const chat=current();if(!chat){alert('Es gibt noch keinen Chat zum Exportieren.');return}
+ const text=(chat.messages||[]).map(message=>(message.role==='user'?'Du':'LogicX')+':\\n'+message.content).join('\\n\\n');
+ const blob=new Blob([text],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);
+ const link=document.createElement('a');link.href=url;link.download=(chat.title||'LogicX-Chat').replace(/[^a-z0-9äöüß_-]+/gi,'-').slice(0,50)+'.txt';document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
+});
 function showSettings(){$('#displayName').value=settings.name||'Mein Account';document.querySelectorAll('.theme-choice').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.themeChoice===(settings.theme||'blue'))));$('#settingsBackdrop').classList.add('open')}
 function closeSettings(){$('#settingsBackdrop').classList.remove('open')}
 $('#profileButton').addEventListener('click',showSettings);$('#closeSettings').addEventListener('click',closeSettings);$('#settingsBackdrop').addEventListener('click',e=>{if(e.target.id==='settingsBackdrop')closeSettings()});
