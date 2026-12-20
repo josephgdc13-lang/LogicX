@@ -367,5 +367,5 @@ function applySettings(){
  document.querySelectorAll('.colorpick').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.color===(settings.color||'#48a9ff'))));
 }
 applySettings();
-createChat();
+if(chats.length){const lastChat=[...chats].sort((a,b)=>(b.updated||0)-(a.updated||0))[0];openChat(lastChat.id)}else{createChat()}
 check();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
