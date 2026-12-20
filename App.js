@@ -7,7 +7,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
 
-const API_URL = (process.env.EXPO_PUBLIC_LOGICX_API_URL || '').replace(/\/$/, '');
+const API_URL = (process.env.EXPO_PUBLIC_LOGICX_API_URL || 'https://logicx-api-ift9.onrender.com').replace(/\/$/, '');
 const STORAGE_KEY = 'logicx.conversations.v1';
 const C = {
   bg: '#050B1B', panel: 'rgba(14,32,65,0.92)', line: 'rgba(129,198,255,0.18)',
