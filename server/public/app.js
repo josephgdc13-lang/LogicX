@@ -334,10 +334,17 @@ $('#navMore').addEventListener('click',()=>{const menu=$('#moreMenu'),open=menu.
 $('#navFocus').addEventListener('click',()=>{document.body.classList.toggle('focus-mode');$('#moreMenu').hidden=true;$('#navMore').setAttribute('aria-expanded','false')});
 $('#navIdeas').addEventListener('click',()=>{input.value='Hilf mir, Ideen zu sammeln und daraus einen konkreten, realistischen nächsten Schritt zu machen: ';input.focus();$('#moreMenu').hidden=true;input.dispatchEvent(new Event('input'))});
 $('#closeAccount').addEventListener('click',()=>$('#accountBackdrop').classList.remove('open'));$('#accountDone').addEventListener('click',()=>$('#accountBackdrop').classList.remove('open'));
-$('#accountProfile').addEventListener('click',()=>{$('#accountBackdrop').classList.remove('open');showSettings();$('#displayName').focus()});
-$('#accountPersonalize').addEventListener('click',()=>{$('#accountBackdrop').classList.remove('open');showSettings();$('#themeOptions').scrollIntoView({block:'center'})});
-$('#accountSettings').addEventListener('click',()=>{$('#accountBackdrop').classList.remove('open');showSettings()});
-$('#accountHelp').addEventListener('click',()=>alert('LogicX: Starte einen Chat über „Neuer Chat“. Über „Mehr“ findest du zusätzliche Werkzeuge. Projekte sammeln passende Chats. Deine Daten liegen lokal in diesem Browser.'));
+function openProfileWindow(){ $('#profileBackdrop').classList.add('open');$('#profileWindowName').value=settings.name||'Mein Account';$('#profileWindowAvatar').textContent=(settings.name||'L').slice(0,1).toUpperCase() }
+function openPreferencesWindow(){ $('#preferencesBackdrop').classList.add('open');$('#prefReduceMotion').checked=!!settings.reduceMotion;$('#prefCompactMode').checked=!!settings.compactMode;$('#prefEnterToSend').checked=settings.enterToSend!==false;$('#prefSpaceBackground').checked=settings.spaceBackground!==false;$('#prefShowHistory').checked=settings.showHistory!==false }
+function closeWindow(id){$('#'+id).classList.remove('open')}
+$('#accountProfile').addEventListener('click',()=>{$('#accountBackdrop').classList.remove('open');openProfileWindow()});
+$('#accountPersonalize').addEventListener('click',()=>{$('#accountBackdrop').classList.remove('open');showSettings();$('#settingsTitle').textContent='Personalisierung';$('#settingsBackdrop').querySelector('.modal-head p').textContent='Farben, Designs und Hintergrundmotive für deine LogicX-Oberfläche.'});
+$('#accountSettings').addEventListener('click',()=>{$('#accountBackdrop').classList.remove('open');openPreferencesWindow()});
+$('#accountHelp').addEventListener('click',()=>{$('#accountBackdrop').classList.remove('open');$('#helpBackdrop').classList.add('open')});
+$('#saveProfileWindow').addEventListener('click',()=>{const name=$('#profileWindowName').value.trim().slice(0,32);if(!name){$('#profileWindowName').focus();return}settings.name=name;saveSettings();applySettings();closeWindow('profileBackdrop')});
+$('#savePreferences').addEventListener('click',()=>{settings.reduceMotion=$('#prefReduceMotion').checked;settings.compactMode=$('#prefCompactMode').checked;settings.enterToSend=$('#prefEnterToSend').checked;settings.spaceBackground=$('#prefSpaceBackground').checked;settings.showHistory=$('#prefShowHistory').checked;saveSettings();applySettings();closeWindow('preferencesBackdrop')});
+['closeProfileWindow','cancelProfileWindow'].forEach(id=>$('#'+id).addEventListener('click',()=>closeWindow('profileBackdrop')));
+$('#closePreferences').addEventListener('click',()=>closeWindow('preferencesBackdrop'));$('#closeHelp').addEventListener('click',()=>closeWindow('helpBackdrop'));
 $('#signOutButton').addEventListener('click',()=>{signedIn=false;localStorage.setItem('logicx-local-session','signed-out');$('#accountBackdrop').classList.remove('open');applySettings();updateAuthUI()});
 $('#cancelLogin').addEventListener('click',()=>$('#loginBackdrop').classList.remove('open'));
 $('#confirmLogin').addEventListener('click',()=>{const name=$('#loginName').value.trim().slice(0,32);if(!name){$('#loginName').focus();return}settings.name=name;signedIn=true;localStorage.setItem('logicx-local-session','signed-in');saveSettings();applySettings();$('#loginBackdrop').classList.remove('open');updateAuthUI()});
@@ -348,7 +355,7 @@ $('#clearHistory').addEventListener('click',()=>{
  chats=[];currentId=null;persist();render();closeSettings()
 });
 function applySettings(){
- const name=settings.name||'Mein Account';$('#profileName').textContent=signedIn?name:'Abgemeldet';$('#profileSub').textContent=signedIn?'Profil & Einstellungen':'Zum Anmelden klicken';$('#userAvatar').textContent=signedIn?name.slice(0,1).toUpperCase():'?';$('#profileButton').classList.toggle('signed-out',!signedIn);
+ const name=settings.name||'Mein Account';$('#profileName').textContent=signedIn?name:'Abgemeldet';$('#profileSub').textContent=signedIn?'Profil & Einstellungen':'Zum Anmelden klicken';$('#userAvatar').innerHTML=signedIn?'<svg viewBox="0 0 64 64" aria-label="LXG"><defs><linearGradient id="lxgAvatar" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b9e8ff"/><stop offset=".48" stop-color="#4c9dff"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><path d="M13 13v38h23M16 14l32 36M48 14 16 50M34 14v36h17" fill="none" stroke="url(#lxgAvatar)" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':'?';$('#profileButton').classList.toggle('signed-out',!signedIn);
  document.documentElement.style.setProperty('--blue',settings.color||'#48a9ff');
  document.documentElement.style.setProperty('--app-brightness',String(70+(settings.brightness??50)*0.6));
  document.documentElement.style.setProperty('--app-font-scale',String(0.8+(settings.fontScale??50)*0.004));
