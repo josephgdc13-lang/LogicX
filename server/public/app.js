@@ -178,23 +178,18 @@ async function submit(text){
  }catch(e){const duration=Math.round(performance.now()-started);typing.remove();add('assistant','Entschuldigung – '+e.message,[],[],duration)}
  finally{window.clearInterval(clock);busy=false;send.disabled=false;attachButton.disabled=false;input.focus()}
 }
-form.addEventListener('submit',e=>{e.preventDefault();submit()});
-const voiceButton=$('#voiceButton'),voiceInline=$('#voiceInline'),voiceStatus=$('#voiceStatus'),voiceSend=$('#voiceSend');
-let voiceRecognition=null,voiceDraft='',voiceAutoSpeak=true,voiceActive=false;
-function setVoiceStatus(text,active=false){voiceStatus.textContent=text;voiceInline.classList.toggle('listening',active);voiceSend.disabled=!voiceDraft.trim()||voiceActive}
+form.addEventListener('submit',e=>{e.preventDefault();if(voiceActive)stopVoice();submit()});
+const voiceButton=$('#voiceButton');
+let voiceRecognition=null,voiceDraft='',voiceAutoSpeak=false,voiceActive=false;
 function speakLogicX(text){if(!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(String(text||''));utterance.lang='de-DE';utterance.rate=1;utterance.pitch=1;const voices=window.speechSynthesis.getVoices();const german=voices.find(v=>/^de(-|_)/i.test(v.lang));if(german)utterance.voice=german;window.speechSynthesis.speak(utterance)}
-function openVoice(){if(!signedIn){openAccount();return}if(voiceActive){stopVoice();return}voiceDraft='';voiceInline.hidden=false;voiceAutoSpeak=false;startVoice()}
-function stopVoice(){if(voiceRecognition){try{voiceRecognition.stop()}catch{}}voiceActive=false;voiceButton.classList.remove('recording');voiceButton.setAttribute('aria-label','Sprachaufnahme starten');setVoiceStatus(voiceDraft?'Text erkannt – tippe auf Senden.':'Aufnahme beendet');voiceSend.disabled=!voiceDraft.trim()}
-function startVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){setVoiceStatus('Spracherkennung wird in diesem Browser nicht unterstützt. Bitte Chrome oder Edge ausprobieren.');return}if(voiceRecognition){try{voiceRecognition.stop()}catch{}}
-voiceRecognition=new SR();voiceRecognition.lang='de-DE';voiceRecognition.continuous=true;voiceRecognition.interimResults=true;voiceRecognition.onstart=()=>{voiceActive=true;voiceButton.classList.add('recording');voiceButton.setAttribute('aria-label','Aufnahme stoppen');setVoiceStatus('Ich höre zu …',true)};
-voiceRecognition.onresult=event=>{let finalText='',interim='';for(let i=0;i<event.results.length;i++){const part=event.results[i][0]?.transcript||'';if(event.results[i].isFinal)finalText+=part+' ';else interim+=part}voiceDraft=finalText.trim();input.value=(voiceDraft+(interim?' '+interim:'')).trim();input.dispatchEvent(new Event('input'));voiceSend.disabled=!voiceDraft.trim()||voiceActive};
-voiceRecognition.onerror=event=>{voiceActive=false;voiceButton.classList.remove('recording');setVoiceStatus(event.error==='not-allowed'?'Mikrofonzugriff wurde nicht erlaubt.':'Spracherkennung: '+event.error);voiceSend.disabled=!voiceDraft.trim()};
-voiceRecognition.onend=()=>{voiceActive=false;voiceButton.classList.remove('recording');voiceButton.setAttribute('aria-label','Sprachaufnahme starten');setVoiceStatus(voiceDraft?'Text erkannt – tippe auf Senden.':'Aufnahme beendet');voiceSend.disabled=!voiceDraft.trim()};
-try{voiceRecognition.start()}catch{setVoiceStatus('Mikrofon konnte nicht gestartet werden.')}}
+function openVoice(){if(!signedIn){openAccount();return}if(voiceActive){stopVoice();return}voiceDraft=input.value.trim();voiceAutoSpeak=false;startVoice()}
+function stopVoice(){if(voiceRecognition&&voiceActive){try{voiceRecognition.stop()}catch{}}voiceActive=false;voiceButton.classList.remove('recording');voiceButton.setAttribute('aria-label','Spracherkennung starten');voiceButton.title='Mit LogicX sprechen';if(voiceDraft.trim())input.placeholder='Erkannten Text prüfen und senden …'}
+function startVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){input.placeholder='Spracherkennung in diesem Browser nicht verfügbar';return}voiceRecognition=new SR();voiceRecognition.lang='de-DE';voiceRecognition.continuous=true;voiceRecognition.interimResults=true;voiceRecognition.onstart=()=>{voiceActive=true;voiceButton.classList.add('recording');voiceButton.setAttribute('aria-label','Spracherkennung stoppen');voiceButton.title='Aufnahme stoppen';input.placeholder='Ich höre zu …';};
+voiceRecognition.onresult=event=>{let finalText='',interim='';for(let i=0;i<event.results.length;i++){const part=event.results[i][0]?.transcript||'';if(event.results[i].isFinal)finalText+=part+' ';else interim+=part}voiceDraft=finalText.trim();const liveText=(voiceDraft+(interim?' '+interim:'')).trim();input.value=liveText;input.dispatchEvent(new Event('input'));};
+voiceRecognition.onerror=event=>{voiceActive=false;voiceButton.classList.remove('recording');input.placeholder=event.error==='not-allowed'?'Mikrofonzugriff erlauben, um zu sprechen.':'Spracherkennung: '+event.error;voiceButton.setAttribute('aria-label','Spracherkennung starten')};
+voiceRecognition.onend=()=>{voiceActive=false;voiceButton.classList.remove('recording');voiceButton.setAttribute('aria-label','Spracherkennung starten');voiceButton.title='Mit LogicX sprechen';voiceDraft=input.value.trim();input.placeholder=voiceDraft?'Erkannten Text prüfen und senden …':'Schreibe eine Nachricht an LogicX…'};
+try{voiceRecognition.start()}catch{input.placeholder='Mikrofon konnte nicht gestartet werden.'}}
 voiceButton.addEventListener('click',openVoice);
-
-voiceSend.addEventListener('click',()=>{const text=input.value.trim();if(!text)return;stopVoice();voiceInline.hidden=true;submit(text)});
-$('#voiceClose').addEventListener('click',()=>{stopVoice();voiceInline.hidden=true;input.value='';input.dispatchEvent(new Event('input'))});
 
 
 
