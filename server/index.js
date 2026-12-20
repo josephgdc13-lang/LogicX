@@ -7,7 +7,7 @@ dotenv.config();
 const app = express();
 const port = Number(process.env.PORT || 8787);
 const apiKey = process.env.GEMINI_API_KEY || '';
-const model = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const parsedDailyLimit = Number.parseInt(process.env.MAX_DAILY_GEMINI_REQUESTS || '50', 10);
 const dailyLimit = Number.isFinite(parsedDailyLimit) && parsedDailyLimit > 0 ? parsedDailyLimit : 50;
 const buckets = new Map();
