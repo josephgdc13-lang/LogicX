@@ -9,7 +9,7 @@ A small cross-platform AI chat app with a Node.js API. The mobile app is built w
 3. Set `GEMINI_API_KEY` as a secret environment variable in Render. Do not commit the key.
 4. Set `GEMINI_MODEL=gemini-3.5-flash-lite` and `MAX_DAILY_GEMINI_REQUESTS=50`.
 5. Render generates an HTTPS URL for the service. Check `/health` and `/api/status`.
-6. Set `EXPO_PUBLIC_LOGICX_API_URL` to that HTTPS URL in the Expo/EAS environment before creating mobile builds.
+6. The mobile app already points to `https://logicx-api-ift9.onrender.com`; override `EXPO_PUBLIC_LOGICX_API_URL` only when you use a different backend URL.
 
 The free Render service may sleep after inactivity and can take time to wake up. It does not include persistent storage. The server keeps request-limit counters in memory, so those counters reset when the service restarts. Keep the Google AI project on a free-only quota/billing setup and verify Google's current free-tier limits before sharing the app.
 
