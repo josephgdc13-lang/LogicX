@@ -161,23 +161,18 @@ async function submit(text){
  const started=performance.now();
  const typing=document.createElement('div');typing.className='typing';
  const pulse=document.createElement('i');pulse.className='typing-pulse';
- const label=document.createElement('span');label.textContent='LogicX verarbeitet deine Anfrage …';
- const timer=document.createElement('span');timer.className='activity-time';timer.textContent='0,0 s';
- const details=document.createElement('details');details.className='activity-details';details.open=true;
- const summary=document.createElement('summary');summary.textContent='Aktueller Status';
- const steps=document.createElement('div');steps.className='activity-steps';
- ['Anfrage wird gesendet','Warte auf die Antwort des KI-Anbieters'].forEach((text,index)=>{const line=document.createElement('div');const dot=document.createElement('i');dot.className='activity-dot';const t=document.createElement('span');t.textContent=text;line.append(dot,t);steps.append(line)});
- details.append(summary,steps);
- typing.append(pulse,label,timer,details);messagesEl.append(typing);scrollEl.hidden=false;scrollEl.scrollTop=scrollEl.scrollHeight;
- const clock=window.setInterval(()=>{timer.textContent=formatDuration(performance.now()-started)},250);
+ const label=document.createElement('span');label.textContent='Denke nach';
+ typing.append(pulse,label);messagesEl.append(typing);scrollEl.hidden=false;scrollEl.scrollTop=scrollEl.scrollHeight;
  try{
   const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:current().messages.map(m=>({role:m.role,content:m.content})),attachments:attachmentsToSend})});
   const data=await r.json();const duration=Math.round(performance.now()-started);typing.remove();
   if(!r.ok)throw new Error(data.error||'Die Anfrage ist fehlgeschlagen.');
- }catch(e){const duration=Math.round(performance.now()-started);typing.remove();add('assistant','Entschuldigung – '+e.message,[],[],duration)}
- finally{window.clearInterval(clock);busy=false;send.disabled=false;attachButton.disabled=false;input.focus()}
+  if(typeof data.content!=='string'||!data.content.trim())throw new Error('LogicX hat eine leere Antwort erhalten. Bitte versuche es erneut.');
+  add('assistant',data.content,Array.isArray(data.sources)?data.sources:[],[],duration);
+ }catch(e){const duration=Math.round(performance.now()-started);typing.remove();add('assistant','Entschuldigung – '+(e.message||'Die Antwort konnte nicht geladen werden.'),[],[],duration)}
+ finally{busy=false;send.disabled=false;attachButton.disabled=false;input.focus()}
 }
-form.addEventListener('submit',e=>{e.preventDefault();if(voiceActive)stopVoice();submit()});
+form.addEventListener('submit',e=>{e.preventDefault();submit()});
 
 
 input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,160)+'px'});
