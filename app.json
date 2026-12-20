@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "LogicX",
+    "slug": "logicx-ai",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#060E22"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "de.logicx.assistant",
+      "buildNumber": "1"
+    },
+    "android": {
+      "package": "de.logicx.assistant",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#07152E"
+      }
+    },
+    "extra": {
+      "privacyPolicyUrl": "https://YOUR-LOGICX-SERVER.onrender.com/privacy"
+    }
+  }
+}
