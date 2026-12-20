@@ -4,7 +4,8 @@ if(innerWidth<=720)sidebar.classList.add('collapsed');
 const form=$('#form'),input=$('#prompt'),send=$('#send'),messagesEl=$('#messages'),welcome=$('#welcome'),scrollEl=$('#messagesScroll'),statusEl=$('#status'),historyEl=$('#history');
 const fileInput=$('#fileInput'),attachButton=$('#attachButton'),attachmentPreview=$('#attachmentPreview'),attachmentError=$('#attachmentError');
 const STORE='logicx-conversations-v2',SETTINGS='logicx-settings-v1';
-let chats=[];let currentId=null;let busy=false;let pendingAttachments=[];let settings={name:'Mein Account',color:'#48a9ff'};
+let chats=[];let currentId=null;let busy=false;let pendingAttachments=[];let settings={name:'Mein Account',color:'#48a9ff',theme:'blue'};
+const MAX_IMAGES=20,MAX_DOCUMENTS=4,MAX_TOTAL_BYTES=6*1024*1024,MAX_IMAGE_BYTES=300*1024;
 try{chats=JSON.parse(localStorage.getItem(STORE)||'[]');if(!Array.isArray(chats))chats=[]}catch{chats=[]}
 try{settings={...settings,...JSON.parse(localStorage.getItem(SETTINGS)||'{}')}}catch{}
 function persist(){try{localStorage.setItem(STORE,JSON.stringify(chats))}catch{}}
@@ -36,10 +37,18 @@ function render(){
  renderHistory();requestAnimationFrame(()=>{scrollEl.scrollTop=scrollEl.scrollHeight});
 }
 function renderAttachmentPreview(){
- attachmentPreview.innerHTML='';attachmentPreview.hidden=pendingAttachments.length===0;
+ attachmentPreview.innerHTML='';
+ attachmentPreview.hidden=pendingAttachments.length===0;
+ if(!pendingAttachments.length)return;
+ const imageCount=pendingAttachments.filter(file=>file.kind==='image').length;
+ const documentCount=pendingAttachments.length-imageCount;
+ const heading=document.createElement('div');
+ heading.className='attachment-heading';
+ heading.textContent=imageCount+' / '+MAX_IMAGES+' Bilder'+(documentCount?' · '+documentCount+' / '+MAX_DOCUMENTS+' Dateien':'');
+ attachmentPreview.append(heading);
  pendingAttachments.forEach((file,index)=>{
   const chip=document.createElement('div');chip.className='attachment-chip';
-  if(file.previewUrl){const img=document.createElement('img');img.src=file.previewUrl;img.alt='';chip.append(img)}
+  if(file.previewUrl){const img=document.createElement('img');img.src=file.previewUrl;img.alt='Vorschau: '+file.name;chip.append(img)}
   else{const symbol=document.createElement('span');symbol.className='file-symbol';symbol.textContent=iconForKind(file.kind);chip.append(symbol)}
   const name=document.createElement('span');name.className='file-name';name.textContent=file.name;name.title=file.name;chip.append(name);
   const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label',file.name+' entfernen');remove.addEventListener('click',()=>{if(file.previewUrl)URL.revokeObjectURL(file.previewUrl);pendingAttachments.splice(index,1);renderAttachmentPreview()});chip.append(remove);
@@ -57,12 +66,25 @@ async function compressImage(file){
  try{
   const img=new Image();img.src=url;
   await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('Bild konnte nicht geöffnet werden. Bitte JPEG, PNG oder WebP verwenden.'))});
-  const scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
-  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
-  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Bildverarbeitung wird von diesem Browser nicht unterstützt.');
-  ctx.drawImage(img,0,0,canvas.width,canvas.height);
-  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.82));
-  if(!blob)throw new Error('Bild konnte nicht komprimiert werden.');
+  const makeBlob=async(maxSide,quality)=>{
+   const scale=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight));
+   const canvas=document.createElement('canvas');
+   canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+   canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+   const ctx=canvas.getContext('2d');
+   if(!ctx)throw new Error('Bildverarbeitung wird von diesem Browser nicht unterstützt.');
+   ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
+   if(!blob)throw new Error('Bild konnte nicht komprimiert werden.');
+   return blob;
+  };
+  let blob=await makeBlob(1024,.72);
+  for(const quality of [.66,.60,.54]){
+   if(blob.size<=MAX_IMAGE_BYTES)break;
+   blob=await makeBlob(1024,quality);
+  }
+  if(blob.size>MAX_IMAGE_BYTES)blob=await makeBlob(800,.58);
+  if(blob.size>MAX_IMAGE_BYTES)throw new Error('Dieses Bild lässt sich nicht klein genug komprimieren (maximal 300 KB pro Bild).');
   return blob;
  }finally{URL.revokeObjectURL(url)}
 }
@@ -71,7 +93,7 @@ async function prepareFile(file){
  const imageExt=['jpg','jpeg','png','webp'];const textMime={'txt':'text/plain','csv':'text/csv','md':'text/markdown','json':'application/json'};
  if(imageExt.includes(ext)){
   if(!['image/jpeg','image/png','image/webp'].includes(file.type)&&file.type!=='')throw new Error('Bitte JPEG-, PNG- oder WebP-Bilder auswählen.');
-  const blob=await compressImage(file);if(blob.size>2*1024*1024)throw new Error('Dieses Bild ist auch nach der Komprimierung größer als 2 MB.');
+  const blob=await compressImage(file);if(blob.size>MAX_IMAGE_BYTES)throw new Error('Ein Bild darf höchstens 300 KB groß sein.');
   const previewUrl=URL.createObjectURL(blob);
   return {name:file.name,kind:'image',mimeType:'image/jpeg',data:await fileToBase64(blob),size:blob.size,previewUrl};
  }
@@ -91,12 +113,19 @@ fileInput.addEventListener('change',async()=>{
  setAttachmentError('');
  const incoming=Array.from(fileInput.files||[]);fileInput.value='';
  if(!incoming.length)return;
- if(pendingAttachments.length+incoming.length>4){setAttachmentError('Du kannst höchstens 4 Dateien gleichzeitig anhängen.');return}
+ const isImage=file=>['jpg','jpeg','png','webp'].includes(file.name.split('.').pop().toLowerCase());
+ const incomingImages=incoming.filter(isImage).length;
+ const incomingDocs=incoming.length-incomingImages;
+ const existingImages=pendingAttachments.filter(file=>file.kind==='image').length;
+ const existingDocs=pendingAttachments.length-existingImages;
+ if(existingImages+incomingImages>MAX_IMAGES){setAttachmentError('Du kannst höchstens 20 Bilder gleichzeitig anhängen.');return}
+ if(existingDocs+incomingDocs>MAX_DOCUMENTS){setAttachmentError('Zusätzlich sind höchstens 4 PDF- oder Textdateien möglich.');return}
+ if(pendingAttachments.length+incoming.length>MAX_IMAGES+MAX_DOCUMENTS){setAttachmentError('Zu viele Anhänge ausgewählt.');return}
  for(const file of incoming){
   try{
    const prepared=await prepareFile(file);
    const total=pendingAttachments.reduce((sum,item)=>sum+item.size,0)+prepared.size;
-   if(total>4*1024*1024){if(prepared.previewUrl)URL.revokeObjectURL(prepared.previewUrl);throw new Error('Alle Anhänge zusammen dürfen höchstens 4 MB groß sein.')}
+   if(total>MAX_TOTAL_BYTES){if(prepared.previewUrl)URL.revokeObjectURL(prepared.previewUrl);throw new Error('Alle Anhänge zusammen dürfen höchstens 6 MB groß sein.')}
    pendingAttachments.push(prepared);
   }catch(error){setAttachmentError(error.message);break}
  }
@@ -153,13 +182,14 @@ document.addEventListener('touchend',finishDrawerGesture,{passive:true});
 document.addEventListener('touchcancel',()=>{sidebar.style.transform='';drawerScrim.style.opacity='';drawerScrim.style.pointerEvents='';drawerGesture=null},{passive:true});
 $('#navLibrary').addEventListener('click',()=>{renderHistory();$('#chatTitle').textContent='Bibliothek · deine Chats';if(innerWidth<=720)setDrawer(true)});
 $('#navProjects').addEventListener('click',()=>alert('Projekte sind in dieser LogicX-Version noch nicht verfügbar. Deine Chats findest du unter „Letzte Chats“.'));
-function showSettings(){$('#displayName').value=settings.name||'Mein Account';$('#settingsBackdrop').classList.add('open')}
+function showSettings(){$('#displayName').value=settings.name||'Mein Account';document.querySelectorAll('.theme-choice').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.themeChoice===(settings.theme||'blue'))));$('#settingsBackdrop').classList.add('open')}
 function closeSettings(){$('#settingsBackdrop').classList.remove('open')}
 $('#profileButton').addEventListener('click',showSettings);$('#closeSettings').addEventListener('click',closeSettings);$('#settingsBackdrop').addEventListener('click',e=>{if(e.target.id==='settingsBackdrop')closeSettings()});
 document.querySelectorAll('.colorpick').forEach(b=>b.addEventListener('click',()=>{settings.color=b.dataset.color;document.documentElement.style.setProperty('--blue',settings.color);document.querySelectorAll('.colorpick').forEach(x=>x.style.outline=x===b?'2px solid white':'none')}));
+document.querySelectorAll('.theme-choice').forEach(button=>button.addEventListener('click',()=>{settings.theme=button.dataset.themeChoice;saveSettings();applySettings()}));
 $('#saveSettings').addEventListener('click',()=>{settings.name=$('#displayName').value.trim().slice(0,32)||'Mein Account';saveSettings();applySettings();closeSettings()});
 $('#clearHistory').addEventListener('click',()=>{if(confirm('Möchtest du wirklich alle lokal gespeicherten Chats auf diesem Gerät löschen?')){chats=[];currentId=null;persist();render();closeSettings()}});
-function applySettings(){const name=settings.name||'Mein Account';$('#profileName').textContent=name;$('#userAvatar').textContent=name.slice(0,1).toUpperCase();document.documentElement.style.setProperty('--blue',settings.color||'#48a9ff')}
+function applySettings(){const name=settings.name||'Mein Account';$('#profileName').textContent=name;$('#userAvatar').textContent=name.slice(0,1).toUpperCase();document.documentElement.style.setProperty('--blue',settings.color||'#48a9ff');document.body.dataset.theme=['blue','light','graphite'].includes(settings.theme)?settings.theme:'blue';document.querySelectorAll('.theme-choice').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.themeChoice===document.body.dataset.theme)))}
 applySettings();
 if(chats.length){currentId=chats.sort((a,b)=>(b.updated||0)-(a.updated||0))[0].id;render()}else render();
 check();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
