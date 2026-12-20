@@ -2,8 +2,9 @@ const $=s=>document.querySelector(s);
 const sidebar=$('#sidebar'),drawerScrim=$('#drawerScrim');
 if(innerWidth<=720)sidebar.classList.add('collapsed');
 const form=$('#form'),input=$('#prompt'),send=$('#send'),messagesEl=$('#messages'),welcome=$('#welcome'),scrollEl=$('#messagesScroll'),statusEl=$('#status'),historyEl=$('#history');
+const fileInput=$('#fileInput'),attachButton=$('#attachButton'),attachmentPreview=$('#attachmentPreview'),attachmentError=$('#attachmentError');
 const STORE='logicx-conversations-v2',SETTINGS='logicx-settings-v1';
-let chats=[];let currentId=null;let busy=false;let settings={name:'Mein Account',color:'#48a9ff'};
+let chats=[];let currentId=null;let busy=false;let pendingAttachments=[];let settings={name:'Mein Account',color:'#48a9ff'};
 try{chats=JSON.parse(localStorage.getItem(STORE)||'[]');if(!Array.isArray(chats))chats=[]}catch{chats=[]}
 try{settings={...settings,...JSON.parse(localStorage.getItem(SETTINGS)||'{}')}}catch{}
 function persist(){try{localStorage.setItem(STORE,JSON.stringify(chats))}catch{}}
@@ -11,13 +12,114 @@ function saveSettings(){try{localStorage.setItem(SETTINGS,JSON.stringify(setting
 function current(){return chats.find(c=>c.id===currentId)}
 function status(ok,label){statusEl.innerHTML='<i class="dot '+(ok?'':'off')+'"></i><span>'+label+'</span>'}
 function titleFrom(msgs){const m=msgs.find(x=>x.role==='user');return m?m.content.slice(0,34)+(m.content.length>34?'…':''):'Neuer Chat'}
+function iconForKind(kind){return kind==='image'?'▧':kind==='pdf'?'PDF':'TXT'}
 function renderHistory(){historyEl.innerHTML='';[...chats].reverse().forEach(c=>{const b=document.createElement('button');b.textContent=c.title||'Neuer Chat';b.className=c.id===currentId?'active':'';b.title=c.title||'Neuer Chat';b.addEventListener('click',()=>openChat(c.id));historyEl.append(b)})}
-function render(){const c=current();const msgs=c?.messages||[];messagesEl.innerHTML='';welcome.hidden=msgs.length>0;scrollEl.hidden=msgs.length===0;$('#chatTitle').textContent=c?.title||'Neuer Chat';for(const m of msgs){const row=document.createElement('div');row.className='msg '+m.role;if(m.role==='assistant'){const av=document.createElement('div');av.className='avatar-ai';av.textContent='X';row.append(av)}const wrap=document.createElement('div');wrap.className='bubble';const b=document.createElement('div');b.textContent=m.content;wrap.append(b);if(m.sources?.length){const src=document.createElement('div');src.className='sources';src.textContent='Quellen';m.sources.forEach(s=>{const a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=s.title||s.url;src.append(a)});wrap.append(src)}row.append(wrap);messagesEl.append(row)}renderHistory();requestAnimationFrame(()=>{scrollEl.scrollTop=scrollEl.scrollHeight})}
-function createChat(){const id=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();chats.push({id,title:'Neuer Chat',messages:[],updated:Date.now()});currentId=id;persist();render();input.focus();if(innerWidth<=720)setDrawer(false)}
-function openChat(id){currentId=id;render();if(innerWidth<=720)$('#sidebar').classList.add('collapsed')}
-function add(role,content,sources=[]){const c=current();if(!c)return;c.messages.push({role,content,sources});c.updated=Date.now();if(role==='user'&&c.messages.filter(m=>m.role==='user').length===1)c.title=titleFrom(c.messages);persist();render()}
+function render(){
+ const c=current();const msgs=c?.messages||[];messagesEl.innerHTML='';welcome.hidden=msgs.length>0;scrollEl.hidden=msgs.length===0;$('#chatTitle').textContent=c?.title||'Neuer Chat';
+ for(const m of msgs){
+  const row=document.createElement('div');row.className='msg '+m.role;
+  if(m.role==='assistant'){const av=document.createElement('div');av.className='avatar-ai';av.textContent='X';row.append(av)}
+  const wrap=document.createElement('div');wrap.className='bubble';const b=document.createElement('div');
+  // Nur echte Aufzählungszeichen mit Stern werden in Bindestriche umgewandelt; normale Sternchen bleiben erhalten.
+  b.textContent=String(m.content||'').replace(/^([ \\t]*)\\*([ \\t]+)/gm,'$1- ');
+  wrap.append(b);
+  if(m.attachments?.length){const files=document.createElement('div');files.className='msg-files';m.attachments.forEach(file=>{const chip=document.createElement('span');chip.className='msg-file';chip.textContent=iconForKind(file.kind)+'  '+file.name;files.append(chip)});wrap.append(files)}
+  if(m.sources?.length){
+   const src=document.createElement('div');src.className='sources';
+   const label=document.createElement('span');label.className='sources-label';label.textContent='Quellen';src.append(label);
+   m.sources.forEach(s=>{const a=document.createElement('a');a.className='source-link';a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=s.domain||s.title||s.url;a.title=s.title||s.url;src.append(a)});
+   if(m.sources.length>2){const more=document.createElement('button');more.type='button';more.className='source-more';more.textContent='… +'+(m.sources.length-2);more.setAttribute('aria-expanded','false');more.addEventListener('click',()=>{const expanded=src.classList.toggle('expanded');more.textContent=expanded?'Weniger':'… +'+(m.sources.length-2);more.setAttribute('aria-expanded',String(expanded))});src.append(more)}
+   wrap.append(src);
+  }
+  row.append(wrap);messagesEl.append(row);
+ }
+ renderHistory();requestAnimationFrame(()=>{scrollEl.scrollTop=scrollEl.scrollHeight});
+}
+function renderAttachmentPreview(){
+ attachmentPreview.innerHTML='';attachmentPreview.hidden=pendingAttachments.length===0;
+ pendingAttachments.forEach((file,index)=>{
+  const chip=document.createElement('div');chip.className='attachment-chip';
+  if(file.previewUrl){const img=document.createElement('img');img.src=file.previewUrl;img.alt='';chip.append(img)}
+  else{const symbol=document.createElement('span');symbol.className='file-symbol';symbol.textContent=iconForKind(file.kind);chip.append(symbol)}
+  const name=document.createElement('span');name.className='file-name';name.textContent=file.name;name.title=file.name;chip.append(name);
+  const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label',file.name+' entfernen');remove.addEventListener('click',()=>{if(file.previewUrl)URL.revokeObjectURL(file.previewUrl);pendingAttachments.splice(index,1);renderAttachmentPreview()});chip.append(remove);
+  attachmentPreview.append(chip);
+ });
+}
+function setAttachmentError(message=''){attachmentError.textContent=message}
+function createChat(){const id=window.crypto?.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();chats.push({id,title:'Neuer Chat',messages:[],updated:Date.now()});currentId=id;persist();render();input.focus();if(innerWidth<=720)setDrawer(false)}
+function openChat(id){currentId=id;render();if(innerWidth<=720)setDrawer(false)}
+function add(role,content,sources=[],attachments=[]){const c=current();if(!c)return;c.messages.push({role,content,sources,attachments});c.updated=Date.now();if(role==='user'&&c.messages.filter(m=>m.role==='user').length===1)c.title=titleFrom(c.messages);persist();render()}
 async function check(){try{const r=await fetch('/api/status');const d=await r.json();status(!!d.configured,d.configured?'KI verbunden':'API-Schlüssel fehlt')}catch{status(false,'Server nicht erreichbar')}}
-async function submit(text){const value=(text??input.value).trim();if(!value||busy)return;if(!currentId)createChat();add('user',value);input.value='';input.style.height='auto';busy=true;send.disabled=true;const typing=document.createElement('div');typing.className='typing';typing.textContent='LogicX denkt nach…';messagesEl.append(typing);scrollEl.hidden=false;scrollEl.scrollTop=scrollEl.scrollHeight;try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:current().messages.map(m=>({role:m.role,content:m.content}))})});const data=await r.json();typing.remove();if(!r.ok)throw new Error(data.error||'Die Anfrage ist fehlgeschlagen.');add('assistant',data.content,data.sources||[])}catch(e){typing.remove();add('assistant','Entschuldigung – '+e.message)}finally{busy=false;send.disabled=false;input.focus()}}
+function fileToBase64(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error('Datei konnte nicht gelesen werden.'));reader.onload=()=>{const value=String(reader.result||'');const comma=value.indexOf(',');if(comma<0)return reject(new Error('Dateiformat konnte nicht vorbereitet werden.'));resolve(value.slice(comma+1))};reader.readAsDataURL(blob)})}
+async function compressImage(file){
+ const url=URL.createObjectURL(file);
+ try{
+  const img=new Image();img.src=url;
+  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('Bild konnte nicht geöffnet werden. Bitte JPEG, PNG oder WebP verwenden.'))});
+  const scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
+  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Bildverarbeitung wird von diesem Browser nicht unterstützt.');
+  ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.82));
+  if(!blob)throw new Error('Bild konnte nicht komprimiert werden.');
+  return blob;
+ }finally{URL.revokeObjectURL(url)}
+}
+async function prepareFile(file){
+ const ext=file.name.split('.').pop().toLowerCase();
+ const imageExt=['jpg','jpeg','png','webp'];const textMime={'txt':'text/plain','csv':'text/csv','md':'text/markdown','json':'application/json'};
+ if(imageExt.includes(ext)){
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)&&file.type!=='')throw new Error('Bitte JPEG-, PNG- oder WebP-Bilder auswählen.');
+  const blob=await compressImage(file);if(blob.size>2*1024*1024)throw new Error('Dieses Bild ist auch nach der Komprimierung größer als 2 MB.');
+  const previewUrl=URL.createObjectURL(blob);
+  return {name:file.name,kind:'image',mimeType:'image/jpeg',data:await fileToBase64(blob),size:blob.size,previewUrl};
+ }
+ if(ext==='pdf'){
+  if(file.size>2*1024*1024)throw new Error('PDF-Dateien dürfen höchstens 2 MB groß sein.');
+  return {name:file.name,kind:'pdf',mimeType:'application/pdf',data:await fileToBase64(file),size:file.size,previewUrl:null};
+ }
+ if(textMime[ext]){
+  if(file.size>120*1024)throw new Error('Textdateien dürfen höchstens 120 KB groß sein.');
+  const text=await file.text();if(text.includes('\\u0000'))throw new Error('Diese Datei ist keine lesbare Textdatei.');
+  return {name:file.name,kind:'text',mimeType:textMime[ext],text,size:file.size,previewUrl:null};
+ }
+ throw new Error('Unterstützt werden Bilder (JPG, PNG, WebP), PDF sowie TXT, CSV, MD und JSON.');
+}
+attachButton.addEventListener('click',()=>fileInput.click());
+fileInput.addEventListener('change',async()=>{
+ setAttachmentError('');
+ const incoming=Array.from(fileInput.files||[]);fileInput.value='';
+ if(!incoming.length)return;
+ if(pendingAttachments.length+incoming.length>4){setAttachmentError('Du kannst höchstens 4 Dateien gleichzeitig anhängen.');return}
+ for(const file of incoming){
+  try{
+   const prepared=await prepareFile(file);
+   const total=pendingAttachments.reduce((sum,item)=>sum+item.size,0)+prepared.size;
+   if(total>4*1024*1024){if(prepared.previewUrl)URL.revokeObjectURL(prepared.previewUrl);throw new Error('Alle Anhänge zusammen dürfen höchstens 4 MB groß sein.')}
+   pendingAttachments.push(prepared);
+  }catch(error){setAttachmentError(error.message);break}
+ }
+ renderAttachmentPreview();
+});
+async function submit(text){
+ let value=(text??input.value).trim();if(busy)return;
+ if(!value&&!pendingAttachments.length)return;
+ const attachmentsToSend=pendingAttachments.map(({previewUrl,...file})=>file);
+ const attachmentMeta=attachmentsToSend.map(file=>({name:file.name,kind:file.kind,size:file.size}));
+ if(!value)value='Bitte analysiere die angehängten Dateien.';
+ if(!currentId)createChat();
+ add('user',value,[],attachmentMeta);
+ pendingAttachments.forEach(file=>{if(file.previewUrl)URL.revokeObjectURL(file.previewUrl)});
+ pendingAttachments=[];renderAttachmentPreview();setAttachmentError();
+ input.value='';input.style.height='auto';busy=true;send.disabled=true;attachButton.disabled=true;
+ const typing=document.createElement('div');typing.className='typing';typing.textContent='LogicX denkt nach…';messagesEl.append(typing);scrollEl.hidden=false;scrollEl.scrollTop=scrollEl.scrollHeight;
+ try{
+  const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:current().messages.map(m=>({role:m.role,content:m.content})),attachments:attachmentsToSend})});
+  const data=await r.json();typing.remove();if(!r.ok)throw new Error(data.error||'Die Anfrage ist fehlgeschlagen.');add('assistant',data.content,data.sources||[]);
+ }catch(e){typing.remove();add('assistant','Entschuldigung – '+e.message)}
+ finally{busy=false;send.disabled=false;attachButton.disabled=false;input.focus()}
+}
 form.addEventListener('submit',e=>{e.preventDefault();submit()});
 input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,160)+'px'});
 input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit()}});
@@ -27,36 +129,25 @@ function setDrawer(open){sidebar.classList.toggle('collapsed',!open);drawerScrim
 $('#toggleSidebar').addEventListener('click',()=>setDrawer(sidebar.classList.contains('collapsed')));
 drawerScrim.addEventListener('click',()=>setDrawer(false));
 window.addEventListener('resize',()=>{if(innerWidth>720){sidebar.classList.remove('collapsed');drawerScrim.classList.remove('open')}else if(!drawerScrim.classList.contains('open'))sidebar.classList.add('collapsed')});
-// Auf dem Handy: vom linken Bildschirmrand nach rechts ziehen, zum Schließen nach links ziehen.
 let drawerGesture=null;
 document.addEventListener('touchstart',e=>{
  if(innerWidth>720||e.touches.length!==1)return;
  const t=e.touches[0],closed=sidebar.classList.contains('collapsed'),rect=sidebar.getBoundingClientRect();
- if((closed&&t.clientX<=30)||(!closed&&t.clientX<=rect.right+8)){
-  drawerGesture={x:t.clientX,y:t.clientY,closed,width:Math.min(290,Math.round(innerWidth*.86))};
- }
+ if((closed&&t.clientX<=30)||(!closed&&t.clientX<=rect.right+8))drawerGesture={x:t.clientX,y:t.clientY,closed,width:Math.min(290,Math.round(innerWidth*.86))};
 },{passive:true});
 document.addEventListener('touchmove',e=>{
  if(!drawerGesture||e.touches.length!==1)return;
  const t=e.touches[0],dx=t.clientX-drawerGesture.x,dy=t.clientY-drawerGesture.y;
  if(Math.abs(dy)>Math.abs(dx)+8){sidebar.style.transform='';drawerScrim.style.opacity='';drawerGesture=null;return}
  if(Math.abs(dx)<5)return;
- const width=drawerGesture.width;
- const tx=drawerGesture.closed
-  ? -width+Math.max(0,Math.min(width,dx))
-  : Math.max(-width,Math.min(0,dx));
+ const width=drawerGesture.width;const tx=drawerGesture.closed?-width+Math.max(0,Math.min(width,dx)):Math.max(-width,Math.min(0,dx));
  sidebar.style.transform='translateX('+tx+'px)';
- const progress=Math.max(0,Math.min(1,(tx+width)/width));
- drawerScrim.style.opacity=String(progress*.66);
- drawerScrim.style.pointerEvents=progress>0.02?'auto':'none';
+ const progress=Math.max(0,Math.min(1,(tx+width)/width));drawerScrim.style.opacity=String(progress*.66);drawerScrim.style.pointerEvents=progress>0.02?'auto':'none';
 },{passive:true});
 function finishDrawerGesture(e){
- if(!drawerGesture)return;
- const t=e.changedTouches?.[0],dx=t?t.clientX-drawerGesture.x:0;
- const threshold=drawerGesture.width*.24;
+ if(!drawerGesture)return;const t=e.changedTouches?.[0],dx=t?t.clientX-drawerGesture.x:0;const threshold=drawerGesture.width*.24;
  const open=drawerGesture.closed?dx>threshold:dx>-threshold;
- sidebar.style.transform='';drawerScrim.style.opacity='';drawerScrim.style.pointerEvents='';
- setDrawer(open);drawerGesture=null;
+ sidebar.style.transform='';drawerScrim.style.opacity='';drawerScrim.style.pointerEvents='';setDrawer(open);drawerGesture=null;
 }
 document.addEventListener('touchend',finishDrawerGesture,{passive:true});
 document.addEventListener('touchcancel',()=>{sidebar.style.transform='';drawerScrim.style.opacity='';drawerScrim.style.pointerEvents='';drawerGesture=null},{passive:true});
