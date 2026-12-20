@@ -1,0 +1,11 @@
+node_modules/
+.expo/
+dist/
+web-build/
+.env
+.env.*
+!.env.example
+server/data/*
+!server/data/.gitkeep
+*.log
+.DS_Store
