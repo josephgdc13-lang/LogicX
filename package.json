@@ -4,8 +4,6 @@
   "private": true,
   "main": "node_modules/expo/AppEntry.js",
   "scripts": {
-    "postinstall": "node scripts/restore-source.js",
-    "prestart": "node scripts/restore-source.js",
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
