@@ -130,7 +130,8 @@ export default function App() {
     setBusy(true);
     const userMessage = { id: uid(), role: 'user', content };
     const next = [...messages, userMessage];
-    saveChat(next);
+    const targetChatId = chatId || uid();
+    saveChat(next, targetChatId);
     try {
       const result = await request('/api/chat', {
         method: 'POST',
@@ -139,9 +140,9 @@ export default function App() {
           webSearch: false
         })
       });
-      saveChat([...next, { id: uid(), role: 'assistant', content: result.content || 'Keine Antwort erhalten.' }]);
+      saveChat([...next, { id: uid(), role: 'assistant', content: result.content || 'Keine Antwort erhalten.' }], targetChatId);
     } catch (error) {
-      saveChat([...next, { id: uid(), role: 'assistant', content: 'Das hat gerade nicht funktioniert: ' + error.message, isError: true }]);
+      saveChat([...next, { id: uid(), role: 'assistant', content: 'Das hat gerade nicht funktioniert: ' + error.message, isError: true }], targetChatId);
     } finally {
       setBusy(false);
       checkService();
