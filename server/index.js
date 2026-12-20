@@ -184,7 +184,8 @@ app.post('/api/chat', rateLimit, async (req, res) => {
       ? data.output_text.trim()
       : (Array.isArray(data.steps) ? data.steps.filter(step => step.type === 'model_output').flatMap(step => step.content || []).filter(block => block.type === 'text').map(block => block.text || '').join('\n').trim() : '');
     if (!answer) return res.status(502).json({ error: 'Der KI-Anbieter hat keine Textantwort zurückgegeben.' });
-    const sources = liveArticles.map(article => ({ title: article.title, url: article.url, domain: article.domain, seen: article.seen })).concat(liveSearchRequested && liveArticles.length ? [{ title: 'GDELT Project – internationale Nachrichtenbeobachtung', url: 'https://www.gdeltproject.org/', domain: 'gdeltproject.org', seen: '' }] : []);\n    return res.json({ content: answer, model, webSearch: liveSearchRequested, sources });
+    const sources = liveArticles.map(article => ({ title: article.title, url: article.url, domain: article.domain, seen: article.seen })).concat(liveSearchRequested && liveArticles.length ? [{ title: 'GDELT Project – internationale Nachrichtenbeobachtung', url: 'https://www.gdeltproject.org/', domain: 'gdeltproject.org', seen: '' }] : []);
+    return res.json({ content: answer, model, webSearch: liveSearchRequested, sources });
   } catch (error) {
     console.error('Gemini request failed:', error.message);
     return res.status(502).json({ error: 'LogicX konnte den KI-Dienst nicht erreichen. Bitte versuche es später erneut.' });
