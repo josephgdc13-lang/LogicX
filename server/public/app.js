@@ -174,11 +174,30 @@ async function submit(text){
   const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:current().messages.map(m=>({role:m.role,content:m.content})),attachments:attachmentsToSend})});
   const data=await r.json();const duration=Math.round(performance.now()-started);typing.remove();
   if(!r.ok)throw new Error(data.error||'Die Anfrage ist fehlgeschlagen.');
-  add('assistant',data.content,data.sources||[],[],duration);
+  add('assistant',data.content,data.sources||[],[],duration);if(voiceAutoSpeak)speakLogicX(data.content);
  }catch(e){const duration=Math.round(performance.now()-started);typing.remove();add('assistant','Entschuldigung – '+e.message,[],[],duration)}
  finally{window.clearInterval(clock);busy=false;send.disabled=false;attachButton.disabled=false;input.focus()}
 }
 form.addEventListener('submit',e=>{e.preventDefault();submit()});
+const voiceButton=$('#voiceButton'),voiceBackdrop=$('#voiceBackdrop'),voiceStatus=$('#voiceStatus'),voiceTranscript=$('#voiceTranscript');
+let voiceRecognition=null,voiceDraft='',voiceAutoSpeak=true,voiceActive=false;
+function setVoiceStatus(text,active=false){voiceStatus.textContent=text;voiceStatus.classList.toggle('listening',active)}
+function speakLogicX(text){if(!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(String(text||''));utterance.lang='de-DE';utterance.rate=1;utterance.pitch=1;const voices=window.speechSynthesis.getVoices();const german=voices.find(v=>/^de(-|_)/i.test(v.lang));if(german)utterance.voice=german;window.speechSynthesis.speak(utterance)}
+function openVoice(){if(!signedIn){openAccount();return}voiceBackdrop.classList.add('open');voiceDraft='';voiceTranscript.textContent='Dein gesprochener Text erscheint hier.';setVoiceStatus('Bereit zum Sprechen');$('#voiceReply').checked=true;voiceAutoSpeak=true}
+function stopVoice(){if(voiceRecognition){try{voiceRecognition.stop()}catch{}}voiceActive=false;$('#voiceStart').textContent='Mikrofon starten';setVoiceStatus(voiceDraft?'Aufnahme beendet':'Bereit zum Sprechen')}
+function startVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){setVoiceStatus('Spracherkennung wird in diesem Browser nicht unterstützt. Bitte Chrome oder Edge ausprobieren.');return}if(voiceRecognition){try{voiceRecognition.stop()}catch{}}
+voiceRecognition=new SR();voiceRecognition.lang='de-DE';voiceRecognition.continuous=true;voiceRecognition.interimResults=true;voiceRecognition.onstart=()=>{voiceActive=true;$('#voiceStart').textContent='Aufnahme stoppen';setVoiceStatus('Ich höre zu …',true)};
+voiceRecognition.onresult=event=>{let finalText='',interim='';for(let i=0;i<event.results.length;i++){const part=event.results[i][0]?.transcript||'';if(event.results[i].isFinal)finalText+=part+' ';else interim+=part}voiceDraft=finalText.trim();voiceTranscript.textContent=(voiceDraft+(interim?' '+interim:'')).trim()||'Ich höre zu …'};
+voiceRecognition.onerror=event=>{voiceActive=false;$('#voiceStart').textContent='Mikrofon starten';setVoiceStatus(event.error==='not-allowed'?'Mikrofonzugriff wurde nicht erlaubt.':'Spracherkennung: '+event.error)};
+voiceRecognition.onend=()=>{voiceActive=false;$('#voiceStart').textContent='Mikrofon starten';setVoiceStatus(voiceDraft?'Text erkannt – du kannst ihn senden.':'Aufnahme beendet')};
+try{voiceRecognition.start()}catch{setVoiceStatus('Mikrofon konnte nicht gestartet werden.')}}
+voiceButton.addEventListener('click',openVoice);
+$('#voiceStart').addEventListener('click',()=>voiceActive?stopVoice():startVoice());
+$('#voiceSend').addEventListener('click',()=>{const text=voiceDraft.trim();if(!text){setVoiceStatus('Sprich zuerst eine Nachricht.');return}voiceAutoSpeak=$('#voiceReply').checked;input.value=text;input.dispatchEvent(new Event('input'));stopVoice();voiceBackdrop.classList.remove('open');submit(text)});
+$('#voiceClose').addEventListener('click',()=>{stopVoice();voiceBackdrop.classList.remove('open')});
+voiceBackdrop.addEventListener('click',e=>{if(e.target===voiceBackdrop){stopVoice();voiceBackdrop.classList.remove('open')}});
+$('#voiceReply').addEventListener('change',e=>voiceAutoSpeak=e.target.checked);
+
 input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,160)+'px'});
 input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&settings.enterToSend!==false){e.preventDefault();submit()}});
 document.querySelectorAll('.suggestions button').forEach(b=>b.addEventListener('click',()=>submit(b.textContent)));
@@ -348,7 +367,7 @@ $('#closePreferences').addEventListener('click',()=>closeWindow('preferencesBack
 $('#signOutButton').addEventListener('click',()=>{signedIn=false;localStorage.setItem('logicx-local-session','signed-out');$('#accountBackdrop').classList.remove('open');applySettings();updateAuthUI()});
 $('#cancelLogin').addEventListener('click',()=>$('#loginBackdrop').classList.remove('open'));
 $('#confirmLogin').addEventListener('click',()=>{const name=$('#loginName').value.trim().slice(0,32);if(!name){$('#loginName').focus();return}settings.name=name;signedIn=true;localStorage.setItem('logicx-local-session','signed-in');saveSettings();applySettings();$('#loginBackdrop').classList.remove('open');updateAuthUI()});
-function updateAuthUI(){input.disabled=!signedIn;send.disabled=!signedIn||busy;attachButton.disabled=!signedIn||busy;input.placeholder=signedIn?'Schreibe eine Nachricht an LogicX…':'Melde dich lokal an, um LogicX zu nutzen.';if(!signedIn){pendingAttachments.forEach(f=>{if(f.previewUrl)URL.revokeObjectURL(f.previewUrl)});pendingAttachments=[];renderAttachmentPreview();setAttachmentError('Bitte melde dich an, um Bilder hochzuladen oder Fragen zu stellen.')}}
+function updateAuthUI(){input.disabled=!signedIn;send.disabled=!signedIn||busy;attachButton.disabled=!signedIn||busy;voiceButton.disabled=!signedIn||busy;input.placeholder=signedIn?'Schreibe eine Nachricht an LogicX…':'Melde dich lokal an, um LogicX zu nutzen.';if(!signedIn){pendingAttachments.forEach(f=>{if(f.previewUrl)URL.revokeObjectURL(f.previewUrl)});pendingAttachments=[];renderAttachmentPreview();setAttachmentError('Bitte melde dich an, um Bilder hochzuladen oder Fragen zu stellen.')}}
 updateAuthUI();
 $('#clearHistory').addEventListener('click',()=>{
  if(!confirm('Möchtest du wirklich alle lokal gespeicherten Chats auf diesem Gerät löschen?'))return;
@@ -359,7 +378,7 @@ function applySettings(){
  document.documentElement.style.setProperty('--blue',settings.color||'#48a9ff');
  document.documentElement.style.setProperty('--app-brightness',String(70+(settings.brightness??50)*0.6));
  document.documentElement.style.setProperty('--app-font-scale',String(0.8+(settings.fontScale??50)*0.004));
- const theme=['blue','light','graphite','ruby','violet','emerald','sunset','pink'].includes(settings.theme)?settings.theme:'blue';
+ const theme=['blue','light','graphite','ruby','violet','emerald','sunset','pink','babyblue','lavender','ice','midnight','sky','lilac'].includes(settings.theme)?settings.theme:'blue';
  document.body.dataset.theme=theme;document.body.dataset.wallpaper=settings.wallpaper||'nebula';document.body.classList.toggle('reduce-motion',!!settings.reduceMotion);document.body.classList.toggle('no-space',settings.spaceBackground===false);
  document.querySelector('.shell').classList.toggle('compact',!!settings.compactMode);document.querySelector('.sidebar').classList.toggle('hide-history',settings.showHistory===false);
  document.querySelectorAll('.theme-choice').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.themeChoice===theme)));
