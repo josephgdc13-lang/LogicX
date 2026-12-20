@@ -179,24 +179,24 @@ async function submit(text){
  finally{window.clearInterval(clock);busy=false;send.disabled=false;attachButton.disabled=false;input.focus()}
 }
 form.addEventListener('submit',e=>{e.preventDefault();submit()});
-const voiceButton=$('#voiceButton'),voiceBackdrop=$('#voiceBackdrop'),voiceStatus=$('#voiceStatus'),voiceTranscript=$('#voiceTranscript');
+const voiceButton=$('#voiceButton'),voiceInline=$('#voiceInline'),voiceStatus=$('#voiceStatus'),voiceSend=$('#voiceSend');
 let voiceRecognition=null,voiceDraft='',voiceAutoSpeak=true,voiceActive=false;
-function setVoiceStatus(text,active=false){voiceStatus.textContent=text;voiceStatus.classList.toggle('listening',active)}
+function setVoiceStatus(text,active=false){voiceStatus.textContent=text;voiceInline.classList.toggle('listening',active);voiceSend.disabled=!voiceDraft.trim()||voiceActive}
 function speakLogicX(text){if(!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(String(text||''));utterance.lang='de-DE';utterance.rate=1;utterance.pitch=1;const voices=window.speechSynthesis.getVoices();const german=voices.find(v=>/^de(-|_)/i.test(v.lang));if(german)utterance.voice=german;window.speechSynthesis.speak(utterance)}
-function openVoice(){if(!signedIn){openAccount();return}voiceBackdrop.classList.add('open');voiceDraft='';voiceTranscript.textContent='Tippe auf das Mikrofon und sprich deine Nachricht.';setVoiceStatus('Bereit zum Sprechen');$('#voiceReply').checked=false;voiceAutoSpeak=false;startVoice()}
-function stopVoice(){if(voiceRecognition){try{voiceRecognition.stop()}catch{}}voiceActive=false;$('#voiceStart').textContent='Erneut aufnehmen';setVoiceStatus(voiceDraft?'Text erkannt – du kannst ihn senden.':'Aufnahme beendet')}
+function openVoice(){if(!signedIn){openAccount();return}if(voiceActive){stopVoice();return}voiceDraft='';voiceInline.hidden=false;voiceAutoSpeak=false;startVoice()}
+function stopVoice(){if(voiceRecognition){try{voiceRecognition.stop()}catch{}}voiceActive=false;voiceButton.classList.remove('recording');voiceButton.setAttribute('aria-label','Sprachaufnahme starten');setVoiceStatus(voiceDraft?'Text erkannt – tippe auf Senden.':'Aufnahme beendet');voiceSend.disabled=!voiceDraft.trim()}
 function startVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){setVoiceStatus('Spracherkennung wird in diesem Browser nicht unterstützt. Bitte Chrome oder Edge ausprobieren.');return}if(voiceRecognition){try{voiceRecognition.stop()}catch{}}
-voiceRecognition=new SR();voiceRecognition.lang='de-DE';voiceRecognition.continuous=true;voiceRecognition.interimResults=true;voiceRecognition.onstart=()=>{voiceActive=true;$('#voiceStart').textContent='Aufnahme stoppen';setVoiceStatus('Ich höre zu …',true)};
-voiceRecognition.onresult=event=>{let finalText='',interim='';for(let i=0;i<event.results.length;i++){const part=event.results[i][0]?.transcript||'';if(event.results[i].isFinal)finalText+=part+' ';else interim+=part}voiceDraft=finalText.trim();voiceTranscript.textContent=(voiceDraft+(interim?' '+interim:'')).trim()||'Ich höre zu …'};
-voiceRecognition.onerror=event=>{voiceActive=false;$('#voiceStart').textContent='Mikrofon starten';setVoiceStatus(event.error==='not-allowed'?'Mikrofonzugriff wurde nicht erlaubt.':'Spracherkennung: '+event.error)};
-voiceRecognition.onend=()=>{voiceActive=false;$('#voiceStart').textContent='Mikrofon starten';setVoiceStatus(voiceDraft?'Text erkannt – du kannst ihn senden.':'Aufnahme beendet')};
+voiceRecognition=new SR();voiceRecognition.lang='de-DE';voiceRecognition.continuous=true;voiceRecognition.interimResults=true;voiceRecognition.onstart=()=>{voiceActive=true;voiceButton.classList.add('recording');voiceButton.setAttribute('aria-label','Aufnahme stoppen');setVoiceStatus('Ich höre zu …',true)};
+voiceRecognition.onresult=event=>{let finalText='',interim='';for(let i=0;i<event.results.length;i++){const part=event.results[i][0]?.transcript||'';if(event.results[i].isFinal)finalText+=part+' ';else interim+=part}voiceDraft=(voiceDraft+' '+finalText).trim();input.value=(voiceDraft+(interim?' '+interim:'')).trim();input.dispatchEvent(new Event('input'));voiceSend.disabled=!voiceDraft.trim()||voiceActive};
+voiceRecognition.onerror=event=>{voiceActive=false;voiceButton.classList.remove('recording');setVoiceStatus(event.error==='not-allowed'?'Mikrofonzugriff wurde nicht erlaubt.':'Spracherkennung: '+event.error);voiceSend.disabled=!voiceDraft.trim()};
+voiceRecognition.onend=()=>{voiceActive=false;voiceButton.classList.remove('recording');voiceButton.setAttribute('aria-label','Sprachaufnahme starten');setVoiceStatus(voiceDraft?'Text erkannt – tippe auf Senden.':'Aufnahme beendet');voiceSend.disabled=!voiceDraft.trim()};
 try{voiceRecognition.start()}catch{setVoiceStatus('Mikrofon konnte nicht gestartet werden.')}}
 voiceButton.addEventListener('click',openVoice);
-$('#voiceStart').addEventListener('click',()=>voiceActive?stopVoice():startVoice());
-$('#voiceSend').addEventListener('click',()=>{const text=voiceDraft.trim();if(!text){setVoiceStatus('Sprich zuerst eine Nachricht.');return}voiceAutoSpeak=$('#voiceReply').checked;input.value=text;input.dispatchEvent(new Event('input'));stopVoice();voiceBackdrop.classList.remove('open');submit(text)});
-$('#voiceClose').addEventListener('click',()=>{stopVoice();voiceBackdrop.classList.remove('open')});
-voiceBackdrop.addEventListener('click',e=>{if(e.target===voiceBackdrop){stopVoice();voiceBackdrop.classList.remove('open')}});
-$('#voiceReply').addEventListener('change',e=>voiceAutoSpeak=e.target.checked);
+
+voiceSend.addEventListener('click',()=>{const text=input.value.trim();if(!text)return;stopVoice();voiceInline.hidden=true;submit(text)});
+$('#voiceClose').addEventListener('click',()=>{stopVoice();voiceInline.hidden=true;input.value='';input.dispatchEvent(new Event('input'))});
+
+
 
 input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,160)+'px'});
 input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&settings.enterToSend!==false){e.preventDefault();submit()}});
