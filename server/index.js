@@ -1,6 +1,8 @@
 import dotenv from 'dotenv';
 import express from 'express';
 import cors from 'cors';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 dotenv.config();
 
@@ -18,6 +20,9 @@ app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(cors({ origin: process.env.CORS_ORIGIN || '*', methods: ['GET', 'POST'], allowedHeaders: ['Content-Type'] }));
 app.use(express.json({ limit: '100kb' }));
+
+const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
+app.use(express.static(publicDir));
 
 function rateLimit(req, res, next) {
   const now = Date.now();
