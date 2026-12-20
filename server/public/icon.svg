@@ -1,1 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#48c2ff"/><stop offset="1" stop-color="#5559ef"/></linearGradient></defs><rect width="512" height="512" rx="120" fill="#081a38"/><rect x="34" y="34" width="444" height="444" rx="110" fill="url(#g)"/><path d="M150 130 362 382M362 130 150 382" fill="none" stroke="white" stroke-width="48" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <radialGradient id="bg" cx="30%" cy="20%" r="90%"><stop stop-color="#183f80"/><stop offset=".52" stop-color="#09142f"/><stop offset="1" stop-color="#08091e"/></radialGradient>
+ <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e7fbff"/><stop offset=".28" stop-color="#5ad8ff"/><stop offset=".58" stop-color="#8e79ff"/><stop offset=".82" stop-color="#d6b8ff"/><stop offset="1" stop-color="#42aaff"/></linearGradient>
+ <linearGradient id="orbit" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4ce8ff"/><stop offset=".5" stop-color="#557bff"/><stop offset="1" stop-color="#d45dff"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<circle cx="92" cy="104" r="3" fill="#fff"/><circle cx="402" cy="91" r="4" fill="#8bdcff"/><circle cx="420" cy="370" r="3" fill="#fff"/><circle cx="112" cy="393" r="2.5" fill="#b9a7ff"/><circle cx="257" cy="70" r="2" fill="#fff"/>
+<ellipse cx="256" cy="256" rx="208" ry="83" transform="rotate(-27 256 256)" fill="none" stroke="url(#orbit)" stroke-width="13" opacity=".8" filter="url(#glow)"/>
+<ellipse cx="256" cy="256" rx="186" ry="72" transform="rotate(29 256 256)" fill="none" stroke="#7abaff" stroke-width="3" opacity=".45"/>
+<g fill="none" stroke="url(#metal)" stroke-width="27" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
+ <path d="M142 126V365H258"/>
+ <path d="M202 158L355 350M355 158L202 350"/>
+ <path d="M381 220C358 193 319 190 290 207C264 223 251 256 257 288C263 322 289 344 321 344C347 344 367 333 381 313V274H326"/>
+</g>
+<path d="M130 112L142 126L154 112" fill="none" stroke="#e9fcff" stroke-width="7" stroke-linecap="round" opacity=".85"/>
+</svg>
