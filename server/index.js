@@ -52,10 +52,10 @@ const gdeltCache = new Map();
 let gdeltLastRequestAt = 0;
 let gdeltQueue = Promise.resolve();
 const liveSearchStopwords = new Set([
-  'aber','alle','als','also','am','an','auch','auf','aus','bei','bis','bitte','das','dass','dabei','dafür','dann','dein','deine','dem','den','der','des','die','dies','diese','diesem','dieser','doch','dort','du','durch','ein','eine','einem','einen','einer','eines','er','es','etwas','für','gegen','haben','hat','heute','hier','ich','im','in','ist','ja','jetzt','kann','kein','keine','können','man','mehr','mein','mit','muss','müssen','nach','nicht','nichts','noch','oder','ohne','sehr','sein','seine','seit','sich','sie','sind','so','soll','über','um','und','uns','unter','vom','von','vor','war','waren','was','weil','welche','wer','wie','wird','wo','zu','zum','zur','the','and','are','for','from','how','is','it','of','on','or','that','this','to','was','what','when','where','who','with','you'
+  'aber','alle','als','also','am','an','auch','auf','aus','bei','bis','bitte','das','dass','dabei','dafür','dann','dein','deine','dem','den','der','des','die','dies','diese','diesem','dieser','doch','dort','du','durch','ein','eine','einem','einen','einer','eines','er','es','etwas','für','gegen','haben','hat','heute','hier','ich','im','in','ist','ja','jetzt','kann','kein','keine','können','man','mehr','mein','mit','muss','müssen','nach','nicht','nichts','noch','oder','ohne','sehr','sein','seine','seit','sich','sie','sind','so','soll','über','um','und','uns','unter','vom','von','vor','war','waren','was','weil','welche','wer','wie','wird','wo','zu','zum','zur','aktuell','aktuelle','aktueller','aktuellen','aktuellste','aktuellsten','neueste','neuesten','neuster','neustes','gerade','momentan','derzeit','live','news','nachrichten','eilmeldung','informationen','information','info','gibt','zum','the','and','are','for','from','how','is','it','of','on','or','that','this','to','was','what','when','where','who','with','you'
 ]);
 function wantsLiveSources(text) {
-  return /\b(aktuell\w*|neu(e|est)\w*|heute|gestern|morgen|gerade|jetzt|momentan|derzeit|live|breaking|nachrichten|news|eilmeldung|was passiert|passiert gerade|diese woche|letzte[nr]? news|stand (?:vom|von)|preisentwicklung|aktueller stand|202[6-9])\b/i.test(text);
+  return /\b(aktuell\w*|neu(e|est)\w*|heute|gestern|morgen|gerade|jetzt|momentan|derzeit|live|breaking|nachrichten|news|eilmeldung|was passiert|passiert gerade|diese woche|letzte[nr]? news|stand (?:vom|von)|preisentwicklung|aktueller stand|wer ist aktuell|amtierende|präsident|kanzler|bürgermeister|minister|regierung|version|veröffentlicht|neue gesetz|gesetzeslage|202[6-9])\b/i.test(text);
 }
 function makeLiveSearchQuery(text) {
   const tokens = (String(text).toLocaleLowerCase('de').match(/[\p{L}\p{N}][\p{L}\p{N}-]{2,}/gu) || [])
@@ -76,7 +76,7 @@ async function requestGdeltContext(query) {
     url.searchParams.set('format', 'json');
     url.searchParams.set('maxrecords', '8');
     url.searchParams.set('timespan', '72h');
-    url.searchParams.set('sort', 'datedesc');
+    url.searchParams.set('sort', 'DateDesc');
     const response = await fetch(url, {
       headers: { 'Accept': 'application/json', 'User-Agent': 'LogicX/1.0 (free news context search)' },
       signal: AbortSignal.timeout(12_000)
