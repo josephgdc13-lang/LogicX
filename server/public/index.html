@@ -134,6 +134,57 @@ body[data-theme="graphite"] .theme-choice{background:#0d1117;border-color:#424c5
 body[data-theme="graphite"] .theme-choice small{color:#a3adba}
 body[data-theme="graphite"] .modal-actions button{background:#252c35;border-color:#46515f;color:#edf0f4}
 body[data-theme="graphite"] .modal-actions .primary{background:linear-gradient(120deg,#526477,#657080);color:#fff}
+
+/* Hochwertige Chat-Ansicht und Funktionsfenster */
+.msg.assistant .bubble{background:transparent;border:0;box-shadow:none;padding:7px 4px;max-width:min(760px,94%);line-height:1.72}
+.msg.assistant .avatar-ai{margin-top:5px}
+.msg.user .bubble{border-radius:18px 18px 6px 18px;padding:11px 15px}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:12px}
+.modal-head h2{margin:0 0 4px}
+.modal-head p{margin:0}
+.modal-x{width:34px;height:34px;border:1px solid #ffffff22;border-radius:10px;background:#ffffff0b;font-size:22px;line-height:1}
+.library-modal{width:min(560px,100%)}
+.library-list{display:flex;flex-direction:column;gap:6px;max-height:min(48dvh,420px);overflow:auto;margin-top:12px}
+.library-item{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid #ffffff12;background:#ffffff08;padding:10px 12px;border-radius:12px}
+.library-item:hover{background:#ffffff12;border-color:#5488b6}
+.library-item strong{font-size:13px;font-weight:650}
+.library-item small{font-size:11px;color:var(--muted)}
+.library-empty{font-size:13px;color:var(--muted);padding:18px 8px;text-align:center}
+.plugins-modal{width:min(680px,100%);max-height:min(88dvh,780px);overflow:auto}
+.feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:15px 0}
+.feature-card{min-height:122px;display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;padding:12px;border:1px solid #ffffff18;border-radius:14px;background:linear-gradient(145deg,#ffffff0c,#ffffff05);color:var(--text);transition:transform .15s,border-color .15s,background .15s}
+.feature-card:hover{transform:translateY(-2px);border-color:#65b8ef88;background:linear-gradient(145deg,#ffffff14,#ffffff08)}
+.feature-icon{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;background:linear-gradient(145deg,#328dc7,#6558ba);font-size:16px;margin-bottom:3px}
+.feature-card strong{font-size:13px;font-weight:650}
+.feature-card small{font-size:11px;line-height:1.4;color:var(--muted)}
+body[data-theme="light"] .msg.assistant .bubble{background:transparent;border:0;box-shadow:none;color:#202733}
+body[data-theme="light"] .library-item{background:#f7f9fc;border-color:#e0e6ee;color:#263345}
+body[data-theme="light"] .library-item:hover{background:#edf3fa;border-color:#b9c9dc}
+body[data-theme="light"] .library-item small,body[data-theme="light"] .library-empty{color:#66758a}
+body[data-theme="light"] .feature-card{background:linear-gradient(145deg,#fff,#edf3fa);border-color:#dbe4ef;color:#1d2939;box-shadow:0 5px 16px #2b3b5210}
+body[data-theme="light"] .feature-card small{color:#68788e}
+body[data-theme="light"] .modal-x{background:#f0f3f8;border-color:#d8e1eb;color:#334155}
+body[data-theme="graphite"] .msg.assistant .bubble{background:transparent;border:0;box-shadow:none;color:#edf0f4}
+body[data-theme="graphite"] .library-item{background:#ffffff08;border-color:#ffffff16;color:#eceff3}
+body[data-theme="graphite"] .library-item:hover{background:#ffffff12;border-color:#647184}
+body[data-theme="graphite"] .feature-card{background:linear-gradient(145deg,#242a33,#15191f);border-color:#424c59;color:#f0f2f5;box-shadow:0 8px 26px #0005}
+body[data-theme="graphite"] .feature-card small{color:#aab3c0}
+body[data-theme="graphite"] .modal-x{background:#222832;border-color:#46515f;color:#eef1f5}
+/* Mehr Lichttiefe in Hell und Graphit */
+body[data-theme="light"]{background:radial-gradient(ellipse at 70% -12%,#c4d9f4 0,transparent 46%),radial-gradient(ellipse at 3% 82%,#dfe8f4 0,transparent 42%),radial-gradient(ellipse at 95% 70%,#e8e4f4 0,transparent 38%),#f7f9fc}
+body[data-theme="light"]:before{background:conic-gradient(from 180deg at 50% 50%,transparent,#7aa6d52c,#c3a9e72a,transparent,#7bc8d31f,transparent);filter:blur(58px);opacity:.85;animation:glow 20s ease-in-out infinite alternate}
+body[data-theme="light"] .main{background:radial-gradient(ellipse at 50% 0%,#cfdef2aa 0,transparent 56%),radial-gradient(ellipse at 96% 76%,#e3dff1a0 0,transparent 38%)}
+body[data-theme="light"] .topbar{background:#ffffffc9;backdrop-filter:blur(22px);box-shadow:0 5px 28px #52698612}
+body[data-theme="light"] .composer{box-shadow:0 12px 40px #39516b20,0 0 30px #a0b7d52b}
+body[data-theme="light"] .welcome .orb{box-shadow:0 0 42px #70a9df70,0 0 90px #b5a4df4a}
+body[data-theme="graphite"]{background:radial-gradient(ellipse at 72% -12%,#66738639 0,transparent 47%),radial-gradient(ellipse at 2% 83%,#53627425 0,transparent 41%),radial-gradient(ellipse at 97% 75%,#7d748d1c 0,transparent 39%),#090b0f}
+body[data-theme="graphite"]:before{background:conic-gradient(from 180deg at 50% 50%,transparent,#aebdd329,#d0d5df1b,transparent,#778ca623,transparent);filter:blur(70px);opacity:.9;animation:glow 24s ease-in-out infinite alternate}
+body[data-theme="graphite"] .main{background:radial-gradient(ellipse at 52% 0%,#616e8029 0,transparent 58%),radial-gradient(ellipse at 97% 78%,#9a91a31c 0,transparent 36%)}
+body[data-theme="graphite"] .topbar{background:#11151bd9;backdrop-filter:blur(22px);box-shadow:0 5px 28px #0008}
+body[data-theme="graphite"] .composer{box-shadow:0 12px 40px #0008,0 0 34px #aab8ca16}
+body[data-theme="graphite"] .welcome .orb{box-shadow:0 0 38px #8799ad55,0 0 95px #aab7ca25}
+@media(max-width:620px){.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.feature-card{min-height:112px}.library-modal,.plugins-modal{max-height:88dvh}}
+@media(max-width:380px){.feature-grid{grid-template-columns:1fr}}
 </style></head>
 <body><div class="shell">
 <div class="drawer-scrim" id="drawerScrim"></div>
@@ -141,9 +192,9 @@ body[data-theme="graphite"] .modal-actions .primary{background:linear-gradient(1
  <div class="brand"><div class="logo"><svg viewBox="0 0 32 32" fill="none"><path d="M7 6 25 26M25 6 7 26" stroke="white" stroke-width="4" stroke-linecap="round"/></svg></div>LogicX</div>
  <button class="newchat" id="newChat">＋ &nbsp; Neuer Chat</button>
  <nav class="nav">
-  <button id="navImages" disabled title="Noch nicht verfügbar"><span class="ico">▧</span>Bilder <small>demnächst</small></button>
+  <button id="navImages" title="Bilder und Dateien anhängen"><span class="ico">▧</span>Bilder &amp; Dateien</button>
   <button id="navLibrary"><span class="ico">▤</span>Bibliothek</button>
-  <button id="navPlugins" disabled title="Noch nicht verfügbar"><span class="ico">▦</span>Plugins <small>demnächst</small></button>
+  <button id="navPlugins" title="Eingebaute LogicX-Funktionen"><span class="ico">▦</span>Plugins &amp; Tools</button>
   <button id="navProjects"><span class="ico">▣</span>Projekte</button>
   <div class="nav-label">Letzte Chats</div><div class="history" id="history"></div>
  </nav>
@@ -157,4 +208,16 @@ body[data-theme="graphite"] .modal-actions .primary{background:linear-gradient(1
  <div class="composer-zone"><div class="composer-inner"><div class="attachment-preview" id="attachmentPreview" hidden></div><div class="attachment-error" id="attachmentError" role="status" aria-live="polite"></div><form class="composer" id="form"><button class="attach-btn" type="button" id="attachButton" aria-label="Bild oder Datei anhängen" title="Bild oder Datei anhängen">＋</button><input id="fileInput" type="file" multiple hidden accept="image/jpeg,image/png,image/webp,application/pdf,text/plain,text/csv,text/markdown,application/json,.jpg,.jpeg,.png,.webp,.pdf,.txt,.csv,.md,.json"><textarea id="prompt" rows="1" placeholder="Schreibe eine Nachricht an LogicX…" aria-label="Nachricht"></textarea><button class="send" id="send" aria-label="Senden"><svg viewBox="0 0 24 24" fill="none"><path d="M12 19V5m-6 6 6-6 6 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form><p class="hint">LogicX kann Fehler machen. Prüfe wichtige Informationen.</p></div></div>
 </section></div>
 <div class="modal-backdrop" id="settingsBackdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><h2 id="settingsTitle">Deine Einstellungen</h2><p>Diese Einstellungen werden nur auf diesem Gerät gespeichert.</p><label for="displayName">Anzeigename</label><input id="displayName" maxlength="32" placeholder="Mein Account"><label>Akzentfarbe</label><div class="colors"><button class="colorpick" data-color="#48a9ff" style="background:#48a9ff" aria-label="Blau"></button><button class="colorpick" data-color="#9b7bff" style="background:#9b7bff" aria-label="Violett"></button><button class="colorpick" data-color="#24c9b5" style="background:#24c9b5" aria-label="Türkis"></button><button class="colorpick" data-color="#ed79bd" style="background:#ed79bd" aria-label="Pink"></button></div><label>Darstellung</label><div class="theme-options"><button type="button" class="theme-choice" data-theme-choice="blue" aria-pressed="false"><span class="theme-swatch swatch-blue"></span><strong>Ocean</strong><small>Blau schimmernd</small></button><button type="button" class="theme-choice" data-theme-choice="light" aria-pressed="false"><span class="theme-swatch swatch-light"></span><strong>Hell</strong><small>Weiß &amp; Schwarz</small></button><button type="button" class="theme-choice" data-theme-choice="graphite" aria-pressed="false"><span class="theme-swatch swatch-graphite"></span><strong>Graphit</strong><small>Schwarz &amp; Grau</small></button></div><p class="muted-note">Ein echtes Konto mit Anmeldung und Cloud-Synchronisierung gibt es noch nicht.</p><div class="modal-actions"><button id="clearHistory">Chatverlauf löschen</button><button id="closeSettings">Schließen</button><button class="primary" id="saveSettings">Speichern</button></div></section></div>
+<div class="modal-backdrop" id="libraryBackdrop"><section class="modal library-modal" role="dialog" aria-modal="true" aria-labelledby="libraryTitle"><div class="modal-head"><div><h2 id="libraryTitle">Bibliothek</h2><p>Deine gespeicherten Chats auf diesem Gerät.</p></div><button class="modal-x" type="button" id="closeLibrary" aria-label="Schließen">×</button></div><label for="librarySearch">Chats durchsuchen</label><input id="librarySearch" type="search" placeholder="Titel oder Nachricht suchen …"><div class="library-list" id="libraryList"></div><div class="modal-actions"><button type="button" id="libraryNewChat" class="primary">＋ Neuer Chat</button></div></section></div>
+<div class="modal-backdrop" id="pluginsBackdrop"><section class="modal plugins-modal" role="dialog" aria-modal="true" aria-labelledby="pluginsTitle"><div class="modal-head"><div><h2 id="pluginsTitle">Plugins &amp; Tools</h2><p>Eingebaute Funktionen von LogicX – ohne zusätzliche Konten.</p></div><button class="modal-x" type="button" id="closePlugins" aria-label="Schließen">×</button></div><div class="feature-grid">
+<button class="feature-card" data-tool-prompt="Erkläre mir das folgende Thema ganz einfach, in kurzen Schritten und mit einem Beispiel: "><span class="feature-icon">✦</span><strong>Einfach erklären</strong><small>Verständliche Erklärungen ab etwa 12 Jahren.</small></button>
+<button class="feature-card" data-tool-prompt="Hilf mir beim Lernen. Erkläre das Thema, stelle danach drei passende Übungsfragen und gib die Lösungen erst auf Nachfrage: "><span class="feature-icon">◈</span><strong>Lernhilfe</strong><small>Üben, verstehen und Wissen festigen.</small></button>
+<button class="feature-card" data-tool-prompt="Fasse den folgenden Inhalt in klaren, einfachen Worten zusammen. Nenne die wichtigsten Punkte: "><span class="feature-icon">≡</span><strong>Zusammenfassen</strong><small>Lange Texte auf das Wesentliche kürzen.</small></button>
+<button class="feature-card" data-tool-prompt="Verbessere den folgenden Text. Behalte den Sinn bei und erkläre kurz die wichtigsten Änderungen: "><span class="feature-icon">✎</span><strong>Schreibassistent</strong><small>Texte klarer und freundlicher machen.</small></button>
+<button class="feature-card" data-tool-prompt="Gib mir mehrere kreative, realistische Ideen zu diesem Thema und erkläre kurz die besten davon: "><span class="feature-icon">✧</span><strong>Ideen finden</strong><small>Brainstorming und Planung.</small></button>
+<button class="feature-card" data-tool-prompt="Recherchiere aktuelle Nachrichten und verlässliche Quellen zu diesem Thema. Nenne das Datum und verlinke passende Quellen: "><span class="feature-icon">◎</span><strong>Aktuelle Quellen</strong><small>Nachrichten-Auszüge und Links, soweit verfügbar.</small></button>
+<button class="feature-card" id="toolFiles"><span class="feature-icon">▧</span><strong>Bilder &amp; Dateien</strong><small>Anhänge auswählen und von LogicX untersuchen lassen.</small></button>
+<button class="feature-card" id="toolCopy"><span class="feature-icon">▣</span><strong>Letzte Antwort kopieren</strong><small>Die letzte Antwort in die Zwischenablage kopieren.</small></button>
+<button class="feature-card" id="toolExport"><span class="feature-icon">⇩</span><strong>Chat exportieren</strong><small>Deinen aktuellen Chat als Textdatei speichern.</small></button>
+</div><p class="muted-note">Hinweis: Das sind eingebaute LogicX-Funktionen. Externe Dienste wie Google Drive oder andere Drittanbieter-Plugins sind nicht verbunden.</p></section></div>
 <script src="/app.js" defer></script></body></html>
