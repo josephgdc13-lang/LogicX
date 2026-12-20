@@ -289,6 +289,20 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
 .modal p,.modal label,.modal input,.show-more,.subtle-button,.project-chat{font-size:calc(13px * var(--app-font-scale))}
 .feature-card strong,.library-item strong,.project-open strong{font-size:calc(13px * var(--app-font-scale))}
 .feature-card small,.library-item small,.project-open small,.toggle-setting small{font-size:calc(11px * var(--app-font-scale))}
+
+/* LogicX cosmic polish, responsive wallpaper and new controls */
+body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.34;background-image:radial-gradient(1px 1px at 8% 17%,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 23% 72%,#9edbff 98%,transparent),radial-gradient(1px 1px at 41% 32%,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 68% 18%,#bcaaff 98%,transparent),radial-gradient(1px 1px at 82% 61%,#fff 98%,transparent),radial-gradient(1px 1px at 91% 88%,#9bdcff 98%,transparent);background-size:410px 360px}
+body.no-space:after{display:none}
+.logo{position:relative;overflow:hidden;background:radial-gradient(circle at 30% 25%,#78dcff,#253a9d 58%,#140d3c)!important;border:1px solid #9edbff77}
+.logo:after{content:"";position:absolute;inset:5px;border:1px solid #ffffff3d;border-radius:9px;pointer-events:none}
+.logo svg{width:29px;height:29px;filter:drop-shadow(0 0 5px #9eeaff)}
+#navCustomize{color:#b9d5f4}
+.sidebar.hide-history #history,.sidebar.hide-history .nav-label{display:none}
+.setting-range{height:8px;cursor:pointer}
+.setting-range::-webkit-slider-thumb{cursor:grab}
+body[data-theme="blue"] .main{background:radial-gradient(ellipse at 50% 20%,#174b8b2a,transparent 58%),radial-gradient(ellipse at 85% 85%,#7137a51d,transparent 38%)}
+body[data-theme="ruby"]:after{opacity:.27}
+@media(prefers-reduced-motion:reduce){body:before{animation:none!important}}
 </style></head>
 <body><div class="shell">
 <div class="drawer-scrim" id="drawerScrim"></div>
@@ -300,6 +314,9 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
   <button id="navLibrary"><span class="ico">▤</span>Bibliothek</button>
   <button id="navPlugins" title="Eingebaute LogicX-Funktionen"><span class="ico">▦</span>Plugins &amp; Tools</button>
   <button id="navProjects"><span class="ico">▣</span>Projekte</button>
+  <button id="navPlanner"><span class="ico">◷</span>Planer</button>
+  <button id="navCards"><span class="ico">▧</span>Karten erstellen</button>
+  <button id="navCustomize"><span class="ico">☷</span>Seitenleiste anpassen</button>
   <div class="nav-label">Letzte Chats</div><div class="history" id="history"></div>
  </nav>
  <div class="side-bottom"><div class="profile" id="profileButton"><div class="avatar-user" id="userAvatar">L</div><div class="profile-text"><div class="profile-name" id="profileName">Mein Account</div><div class="profile-sub">Einstellungen</div></div><span style="margin-left:auto;color:#8da5c4">⚙</span></div></div>
@@ -324,12 +341,14 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
 <button type="button" class="theme-choice" data-extra="true" data-theme-choice="sunset" aria-pressed="false"><span class="theme-swatch swatch-sunset"></span><strong>Sunset</strong><small>Orange &amp; Pink</small></button>
 <button type="button" class="theme-choice" data-extra="true" data-theme-choice="pink" aria-pressed="false"><span class="theme-swatch swatch-pink"></span><strong>Bloom</strong><small>Pink &amp; Violett</small></button>
 </div><button class="show-more" type="button" id="showMoreThemes" aria-expanded="false">Mehr Designs anzeigen ↓</button></div>
-<div class="settings-section"><div class="section-title">Anzeige</div><div class="setting-row"><div><label for="brightnessRange">Bildschirm-Helligkeit</label><small>Passt die Helligkeit der LogicX-Oberfläche an.</small></div><strong id="brightnessValue">100 %</strong></div><input class="setting-range" id="brightnessRange" type="range" min="70" max="115" step="5" value="100">
-<div class="setting-row"><div><label for="fontScaleRange">Textgröße</label><small>Etwas kleiner oder größer anzeigen.</small></div><strong id="fontScaleValue">100 %</strong></div><input class="setting-range" id="fontScaleRange" type="range" min="90" max="120" step="5" value="100">
+<div class="settings-section"><div class="section-title">Anzeige</div><div class="setting-row"><div><label for="brightnessRange">Bildschirm-Helligkeit</label><small>Passt die Helligkeit der LogicX-Oberfläche an.</small></div><strong id="brightnessValue">100 %</strong></div><input class="setting-range" id="brightnessRange" type="range" min="0" max="100" step="1" value="50">
+<div class="setting-row"><div><label for="fontScaleRange">Textgröße</label><small>Etwas kleiner oder größer anzeigen.</small></div><strong id="fontScaleValue">100 %</strong></div><input class="setting-range" id="fontScaleRange" type="range" min="0" max="100" step="1" value="50">
 <div class="toggle-list">
 <label class="toggle-setting"><span><strong>Animationen reduzieren</strong><small>Weniger Bewegung und Effekte.</small></span><input id="reduceMotion" type="checkbox"></label>
 <label class="toggle-setting"><span><strong>Kompakte Chatansicht</strong><small>Weniger Abstand zwischen Nachrichten.</small></span><input id="compactMode" type="checkbox"></label>
 <label class="toggle-setting"><span><strong>Enter zum Senden</strong><small>Mit Shift + Enter machst du einen Zeilenumbruch.</small></span><input id="enterToSend" type="checkbox" checked></label>
+<label class="toggle-setting"><span><strong>Kosmischer Hintergrund</strong><small>Sterne und dezente Lichtnebel anzeigen.</small></span><input id="spaceBackground" type="checkbox" checked></label>
+<label class="toggle-setting"><span><strong>Letzte Chats anzeigen</strong><small>Chatliste in der Seitenleiste ein- oder ausblenden.</small></span><input id="showHistory" type="checkbox" checked></label>
 </div></div>
 <p class="muted-note">Hinweis: LogicX hat derzeit kein Konto mit Cloud-Synchronisierung. Projekte und Chats bleiben im lokalen Browser gespeichert.</p>
 <div class="modal-actions"><button type="button" id="clearHistory">Chatverlauf löschen</button><button type="button" class="primary" id="saveSettings">Speichern</button></div></section></div>
@@ -344,6 +363,9 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
 <button class="feature-card" id="toolFiles"><span class="feature-icon">▧</span><strong>Bilder &amp; Dateien</strong><small>Anhänge auswählen und von LogicX untersuchen lassen.</small></button>
 <button class="feature-card" id="toolCopy"><span class="feature-icon">▣</span><strong>Letzte Antwort kopieren</strong><small>Die letzte Antwort in die Zwischenablage kopieren.</small></button>
 <button class="feature-card" id="toolExport"><span class="feature-icon">⇩</span><strong>Chat exportieren</strong><small>Deinen aktuellen Chat als Textdatei speichern.</small></button>
+<button class="feature-card" data-tool-prompt="Erstelle einen übersichtlichen Wochenplan mit realistischen Zeitblöcken, Pausen und Prioritäten für folgendes Ziel: "><span class="feature-icon">◷</span><strong>Planer</strong><small>Aufgaben und Wochenabläufe strukturieren.</small></button>
+<button class="feature-card" data-tool-prompt="Erstelle eine übersichtliche Lern- oder Infokarte mit Titel, kurzen Stichpunkten, Merksatz und einem kleinen Beispiel zu: "><span class="feature-icon">▤</span><strong>Karten erstellen</strong><small>Wissen kompakt und visuell gliedern.</small></button>
+<button class="feature-card" data-tool-prompt="Hilf mir, eine übersichtliche Seitenleiste für meine App oder Website zu planen. Schlage eine klare Navigation mit sinnvollen Bereichen vor: "><span class="feature-icon">☷</span><strong>Navigation planen</strong><small>Eine klare Seitenstruktur entwerfen.</small></button>
 </div><p class="muted-note">Hinweis: Das sind eingebaute LogicX-Funktionen. Externe Dienste wie Google Drive oder andere Drittanbieter-Plugins sind nicht verbunden.</p></section></div>
 <div class="modal-backdrop" id="projectsBackdrop"><section class="modal projects-modal" role="dialog" aria-modal="true" aria-labelledby="projectsTitle"><div class="modal-head"><div><h2 id="projectsTitle">Projekte</h2><p>Ordne zusammengehörige Chats in eigenen Arbeitsbereichen.</p></div><button class="modal-x" type="button" id="closeProjects" aria-label="Schließen">×</button></div>
 <div id="projectsOverview"><div class="project-create"><input id="projectNameInput" maxlength="48" placeholder="Neues Projekt, z. B. Business-Idee"><button class="primary" type="button" id="createProjectButton">＋ Erstellen</button></div><div class="project-list" id="projectsList"></div></div>
