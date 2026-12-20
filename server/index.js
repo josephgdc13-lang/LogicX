@@ -19,7 +19,7 @@ let dailyCount = 0;
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(cors({ origin: process.env.CORS_ORIGIN || '*', methods: ['GET', 'POST'], allowedHeaders: ['Content-Type'] }));
-app.use(express.json({ limit: '8mb' }));
+app.use(express.json({ limit: '10mb' }));
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 app.use(express.static(publicDir));
@@ -116,8 +116,8 @@ app.get('/privacy', (_req, res) => {
 app.post('/api/chat', rateLimit, async (req, res) => {
   const messages = req.body?.messages;
   const attachments = req.body?.attachments ?? [];
-  if (!Array.isArray(attachments) || attachments.length > 4) {
-    return res.status(400).json({ error: 'Du kannst höchstens 4 Dateien gleichzeitig anhängen.' });
+  if (!Array.isArray(attachments) || attachments.length > 24) {
+    return res.status(400).json({ error: 'Erlaubt sind höchstens 20 Bilder und 4 weitere Dateien.' });
   }
   if (req.body?.webSearch === true) {
     return res.status(403).json({ error: 'Live-Websuche ist in dieser kostenlosen Version nicht aktiviert.' });
@@ -141,34 +141,51 @@ app.post('/api/chat', rateLimit, async (req, res) => {
   const textFileParts = [];
   let attachmentBytes = 0;
   let attachmentTextChars = 0;
+  let imageCount = 0;
+  let documentCount = 0;
   for (const file of attachments) {
     if (!file || typeof file.name !== 'string' || file.name.length > 180) {
       return res.status(400).json({ error: 'Ein Dateianhang ist ungültig.' });
     }
     const safeName = file.name.replace(/[\\r\\n\\0]/g, '').slice(0, 120);
     if (file.kind === 'image' || file.kind === 'pdf') {
-      const expectedMime = file.kind === 'pdf'
-        ? ['application/pdf']
-        : ['image/jpeg', 'image/png', 'image/webp'];
+      const isImage = file.kind === 'image';
+      if (isImage) imageCount += 1;
+      else documentCount += 1;
+      if (imageCount > 20) {
+        return res.status(400).json({ error: 'Du kannst höchstens 20 Bilder gleichzeitig anhängen.' });
+      }
+      if (documentCount > 4) {
+        return res.status(400).json({ error: 'Zusätzlich sind höchstens 4 PDF- oder Textdateien möglich.' });
+      }
+      const expectedMime = isImage
+        ? ['image/jpeg', 'image/png', 'image/webp']
+        : ['application/pdf'];
+      const maxEncodedLength = isImage ? 420_000 : 2_800_000;
       if (!expectedMime.includes(file.mimeType) || typeof file.data !== 'string' ||
-          file.data.length > 2_800_000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(file.data)) {
-        return res.status(400).json({ error: 'Ein Bild oder PDF hat ein nicht unterstütztes Format.' });
+          file.data.length > maxEncodedLength || !/^[A-Za-z0-9+/]+={0,2}$/.test(file.data)) {
+        return res.status(400).json({ error: 'Ein Bild oder PDF hat ein nicht unterstütztes Format oder überschreitet die Größenbegrenzung.' });
       }
       const bytes = Buffer.from(file.data, 'base64');
-      if (!bytes.length || bytes.length > 2 * 1024 * 1024 ||
+      const maxBytes = isImage ? 300 * 1024 : 2 * 1024 * 1024;
+      if (!bytes.length || bytes.length > maxBytes ||
           bytes.toString('base64').replace(/=+$/, '') !== file.data.replace(/=+$/, '')) {
-        return res.status(413).json({ error: 'Ein Bild oder PDF ist ungültig oder größer als 2 MB.' });
+        return res.status(413).json({ error: isImage ? 'Ein Bild darf höchstens 300 KB groß sein.' : 'Ein PDF darf höchstens 2 MB groß sein.' });
       }
       attachmentBytes += bytes.length;
-      if (attachmentBytes > 4 * 1024 * 1024) {
-        return res.status(413).json({ error: 'Alle Anhänge zusammen dürfen höchstens 4 MB groß sein.' });
+      if (attachmentBytes > 6 * 1024 * 1024) {
+        return res.status(413).json({ error: 'Alle Anhänge zusammen dürfen höchstens 6 MB groß sein.' });
       }
       mediaParts.push({
-        type: file.kind === 'pdf' ? 'document' : 'image',
+        type: isImage ? 'image' : 'document',
         data: file.data,
         mime_type: file.mimeType
       });
     } else if (file.kind === 'text') {
+      documentCount += 1;
+      if (documentCount > 4) {
+        return res.status(400).json({ error: 'Zusätzlich sind höchstens 4 PDF- oder Textdateien möglich.' });
+      }
       const allowedTextMime = ['text/plain', 'text/csv', 'text/markdown', 'application/json'];
       if (!allowedTextMime.includes(file.mimeType) || typeof file.text !== 'string' ||
           file.text.length > 120_000 || file.text.includes('\\0')) {
