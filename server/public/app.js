@@ -6,6 +6,7 @@ const fileInput=$('#fileInput'),attachButton=$('#attachButton'),attachmentPrevie
 const STORE='logicx-conversations-v2',SETTINGS='logicx-settings-v1',PROJECTS='logicx-projects-v1';
 let chats=[];let projects=[];let currentId=null;let activeProjectId=null;let busy=false;let pendingAttachments=[];
 let settings={name:'Mein Account',color:'#48a9ff',theme:'blue',brightness:50,fontScale:50,reduceMotion:false,compactMode:false,enterToSend:true,spaceBackground:true,showHistory:true};
+let signedIn=localStorage.getItem('logicx-local-session')!=='signed-out';
 const MAX_IMAGES=20,MAX_DOCUMENTS=4,MAX_TOTAL_BYTES=6*1024*1024,MAX_IMAGE_BYTES=300*1024;
 try{chats=JSON.parse(localStorage.getItem(STORE)||'[]');if(!Array.isArray(chats))chats=[]}catch{chats=[]}
 try{settings={...settings,...JSON.parse(localStorage.getItem(SETTINGS)||'{}')};if(settings.brightness>100)settings.brightness=50;if(settings.fontScale>100)settings.fontScale=50}catch{}
@@ -122,7 +123,7 @@ async function prepareFile(file){
  }
  throw new Error('Unterstützt werden Bilder (JPG, PNG, WebP), PDF sowie TXT, CSV, MD und JSON.');
 }
-attachButton.addEventListener('click',()=>fileInput.click());
+attachButton.addEventListener('click',()=>{if(!signedIn){openAccount();return}fileInput.click()});
 fileInput.addEventListener('change',async()=>{
  setAttachmentError('');
  const incoming=Array.from(fileInput.files||[]);fileInput.value='';
@@ -146,6 +147,7 @@ fileInput.addEventListener('change',async()=>{
  renderAttachmentPreview();
 });
 async function submit(text){
+ if(!signedIn){openAccount();return}
  let value=(text??input.value).trim();if(busy)return;
  if(!value&&!pendingAttachments.length)return;
  const attachmentsToSend=pendingAttachments.map(({previewUrl,...file})=>file);
@@ -296,7 +298,7 @@ $('#toolExport').addEventListener('click',()=>{
  const link=document.createElement('a');link.href=url;link.download=(chat.title||'LogicX-Chat').replace(/[^a-z0-9äöüß_-]+/gi,'-').slice(0,50)+'.txt';document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
 });
 function showSettings(){
- $('#displayName').value=settings.name||'Mein Account';$('#brightnessRange').value=settings.brightness??100;$('#fontScaleRange').value=settings.fontScale??100;
+ $('#displayName').value=settings.name||'Mein Account';$('#brightnessRange').value=settings.brightness??50;$('#fontScaleRange').value=settings.fontScale??50;$('#wallpaperChoice').value=settings.wallpaper||'nebula';
  $('#reduceMotion').checked=!!settings.reduceMotion;$('#compactMode').checked=!!settings.compactMode;$('#enterToSend').checked=settings.enterToSend!==false;$('#spaceBackground').checked=settings.spaceBackground!==false;$('#showHistory').checked=settings.showHistory!==false;
  $('#brightnessValue').textContent=($('#brightnessRange').value)+' %';$('#fontScaleValue').textContent=($('#fontScaleRange').value)+' %';
  document.querySelectorAll('.colorpick').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.color===(settings.color||'#48a9ff'))));
@@ -304,7 +306,8 @@ function showSettings(){
  $('#settingsBackdrop').classList.add('open');
 }
 function closeSettings(){$('#settingsBackdrop').classList.remove('open')}
-$('#profileButton').addEventListener('click',showSettings);$('#closeSettings').addEventListener('click',closeSettings);$('#settingsBackdrop').addEventListener('click',e=>{if(e.target.id==='settingsBackdrop')closeSettings()});
+function openAccount(){if(!signedIn){$('#loginBackdrop').classList.add('open');$('#loginName').value=settings.name||'';return}$('#accountBackdrop').classList.add('open');$('#accountSessionNote').textContent='Angemeldet als '+(settings.name||'Mein Account')+' · nur lokal auf diesem Gerät.'}
+$('#profileButton').addEventListener('click',openAccount);$('#profileButton').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openAccount()}});$('#closeSettings').addEventListener('click',closeSettings);$('#settingsBackdrop').addEventListener('click',e=>{if(e.target.id==='settingsBackdrop')closeSettings()});
 document.querySelectorAll('.colorpick').forEach(button=>button.addEventListener('click',()=>{
  settings.color=button.dataset.color;document.querySelectorAll('.colorpick').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));document.documentElement.style.setProperty('--blue',settings.color)
 }));
@@ -322,21 +325,35 @@ $('#compactMode').addEventListener('change',event=>{settings.compactMode=event.t
 $('#enterToSend').addEventListener('change',event=>{settings.enterToSend=event.target.checked;saveSettings()});
 $('#spaceBackground').addEventListener('change',event=>{settings.spaceBackground=event.target.checked;applySettings();saveSettings()});
 $('#showHistory').addEventListener('change',event=>{settings.showHistory=event.target.checked;applySettings();saveSettings()});
+$('#wallpaperChoice').addEventListener('change',event=>{settings.wallpaper=event.target.value;applySettings();saveSettings()});
 $('#navCustomize').addEventListener('click',()=>{if(innerWidth<=720)setDrawer(false);showSettings();document.querySelector('.settings-modal').scrollTo({top:document.querySelector('.settings-modal').scrollHeight,behavior:'smooth'})});
 $('#navPlanner').addEventListener('click',()=>{if(innerWidth<=720)setDrawer(false);input.value='Hilf mir, einen übersichtlichen Plan mit Prioritäten, Zeitblöcken und Pausen zu erstellen: ';input.focus();input.dispatchEvent(new Event('input'))});
 $('#navCards').addEventListener('click',()=>{if(innerWidth<=720)setDrawer(false);input.value='Erstelle eine kompakte, gut strukturierte Lern- oder Infokarte mit Titel, Stichpunkten, Merksatz und Beispiel zu: ';input.focus();input.dispatchEvent(new Event('input'))});
 $('#saveSettings').addEventListener('click',()=>{settings.name=$('#displayName').value.trim().slice(0,32)||'Mein Account';saveSettings();applySettings();closeSettings()});
+$('#navMore').addEventListener('click',()=>{const menu=$('#moreMenu'),open=menu.hidden;menu.hidden=!open;$('#navMore').setAttribute('aria-expanded',String(open))});
+$('#navFocus').addEventListener('click',()=>{document.body.classList.toggle('focus-mode');$('#moreMenu').hidden=true;$('#navMore').setAttribute('aria-expanded','false')});
+$('#navIdeas').addEventListener('click',()=>{input.value='Hilf mir, Ideen zu sammeln und daraus einen konkreten, realistischen nächsten Schritt zu machen: ';input.focus();$('#moreMenu').hidden=true;input.dispatchEvent(new Event('input'))});
+$('#closeAccount').addEventListener('click',()=>$('#accountBackdrop').classList.remove('open'));$('#accountDone').addEventListener('click',()=>$('#accountBackdrop').classList.remove('open'));
+$('#accountProfile').addEventListener('click',()=>{$('#accountBackdrop').classList.remove('open');showSettings();$('#displayName').focus()});
+$('#accountPersonalize').addEventListener('click',()=>{$('#accountBackdrop').classList.remove('open');showSettings();$('#themeOptions').scrollIntoView({block:'center'})});
+$('#accountSettings').addEventListener('click',()=>{$('#accountBackdrop').classList.remove('open');showSettings()});
+$('#accountHelp').addEventListener('click',()=>alert('LogicX: Starte einen Chat über „Neuer Chat“. Über „Mehr“ findest du zusätzliche Werkzeuge. Projekte sammeln passende Chats. Deine Daten liegen lokal in diesem Browser.'));
+$('#signOutButton').addEventListener('click',()=>{signedIn=false;localStorage.setItem('logicx-local-session','signed-out');$('#accountBackdrop').classList.remove('open');applySettings();updateAuthUI()});
+$('#cancelLogin').addEventListener('click',()=>$('#loginBackdrop').classList.remove('open'));
+$('#confirmLogin').addEventListener('click',()=>{const name=$('#loginName').value.trim().slice(0,32);if(!name){$('#loginName').focus();return}settings.name=name;signedIn=true;localStorage.setItem('logicx-local-session','signed-in');saveSettings();applySettings();$('#loginBackdrop').classList.remove('open');updateAuthUI()});
+function updateAuthUI(){input.disabled=!signedIn;send.disabled=!signedIn||busy;attachButton.disabled=!signedIn||busy;input.placeholder=signedIn?'Schreibe eine Nachricht an LogicX…':'Melde dich lokal an, um LogicX zu nutzen.';if(!signedIn){pendingAttachments.forEach(f=>{if(f.previewUrl)URL.revokeObjectURL(f.previewUrl)});pendingAttachments=[];renderAttachmentPreview();setAttachmentError('Bitte melde dich an, um Bilder hochzuladen oder Fragen zu stellen.')}}
+updateAuthUI();
 $('#clearHistory').addEventListener('click',()=>{
  if(!confirm('Möchtest du wirklich alle lokal gespeicherten Chats auf diesem Gerät löschen?'))return;
  chats=[];currentId=null;persist();render();closeSettings()
 });
 function applySettings(){
- const name=settings.name||'Mein Account';$('#profileName').textContent=name;$('#userAvatar').textContent=name.slice(0,1).toUpperCase();
+ const name=settings.name||'Mein Account';$('#profileName').textContent=signedIn?name:'Abgemeldet';$('#profileSub').textContent=signedIn?'Profil & Einstellungen':'Zum Anmelden klicken';$('#userAvatar').textContent=signedIn?name.slice(0,1).toUpperCase():'?';$('#profileButton').classList.toggle('signed-out',!signedIn);
  document.documentElement.style.setProperty('--blue',settings.color||'#48a9ff');
  document.documentElement.style.setProperty('--app-brightness',String(70+(settings.brightness??50)*0.6));
  document.documentElement.style.setProperty('--app-font-scale',String(0.8+(settings.fontScale??50)*0.004));
  const theme=['blue','light','graphite','ruby','violet','emerald','sunset','pink'].includes(settings.theme)?settings.theme:'blue';
- document.body.dataset.theme=theme;document.body.classList.toggle('reduce-motion',!!settings.reduceMotion);document.body.classList.toggle('no-space',settings.spaceBackground===false);
+ document.body.dataset.theme=theme;document.body.dataset.wallpaper=settings.wallpaper||'nebula';document.body.classList.toggle('reduce-motion',!!settings.reduceMotion);document.body.classList.toggle('no-space',settings.spaceBackground===false);
  document.querySelector('.shell').classList.toggle('compact',!!settings.compactMode);document.querySelector('.sidebar').classList.toggle('hide-history',settings.showHistory===false);
  document.querySelectorAll('.theme-choice').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.themeChoice===theme)));
  document.querySelectorAll('.colorpick').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.color===(settings.color||'#48a9ff'))));
