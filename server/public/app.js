@@ -25,7 +25,7 @@ function render(){
  const c=current();const msgs=c?.messages||[];messagesEl.innerHTML='';welcome.hidden=msgs.length>0;scrollEl.hidden=msgs.length===0;const project=projectFor(c?.projectId);$('#chatTitle').textContent=(project?project.name+' / ':'')+(c?.title||'Neuer Chat');
  for(const m of msgs){
   const row=document.createElement('div');row.className='msg '+m.role;
-  if(m.role==='assistant'){const av=document.createElement('div');av.className='avatar-ai';av.textContent='X';row.append(av)}
+  if(m.role==='assistant'){const av=document.createElement('div');av.className='avatar-ai';av.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 18c0-7 5-12 11-12s11 5 11 12-5 12-11 12S5 25 5 18Z M10 22 22 10 M10 10l12 12" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>'; row.append(av)}
   const wrap=document.createElement('div');wrap.className='bubble';const b=document.createElement('div');
   // Nur echte Aufzählungszeichen mit Stern werden in Bindestriche umgewandelt; normale Sternchen bleiben erhalten.
   b.textContent=String(m.content||'').replace(/^([ \\t]*)\\*([ \\t]+)/gm,'$1- ');
@@ -183,8 +183,8 @@ const voiceButton=$('#voiceButton'),voiceBackdrop=$('#voiceBackdrop'),voiceStatu
 let voiceRecognition=null,voiceDraft='',voiceAutoSpeak=true,voiceActive=false;
 function setVoiceStatus(text,active=false){voiceStatus.textContent=text;voiceStatus.classList.toggle('listening',active)}
 function speakLogicX(text){if(!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(String(text||''));utterance.lang='de-DE';utterance.rate=1;utterance.pitch=1;const voices=window.speechSynthesis.getVoices();const german=voices.find(v=>/^de(-|_)/i.test(v.lang));if(german)utterance.voice=german;window.speechSynthesis.speak(utterance)}
-function openVoice(){if(!signedIn){openAccount();return}voiceBackdrop.classList.add('open');voiceDraft='';voiceTranscript.textContent='Dein gesprochener Text erscheint hier.';setVoiceStatus('Bereit zum Sprechen');$('#voiceReply').checked=true;voiceAutoSpeak=true}
-function stopVoice(){if(voiceRecognition){try{voiceRecognition.stop()}catch{}}voiceActive=false;$('#voiceStart').textContent='Mikrofon starten';setVoiceStatus(voiceDraft?'Aufnahme beendet':'Bereit zum Sprechen')}
+function openVoice(){if(!signedIn){openAccount();return}voiceBackdrop.classList.add('open');voiceDraft='';voiceTranscript.textContent='Tippe auf das Mikrofon und sprich deine Nachricht.';setVoiceStatus('Bereit zum Sprechen');$('#voiceReply').checked=false;voiceAutoSpeak=false;startVoice()}
+function stopVoice(){if(voiceRecognition){try{voiceRecognition.stop()}catch{}}voiceActive=false;$('#voiceStart').textContent='Erneut aufnehmen';setVoiceStatus(voiceDraft?'Text erkannt – du kannst ihn senden.':'Aufnahme beendet')}
 function startVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){setVoiceStatus('Spracherkennung wird in diesem Browser nicht unterstützt. Bitte Chrome oder Edge ausprobieren.');return}if(voiceRecognition){try{voiceRecognition.stop()}catch{}}
 voiceRecognition=new SR();voiceRecognition.lang='de-DE';voiceRecognition.continuous=true;voiceRecognition.interimResults=true;voiceRecognition.onstart=()=>{voiceActive=true;$('#voiceStart').textContent='Aufnahme stoppen';setVoiceStatus('Ich höre zu …',true)};
 voiceRecognition.onresult=event=>{let finalText='',interim='';for(let i=0;i<event.results.length;i++){const part=event.results[i][0]?.transcript||'';if(event.results[i].isFinal)finalText+=part+' ';else interim+=part}voiceDraft=finalText.trim();voiceTranscript.textContent=(voiceDraft+(interim?' '+interim:'')).trim()||'Ich höre zu …'};
@@ -350,8 +350,8 @@ $('#navPlanner').addEventListener('click',()=>{if(innerWidth<=720)setDrawer(fals
 $('#navCards').addEventListener('click',()=>{if(innerWidth<=720)setDrawer(false);input.value='Erstelle eine kompakte, gut strukturierte Lern- oder Infokarte mit Titel, Stichpunkten, Merksatz und Beispiel zu: ';input.focus();input.dispatchEvent(new Event('input'))});
 $('#saveSettings').addEventListener('click',()=>{settings.name=$('#displayName').value.trim().slice(0,32)||'Mein Account';saveSettings();applySettings();closeSettings()});
 $('#navMore').addEventListener('click',()=>{const menu=$('#moreMenu'),open=menu.hidden;menu.hidden=!open;$('#navMore').setAttribute('aria-expanded',String(open))});
-$('#navFocus').addEventListener('click',()=>{document.body.classList.toggle('focus-mode');$('#moreMenu').hidden=true;$('#navMore').setAttribute('aria-expanded','false')});
-$('#navIdeas').addEventListener('click',()=>{input.value='Hilf mir, Ideen zu sammeln und daraus einen konkreten, realistischen nächsten Schritt zu machen: ';input.focus();$('#moreMenu').hidden=true;input.dispatchEvent(new Event('input'))});
+$('#navFocus').addEventListener('click',()=>{const enabled=document.body.classList.toggle('focus-mode');$('#navFocus').setAttribute('aria-pressed',String(enabled));$('#navFocus').innerHTML=enabled?'<span class="ico">◉</span>Fokusmodus beenden':'<span class="ico">◉</span>Fokusmodus';$('#moreMenu').hidden=true;$('#navMore').setAttribute('aria-expanded','false');if(innerWidth<=720)setDrawer(false)});
+$('#navIdeas').addEventListener('click',()=>{if(!current())createChat();if(current()?.messages?.length)createChat();input.value='Hilf mir, Ideen zu sammeln und daraus einen konkreten, realistischen nächsten Schritt zu machen. Stelle bei Bedarf kurze Rückfragen und sortiere die Ideen anschließend nach Umsetzbarkeit: ';input.focus();$('#moreMenu').hidden=true;$('#navMore').setAttribute('aria-expanded','false');if(innerWidth<=720)setDrawer(false);input.dispatchEvent(new Event('input'))});
 $('#closeAccount').addEventListener('click',()=>$('#accountBackdrop').classList.remove('open'));$('#accountDone').addEventListener('click',()=>$('#accountBackdrop').classList.remove('open'));
 function openProfileWindow(){ $('#profileBackdrop').classList.add('open');$('#profileWindowName').value=settings.name||'Mein Account';$('#profileWindowAvatar').textContent=(settings.name||'L').slice(0,1).toUpperCase() }
 function openPreferencesWindow(){ $('#preferencesBackdrop').classList.add('open');$('#prefReduceMotion').checked=!!settings.reduceMotion;$('#prefCompactMode').checked=!!settings.compactMode;$('#prefEnterToSend').checked=settings.enterToSend!==false;$('#prefSpaceBackground').checked=settings.spaceBackground!==false;$('#prefShowHistory').checked=settings.showHistory!==false }
@@ -385,5 +385,5 @@ function applySettings(){
  document.querySelectorAll('.colorpick').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.color===(settings.color||'#48a9ff'))));
 }
 applySettings();
-if(chats.length){currentId=chats.sort((a,b)=>(b.updated||0)-(a.updated||0))[0].id;render()}else render();
+createChat();
 check();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
