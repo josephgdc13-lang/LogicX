@@ -45,6 +45,95 @@ button,textarea,input{font:inherit}button{cursor:pointer;color:inherit}.shell{he
 .msg-files{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .msg-file{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:9px;background:#ffffff0b;border:1px solid #ffffff20;font-size:11px;color:#c8daf0}
 @media(max-width:720px){.sources .source-link{max-width:150px}.attach-btn{width:38px;height:38px;flex-basis:38px}.attachment-chip{max-width:100%}}
+
+/* Einheitliches Bildraster und Dokument-Kacheln */
+.attachment-preview{display:grid;grid-template-columns:repeat(auto-fill,78px);gap:8px;align-items:start}
+.attachment-heading{grid-column:1/-1;color:var(--muted);font-size:11px;padding:0 2px 2px}
+.attachment-chip{position:relative;width:78px;height:88px;max-width:78px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:6px 4px 5px;border:1px solid #35577d;background:#0b2040;border-radius:12px;color:#d9eaff;font-size:10px}
+.attachment-chip img{width:56px;height:56px;object-fit:cover;border-radius:7px}
+.attachment-chip .file-symbol{width:56px;height:56px;display:grid;place-items:center;background:#17365b;border-radius:7px;font-size:16px}
+.attachment-chip .file-name{width:100%;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}
+.attachment-chip button{position:absolute;top:2px;right:2px;width:19px;height:19px;border:1px solid #ffffff38;border-radius:50%;background:#07142adf;color:white;line-height:1}
+@media(max-width:720px){.attachment-preview{grid-template-columns:repeat(auto-fill,72px);gap:7px}.attachment-chip{width:72px;height:82px;max-width:72px}.attachment-chip img,.attachment-chip .file-symbol{width:50px;height:50px}}
+/* Appearance selector */
+.theme-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.theme-choice{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:8px;border:1px solid #34557d;border-radius:12px;background:#07142a;color:#eaf3ff;text-align:left}
+.theme-choice[aria-pressed="true"]{border-color:#6bc7ff;box-shadow:0 0 0 2px #4baeff33}
+.theme-choice strong{font-size:12px}.theme-choice small{font-size:10px;color:#9bb0cd;line-height:1.25}
+.theme-swatch{display:block;width:100%;height:34px;border-radius:7px;border:1px solid #ffffff22}
+.swatch-blue{background:radial-gradient(circle at 75% 20%,#408ac1,#0b1c3d 70%)}
+.swatch-light{background:linear-gradient(110deg,#fff 0 50%,#161a20 50%)}
+.swatch-graphite{background:radial-gradient(circle at 75% 15%,#59606b,#101216 72%)}
+body[data-theme="light"]{background:radial-gradient(ellipse at 65% -15%,#e0eaf8 0,transparent 48%),radial-gradient(ellipse at 5% 90%,#edf0f5 0,transparent 42%),#f7f8fb;color:#171b22}
+body[data-theme="light"]:before{background:conic-gradient(from 180deg at 50% 50%,transparent,#829bb91a,#c3cad41c,transparent);filter:blur(70px);opacity:.5}
+body[data-theme="light"] .sidebar{background:linear-gradient(180deg,#fff,#f1f3f7);border-right:1px solid #dfe4eb}
+body[data-theme="light"] .brand,body[data-theme="light"] .profile-name,body[data-theme="light"] .top-title{color:#171b22}
+body[data-theme="light"] .nav button{color:#333d4b}
+body[data-theme="light"] .nav .nav-label,body[data-theme="light"] .profile-sub{color:#687485!important}
+body[data-theme="light"] .newchat{background:linear-gradient(110deg,#e8eef8,#f1f3fa);border-color:#cbd5e3;color:#202b3a}
+body[data-theme="light"] .nav button:hover,body[data-theme="light"] .profile{background:#e8edf5}
+body[data-theme="light"] .history button.active{background:#dce7f5;color:#14243a}
+body[data-theme="light"] .side-bottom{border-color:#dbe1e9}
+body[data-theme="light"] .main{background:radial-gradient(ellipse at 55% 0%,#dce8f8 0,transparent 58%)}
+body[data-theme="light"] .topbar{background:#ffffffdf;border-color:#e1e6ed;color:#171b22}
+body[data-theme="light"] .iconbtn{background:#fff;border-color:#d7dfe9;color:#273344}
+body[data-theme="light"] .status{color:#526174}
+body[data-theme="light"] .welcome p,body[data-theme="light"] .hint{color:#687587}
+body[data-theme="light"] .suggestions button{background:#fff;border-color:#d4deea;color:#334155}
+body[data-theme="light"] .composer{background:#fff;border-color:#d3dce8;box-shadow:0 10px 35px #26364c18}
+body[data-theme="light"] .composer textarea{color:#171b22}
+body[data-theme="light"] .composer textarea::placeholder{color:#7b8797}
+body[data-theme="light"] .bubble{background:#fff;border-color:#e0e5ec;color:#202733;box-shadow:0 6px 20px #1e293b0c}
+body[data-theme="light"] .user .bubble{background:linear-gradient(135deg,#e2eaf5,#dce5f4);border-color:#cbd7e8;color:#182438}
+body[data-theme="light"] .sources{border-color:#e0e5ed;color:#59677a}
+body[data-theme="light"] .sources .source-link{background:#f1f6fc;border-color:#d1dfef;color:#17619a}
+body[data-theme="light"] .sources .source-more{background:#e8eef6;border-color:#d0dbe8;color:#2c3b4e}
+body[data-theme="light"] .composer-zone{background:linear-gradient(transparent,#f7f8fbf2 22%)}
+body[data-theme="light"] .attach-btn{background:#f2f5f9;border-color:#cfd9e6;color:#36465a}
+body[data-theme="light"] .attachment-chip{background:#fff;border-color:#d4deea;color:#283649}
+body[data-theme="light"] .attachment-chip .file-symbol{background:#eaf0f7;color:#24354a}
+body[data-theme="light"] .attachment-chip button{background:#344256;color:#fff}
+body[data-theme="light"] .modal{background:#fff;border-color:#d6e0ec;color:#171b22}
+body[data-theme="light"] .modal p{color:#627083}
+body[data-theme="light"] .modal label{color:#425064}
+body[data-theme="light"] .modal input{background:#f6f8fb;border-color:#ccd6e3;color:#171b22}
+body[data-theme="light"] .theme-choice{background:#f7f9fc;border-color:#d8e1eb;color:#172131}
+body[data-theme="light"] .theme-choice small{color:#64748b}
+body[data-theme="light"] .modal-actions button{background:#eef2f7;border-color:#d1dce9;color:#29384b}
+body[data-theme="light"] .modal-actions .primary{background:linear-gradient(120deg,#258ad6,#6658e9);color:white}
+body[data-theme="graphite"]{background:radial-gradient(ellipse at 66% -14%,#5f66741f 0,transparent 45%),radial-gradient(ellipse at 5% 92%,#aeb7c010 0,transparent 35%),#090b0f;color:#eceff3}
+body[data-theme="graphite"]:before{background:conic-gradient(from 180deg at 50% 50%,transparent,#8e9aaa18,#c0c6d015,transparent,#65758a14,transparent);filter:blur(85px);animation:glow 20s ease-in-out infinite alternate}
+body[data-theme="graphite"] .sidebar{background:linear-gradient(180deg,#111419f7,#0b0d11f7);border-right:1px solid #ffffff14}
+body[data-theme="graphite"] .newchat{background:linear-gradient(110deg,#252a32,#191d23);border-color:#4b5563;color:#f0f2f5}
+body[data-theme="graphite"] .nav button{color:#d2d7df}
+body[data-theme="graphite"] .nav button:hover,body[data-theme="graphite"] .profile{background:#ffffff0d}
+body[data-theme="graphite"] .history button.active{background:#303640;color:#fff}
+body[data-theme="graphite"] .side-bottom{border-color:#ffffff18}
+body[data-theme="graphite"] .main{background:radial-gradient(ellipse at 58% 0%,#8994a013,transparent 58%)}
+body[data-theme="graphite"] .topbar{background:#101318eF;border-color:#ffffff14}
+body[data-theme="graphite"] .iconbtn{background:#1b2028;border-color:#3a424e;color:#e5e9ef}
+body[data-theme="graphite"] .welcome p,body[data-theme="graphite"] .hint{color:#a1aab8}
+body[data-theme="graphite"] .suggestions button{background:#171c23;border-color:#3b444f;color:#dbe0e7}
+body[data-theme="graphite"] .composer{background:#151a21;border-color:#46515f;box-shadow:0 12px 40px #0008,0 0 24px #aab6c00a}
+body[data-theme="graphite"] .composer textarea{color:#f3f5f8}
+body[data-theme="graphite"] .composer textarea::placeholder{color:#8994a3}
+body[data-theme="graphite"] .bubble{background:#1a2028;border-color:#3b4552;color:#edf0f4}
+body[data-theme="graphite"] .user .bubble{background:linear-gradient(135deg,#343b46,#242a33);border-color:#566170;color:#fff}
+body[data-theme="graphite"] .sources{border-color:#343b46;color:#b1bac6}
+body[data-theme="graphite"] .sources .source-link{background:#202832;border-color:#4b5664;color:#c5d5e8}
+body[data-theme="graphite"] .sources .source-more{background:#252c35;border-color:#4c5664;color:#e3e7ed}
+body[data-theme="graphite"] .composer-zone{background:linear-gradient(transparent,#090b0ff2 22%)}
+body[data-theme="graphite"] .attach-btn{background:#202630;border-color:#46515f;color:#edf0f4}
+body[data-theme="graphite"] .attachment-chip{background:#191f27;border-color:#444f5d;color:#edf0f4}
+body[data-theme="graphite"] .attachment-chip .file-symbol{background:#2b333e}
+body[data-theme="graphite"] .modal{background:#141920;border-color:#414c5a;color:#f1f3f6}
+body[data-theme="graphite"] .modal p{color:#a8b1be}
+body[data-theme="graphite"] .modal label{color:#c8d0da}
+body[data-theme="graphite"] .modal input{background:#0d1117;border-color:#46515f;color:#f1f3f6}
+body[data-theme="graphite"] .theme-choice{background:#0d1117;border-color:#424c58;color:#eef1f5}
+body[data-theme="graphite"] .theme-choice small{color:#a3adba}
+body[data-theme="graphite"] .modal-actions button{background:#252c35;border-color:#46515f;color:#edf0f4}
+body[data-theme="graphite"] .modal-actions .primary{background:linear-gradient(120deg,#526477,#657080);color:#fff}
 </style></head>
 <body><div class="shell">
 <div class="drawer-scrim" id="drawerScrim"></div>
@@ -67,5 +156,5 @@ button,textarea,input{font:inherit}button{cursor:pointer;color:inherit}.shell{he
  </div>
  <div class="composer-zone"><div class="composer-inner"><div class="attachment-preview" id="attachmentPreview" hidden></div><div class="attachment-error" id="attachmentError" role="status" aria-live="polite"></div><form class="composer" id="form"><button class="attach-btn" type="button" id="attachButton" aria-label="Bild oder Datei anhängen" title="Bild oder Datei anhängen">＋</button><input id="fileInput" type="file" multiple hidden accept="image/jpeg,image/png,image/webp,application/pdf,text/plain,text/csv,text/markdown,application/json,.jpg,.jpeg,.png,.webp,.pdf,.txt,.csv,.md,.json"><textarea id="prompt" rows="1" placeholder="Schreibe eine Nachricht an LogicX…" aria-label="Nachricht"></textarea><button class="send" id="send" aria-label="Senden"><svg viewBox="0 0 24 24" fill="none"><path d="M12 19V5m-6 6 6-6 6 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form><p class="hint">LogicX kann Fehler machen. Prüfe wichtige Informationen.</p></div></div>
 </section></div>
-<div class="modal-backdrop" id="settingsBackdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><h2 id="settingsTitle">Deine Einstellungen</h2><p>Diese Einstellungen werden nur auf diesem Gerät gespeichert.</p><label for="displayName">Anzeigename</label><input id="displayName" maxlength="32" placeholder="Mein Account"><label>Akzentfarbe</label><div class="colors"><button class="colorpick" data-color="#48a9ff" style="background:#48a9ff" aria-label="Blau"></button><button class="colorpick" data-color="#9b7bff" style="background:#9b7bff" aria-label="Violett"></button><button class="colorpick" data-color="#24c9b5" style="background:#24c9b5" aria-label="Türkis"></button><button class="colorpick" data-color="#ed79bd" style="background:#ed79bd" aria-label="Pink"></button></div><p class="muted-note">Ein echtes Konto mit Anmeldung und Cloud-Synchronisierung gibt es noch nicht.</p><div class="modal-actions"><button id="clearHistory">Chatverlauf löschen</button><button id="closeSettings">Schließen</button><button class="primary" id="saveSettings">Speichern</button></div></section></div>
+<div class="modal-backdrop" id="settingsBackdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><h2 id="settingsTitle">Deine Einstellungen</h2><p>Diese Einstellungen werden nur auf diesem Gerät gespeichert.</p><label for="displayName">Anzeigename</label><input id="displayName" maxlength="32" placeholder="Mein Account"><label>Akzentfarbe</label><div class="colors"><button class="colorpick" data-color="#48a9ff" style="background:#48a9ff" aria-label="Blau"></button><button class="colorpick" data-color="#9b7bff" style="background:#9b7bff" aria-label="Violett"></button><button class="colorpick" data-color="#24c9b5" style="background:#24c9b5" aria-label="Türkis"></button><button class="colorpick" data-color="#ed79bd" style="background:#ed79bd" aria-label="Pink"></button></div><label>Darstellung</label><div class="theme-options"><button type="button" class="theme-choice" data-theme-choice="blue" aria-pressed="false"><span class="theme-swatch swatch-blue"></span><strong>Ocean</strong><small>Blau schimmernd</small></button><button type="button" class="theme-choice" data-theme-choice="light" aria-pressed="false"><span class="theme-swatch swatch-light"></span><strong>Hell</strong><small>Weiß &amp; Schwarz</small></button><button type="button" class="theme-choice" data-theme-choice="graphite" aria-pressed="false"><span class="theme-swatch swatch-graphite"></span><strong>Graphit</strong><small>Schwarz &amp; Grau</small></button></div><p class="muted-note">Ein echtes Konto mit Anmeldung und Cloud-Synchronisierung gibt es noch nicht.</p><div class="modal-actions"><button id="clearHistory">Chatverlauf löschen</button><button id="closeSettings">Schließen</button><button class="primary" id="saveSettings">Speichern</button></div></section></div>
 <script src="/app.js" defer></script></body></html>
