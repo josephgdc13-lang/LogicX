@@ -18,7 +18,7 @@ button,textarea,input{font:inherit}button{cursor:pointer;color:inherit}.shell{he
 .topbar{height:62px;flex:0 0 62px;display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:1px solid #ffffff10;background:#07142ad9;backdrop-filter:blur(18px);z-index:3}.iconbtn{width:38px;height:38px;border:1px solid #ffffff16;background:#ffffff08;border-radius:11px;color:#d9eaff}.iconbtn:hover{background:#ffffff14}.top-title{font-weight:650}.top-spacer{flex:1}.status{font-size:12px;color:#9eb4d1;display:flex;align-items:center;gap:7px}.dot{width:7px;height:7px;border-radius:50%;background:#49d7a1;box-shadow:0 0 10px #49d7a1}.dot.off{background:#f0b65c;box-shadow:none}
 .chat-area{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}.welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 16px 12px}.orb{width:76px;height:76px;margin:0 auto 20px;border-radius:25px;background:linear-gradient(145deg,#46bfff,#5c58ef);display:grid;place-items:center;box-shadow:0 0 45px #39aaff55,0 0 85px #9a5aff30}.orb svg{width:43px}.welcome h1{font-size:clamp(29px,5vw,43px);line-height:1.12;margin:0 0 10px;letter-spacing:-1px}.shine{background:linear-gradient(90deg,#f3fbff,#79d8ff,#c09cff,#7ce8df);background-clip:text;color:transparent}.welcome p{color:var(--muted);margin:0 auto;max-width:480px}.suggestions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:24px auto 0;max-width:620px}.suggestions button{border:1px solid #42628b88;background:#0b1d3bd9;color:#c9dcf5;border-radius:999px;padding:9px 13px;font-size:13px}.suggestions button:hover{border-color:#71c5ff;box-shadow:0 0 18px #3d9fff22}
 .messages-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:22px max(20px,calc((100% - 820px)/2)) 18px;scrollbar-color:#34577c transparent}.messages{display:flex;flex-direction:column;gap:19px;max-width:820px;margin:0 auto}.msg{display:flex;gap:11px;max-width:100%;align-items:flex-start}.msg.user{justify-content:flex-end}.avatar-ai{flex:0 0 32px;width:32px;height:32px;border-radius:11px;background:linear-gradient(145deg,#3b9eff,#8060ed);display:grid;place-items:center;font-size:12px;font-weight:800}.bubble{max-width:min(700px,88%);padding:12px 15px;border-radius:16px;background:#102448ed;border:1px solid #34517a;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 7px 25px #0002}.user .bubble{background:linear-gradient(135deg,#174a7d,#343d82);border-color:#4774b1}.msg.user .avatar-ai{display:none}.sources{font-size:12px;color:#9bb5d7;margin:8px 0 0;padding-top:8px;border-top:1px solid #ffffff1a}.sources a{color:#8ed8ff;text-decoration:none;display:block;margin:4px 0}.typing{color:var(--muted);font-size:13px;padding:0 4px}
-.composer-zone{flex:0 0 auto;padding:12px 20px max(14px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#07142aeF 22%);z-index:2}.composer-inner{max-width:820px;margin:0 auto}.composer{display:flex;align-items:flex-end;gap:10px;padding:10px;background:#0b1d3af2;border:1px solid #36577f;border-radius:19px;box-shadow:0 12px 40px #0006,0 0 24px #398bdb12;backdrop-filter:blur(15px)}.composer:focus-within{border-color:#63bfff;box-shadow:0 0 0 3px #379fff20,0 0 32px #379fff18}.voice-btn{width:42px;height:42px;flex:0 0 42px;border:1px solid #6c8cba66;border-radius:13px;background:linear-gradient(145deg,#173b68,#25204e);color:#c9e8ff;font-size:23px;box-shadow:0 0 18px #559bff18}.voice-btn svg{width:22px;height:22px}.voice-btn:disabled{opacity:.4}.voice-modal{max-width:510px}.voice-orb{width:94px;height:94px;margin:18px auto;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#8bdfff,#477cf0 48%,#5940a4);box-shadow:0 0 0 10px #6aaaff12,0 0 50px #559bff66;animation:voicePulse 2.4s ease-in-out infinite}.voice-orb span{font-size:48px;color:white}.voice-status{text-align:center;font-weight:650;color:#b9dfff}.voice-status.listening{color:#8df0d0}.voice-transcript{min-height:84px;max-height:180px;overflow:auto;padding:14px;margin:14px 0;border:1px solid #36577f;border-radius:13px;background:#061329;color:#e5f3ff;line-height:1.55}.voice-toggle{display:flex!important;align-items:center;gap:9px}.voice-toggle input{width:auto!important}.voice-toggle span{color:#c8d8ed}@keyframes voicePulse{50%{box-shadow:0 0 0 16px #6aaaff0c,0 0 66px #559bff77;transform:scale(1.025)}}@media(prefers-reduced-motion:reduce){.voice-orb{animation:none}}.composer textarea{resize:none;max-height:160px;min-height:27px;flex:1;background:transparent;border:0;outline:0;color:var(--text);padding:7px 5px}.composer textarea::placeholder{color:#7890b2}.send{width:42px;height:42px;border:0;border-radius:13px;background:linear-gradient(135deg,#43b5ff,#6861f4);display:grid;place-items:center}.send:disabled{opacity:.45;cursor:not-allowed}.send svg{width:20px}.hint{text-align:center;color:#7187a8;font-size:11px;margin:8px 0 0}
+.composer-zone{flex:0 0 auto;padding:12px 20px max(14px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#07142aeF 22%);z-index:2}.composer-inner{max-width:820px;margin:0 auto}.composer{display:flex;align-items:flex-end;gap:10px;padding:10px;background:#0b1d3af2;border:1px solid #36577f;border-radius:19px;box-shadow:0 12px 40px #0006,0 0 24px #398bdb12;backdrop-filter:blur(15px)}.composer:focus-within{border-color:#63bfff;box-shadow:0 0 0 3px #379fff20,0 0 32px #379fff18}.composer textarea{resize:none;max-height:160px;min-height:27px;flex:1;background:transparent;border:0;outline:0;color:var(--text);padding:7px 5px}.composer textarea::placeholder{color:#7890b2}.send{width:42px;height:42px;border:0;border-radius:13px;background:linear-gradient(135deg,#43b5ff,#6861f4);display:grid;place-items:center}.send:disabled{opacity:.45;cursor:not-allowed}.send svg{width:20px}.hint{text-align:center;color:#7187a8;font-size:11px;margin:8px 0 0}
 .modal-backdrop{position:fixed;inset:0;background:#020817b8;backdrop-filter:blur(7px);display:none;align-items:center;justify-content:center;z-index:20;padding:18px}.modal-backdrop.open{display:flex}.modal{width:min(440px,100%);background:#0b1b36;border:1px solid #31517c;border-radius:20px;padding:20px;box-shadow:0 20px 90px #0009}.modal h2{margin:0 0 5px}.modal p{color:var(--muted);font-size:13px}.modal label{display:block;font-size:13px;color:#b9cce5;margin:14px 0 6px}.modal input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #34557d;background:#07142a;color:white}.colors{display:flex;gap:10px}.colorpick{width:32px;height:32px;border-radius:50%;border:2px solid #ffffff66}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}.modal-actions button{border:1px solid #36577f;border-radius:10px;padding:9px 13px;background:#102448}.modal-actions .primary{background:linear-gradient(120deg,#258ad6,#6658e9);border:0}.muted-note{font-size:11px;color:#8198b8;margin-top:10px}
 @media(max-width:720px){.sidebar{position:fixed;inset:0 auto 0 0;width:min(290px,86vw);flex:0 0 min(290px,86vw);transform:translateX(0);transition:transform .22s ease;box-shadow:20px 0 60px #0008;z-index:5}.sidebar.collapsed{width:min(290px,86vw);flex-basis:min(290px,86vw);padding:15px 12px 12px;border-right:1px solid #ffffff12;transform:translateX(-105%)}.drawer-scrim{display:block;position:fixed;inset:0;background:#020817a8;opacity:0;pointer-events:none;transition:opacity .2s;z-index:4}.drawer-scrim.open{opacity:1;pointer-events:auto}.topbar{padding:0 12px}.composer-zone{padding-left:12px;padding-right:12px}.messages-scroll{padding:16px 12px}.welcome{padding-bottom:10px}.status{font-size:11px}}
 
@@ -1101,25 +1101,6 @@ body:has(#welcome:not([hidden])) .main{height:100dvh!important;overflow:hidden!i
 
 
 
-/* Mikrofon-Diktat und dezente Antwortzeit */
-.voice-feedback{margin:0 0 8px;padding:7px 12px;text-align:center;color:#c7bcf5;font-size:12px;line-height:1.35;border:1px solid #7d68c344;border-radius:12px;background:#17142ce8}
-.voice-feedback[hidden]{display:none!important}
-.mic-btn{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;padding:0;border:1px solid #7565b4;border-radius:50%;background:#1b1937;color:#d9d0ff;transition:background .16s,border-color .16s,box-shadow .16s}
-.mic-btn svg{width:22px;height:22px}
-.mic-btn:hover{border-color:#b3a0ff;background:#26204a}
-.mic-btn:disabled{opacity:.42;cursor:default}
-.mic-btn.recording{border-color:#ff8ca7;background:#612b4a;color:#fff;box-shadow:0 0 0 4px #f07b9a20,0 0 22px #ef709266;animation:logicMicPulse 1.35s ease-in-out infinite}
-@keyframes logicMicPulse{50%{box-shadow:0 0 0 7px #f07b9a10,0 0 28px #ef709288}}
-.response-time{display:block;margin:10px 0 0;color:#9691b2;font-size:11px;line-height:1.35;letter-spacing:.1px}
-@media(max-width:620px){
- .mic-btn{width:42px;height:42px;flex-basis:42px}
- .mic-btn svg{width:20px;height:20px}
- .voice-feedback{font-size:11px;margin-bottom:6px}
-}
-@media(prefers-reduced-motion:reduce){.mic-btn.recording{animation:none}}
-
-
-
 /* Mobile composer: volle Breite, gut erreichbare Tasten und Platz für die Bildschirmtastatur */
 @media(max-width:720px){
  .shell:has(#welcome[hidden]){
@@ -1171,11 +1152,6 @@ body:has(#welcome:not([hidden])) .main{height:100dvh!important;overflow:hidden!i
   -webkit-appearance:none!important;appearance:none!important;
   -webkit-user-select:text!important;user-select:text!important;touch-action:pan-y;
  }
- .shell:has(#welcome[hidden]) .mic-btn{
-  width:38px!important;height:40px!important;min-width:38px!important;flex:0 0 38px!important;
-  padding:0!important;border-radius:13px!important;
- }
- .shell:has(#welcome[hidden]) .mic-btn svg{width:20px!important;height:20px!important}
  .shell:has(#welcome[hidden]) .send{
   width:40px!important;height:40px!important;min-width:40px!important;flex:0 0 40px!important;
   padding:0!important;border-radius:13px!important;
@@ -1186,23 +1162,13 @@ body:has(#welcome:not([hidden])) .main{height:100dvh!important;overflow:hidden!i
   left:4px!important;right:4px!important;bottom:calc(66px + env(safe-area-inset-bottom))!important;
   max-width:calc(100% - 8px)!important;
  }
- .shell:has(#welcome[hidden]) .voice-feedback,
- .shell:has(#welcome[hidden]) .attachment-error{
-  max-width:100%!important;overflow-wrap:anywhere!important;
- }
 }
 @media(max-width:360px){
  .shell:has(#welcome[hidden]) .composer{gap:3px!important;padding:4px!important}
  .shell:has(#welcome[hidden]) .attach-btn{width:32px!important;min-width:32px!important;flex-basis:32px!important}
  .shell:has(#welcome[hidden]) .paperclip-btn{width:23px!important;min-width:23px!important;flex-basis:23px!important}
- .shell:has(#welcome[hidden]) .mic-btn{width:34px!important;min-width:34px!important;flex-basis:34px!important}
  .shell:has(#welcome[hidden]) .send{width:36px!important;min-width:36px!important;flex-basis:36px!important}
 }
-
-
-
-/* Mobile-Startseite und Chat-Eingabe verhalten sich gleich */
-.mic-btn.recording:disabled{opacity:1!important;cursor:default!important}
 @media(max-width:720px){
  .shell:has(#welcome:not([hidden])){
   position:fixed!important;top:var(--logicx-viewport-top,0px)!important;
@@ -1237,11 +1203,6 @@ body:has(#welcome:not([hidden])) .main{height:100dvh!important;overflow:hidden!i
   overflow-y:auto!important;-webkit-appearance:none!important;appearance:none!important;
   -webkit-user-select:text!important;user-select:text!important;touch-action:pan-y;
  }
- .shell:has(#welcome:not([hidden])) .mic-btn{
-  width:38px!important;height:40px!important;min-width:38px!important;flex:0 0 38px!important;
-  padding:0!important;border-radius:13px!important;
- }
- .shell:has(#welcome:not([hidden])) .mic-btn svg{width:20px!important;height:20px!important}
  .shell:has(#welcome:not([hidden])) .send{
   width:40px!important;height:40px!important;min-width:40px!important;flex:0 0 40px!important;
   padding:0!important;border-radius:13px!important;
@@ -1255,10 +1216,6 @@ body:has(#welcome:not([hidden])) .main{height:100dvh!important;overflow:hidden!i
   justify-content:center!important;transform:none!important;
   padding:12px 10px 92px!important;overflow:auto!important;
  }
- .shell:has(#welcome:not([hidden])) .voice-feedback,
- .shell:has(#welcome:not([hidden])) .attachment-error{
-  max-width:100%!important;overflow-wrap:anywhere!important;
- }
  .shell:has(#prompt:focus) #welcome{
   justify-content:flex-start!important;padding-top:16px!important;
  }
@@ -1271,7 +1228,6 @@ body:has(#welcome:not([hidden])) .main{height:100dvh!important;overflow:hidden!i
  .shell:has(#welcome:not([hidden])) .composer{gap:3px!important;padding:4px!important}
  .shell:has(#welcome:not([hidden])) .attach-btn{width:32px!important;min-width:32px!important;flex-basis:32px!important}
  .shell:has(#welcome:not([hidden])) .paperclip-btn{width:23px!important;min-width:23px!important;flex-basis:23px!important}
- .shell:has(#welcome:not([hidden])) .mic-btn{width:34px!important;min-width:34px!important;flex-basis:34px!important}
  .shell:has(#welcome:not([hidden])) .send{width:36px!important;min-width:36px!important;flex-basis:36px!important}
 }
 
@@ -1404,7 +1360,7 @@ body:has(#welcome:not([hidden])) .main{height:100dvh!important;overflow:hidden!i
  </section>
   <div class="messages-scroll" id="messagesScroll" hidden><section class="messages" id="messages" aria-live="polite"></section></div>
  </div>
- <div class="composer-zone"><div class="composer-inner"><div class="composer-add-menu" id="composerAddMenu" hidden><button type="button" id="addUpload"><span>▧</span> Bild oder Datei auswählen</button><button type="button" id="addNewChat"><span>＋</span> Neuen Chat starten</button></div><div class="attachment-preview" id="attachmentPreview" hidden></div><div class="attachment-error" id="attachmentError" role="status" aria-live="polite"></div><div class="voice-feedback" id="voiceFeedback" role="status" aria-live="polite" hidden></div><form class="composer" id="form"><button class="attach-btn plus-btn" type="button" id="addButton" aria-label="Weitere Optionen" aria-expanded="false" title="Weitere Optionen">＋</button><button class="paperclip-btn" type="button" id="attachButton" aria-label="Bild oder Datei anhängen" title="Bild oder Datei anhängen"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8.6 12.8 6.7-6.7a3.2 3.2 0 0 1 4.5 4.5L9.1 21.3a5 5 0 0 1-7.1-7.1L12.1 4a2.8 2.8 0 0 1 4 4L6.5 17.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button><input id="fileInput" type="file" multiple hidden accept="image/jpeg,image/png,image/webp,application/pdf,text/plain,text/csv,text/markdown,application/json,.jpg,.jpeg,.png,.webp,.pdf,.txt,.csv,.md,.json"><textarea id="prompt" rows="1" placeholder="Stelle deine Frage..." aria-label="Nachricht"></textarea><button class="mic-btn" id="micButton" type="button" aria-label="Sprache aufnehmen" aria-pressed="false" title="Sprache aufnehmen"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button class="send" id="send" aria-label="Senden"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-7-7 7 7-7 7" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form><p class="hint">LogicX kann Fehler machen. Prüfe wichtige Informationen.</p></div></div>
+ <div class="composer-zone"><div class="composer-inner"><div class="composer-add-menu" id="composerAddMenu" hidden><button type="button" id="addUpload"><span>▧</span> Bild oder Datei auswählen</button><button type="button" id="addNewChat"><span>＋</span> Neuen Chat starten</button></div><div class="attachment-preview" id="attachmentPreview" hidden></div><div class="attachment-error" id="attachmentError" role="status" aria-live="polite"></div><form class="composer" id="form"><button class="attach-btn plus-btn" type="button" id="addButton" aria-label="Weitere Optionen" aria-expanded="false" title="Weitere Optionen">＋</button><button class="paperclip-btn" type="button" id="attachButton" aria-label="Bild oder Datei anhängen" title="Bild oder Datei anhängen"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8.6 12.8 6.7-6.7a3.2 3.2 0 0 1 4.5 4.5L9.1 21.3a5 5 0 0 1-7.1-7.1L12.1 4a2.8 2.8 0 0 1 4 4L6.5 17.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button><input id="fileInput" type="file" multiple hidden accept="image/jpeg,image/png,image/webp,application/pdf,text/plain,text/csv,text/markdown,application/json,.jpg,.jpeg,.png,.webp,.pdf,.txt,.csv,.md,.json"><textarea id="prompt" rows="1" placeholder="Stelle deine Frage..." aria-label="Nachricht"></textarea><button class="send" id="send" aria-label="Senden"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-7-7 7 7-7 7" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form><p class="hint">LogicX kann Fehler machen. Prüfe wichtige Informationen.</p></div></div>
 </section></div>
 <div class="modal-backdrop" id="settingsBackdrop"><section class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="modal-head"><div><h2 id="settingsTitle">Profil &amp; Einstellungen</h2><p>Gestalte LogicX so, wie es dir am besten gefällt. Alles bleibt auf diesem Gerät gespeichert.</p></div><button class="modal-x" type="button" id="closeSettings" aria-label="Schließen">×</button></div>
 <label for="displayName">Anzeigename</label><input id="displayName" maxlength="32" placeholder="Mein Account">
