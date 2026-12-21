@@ -1364,7 +1364,28 @@ body:has(#welcome:not([hidden])) .main{height:100dvh!important;overflow:hidden!i
  .sidebar,.sidebar-rail .rail-icon svg,.drawer-scrim{transition:none!important}
 }
 
-</style></head>
+</style>
+<script>
+(function(){
+ let finished=false;
+ const show=(detail)=>{
+  if(finished||document.getElementById('logicx-boot-error'))return;
+  const panel=document.createElement('section');
+  panel.id='logicx-boot-error';
+  panel.setAttribute('role','alert');
+  panel.style.cssText='position:fixed;z-index:99999;inset:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:24px;border:1px solid #4774aa;border-radius:20px;background:linear-gradient(145deg,#101d39,#080e20);color:#eef6ff;font:15px/1.5 system-ui,sans-serif;text-align:center;box-shadow:0 20px 70px #000b';
+  const title=document.createElement('h2');title.textContent='LogicX konnte nicht vollständig starten';title.style.cssText='margin:0;font-size:22px';
+  const note=document.createElement('p');note.textContent='Der Start ist fehlgeschlagen. Die Seite ist nicht eingefroren; die technische Meldung hilft bei der Fehlersuche.';note.style.cssText='max-width:440px;margin:0;color:#bdcce2';
+  const error=document.createElement('code');error.textContent=String(detail||'Unbekannter Startfehler').slice(0,500);error.style.cssText='max-width:90%;overflow-wrap:anywhere;color:#90d9ff;font-size:12px';
+  const button=document.createElement('button');button.type='button';button.textContent='Neu laden';button.style.cssText='margin-top:8px;padding:11px 20px;border:0;border-radius:12px;background:linear-gradient(120deg,#258ad6,#6658e9);color:white;font:inherit';button.addEventListener('click',()=>location.reload());
+  panel.append(title,note,error,button);document.body.append(panel);
+ };
+ window.addEventListener('error',event=>{if(!finished)show(event.message||(event.target&&event.target.src?'Datei konnte nicht geladen werden: '+event.target.src:'JavaScript-Fehler'))},true);
+ window.addEventListener('unhandledrejection',event=>{if(!finished)show(event.reason&&event.reason.message||event.reason||'Nicht behandelter asynchroner Fehler')});
+ window.__logicxBootReady=()=>{finished=true;document.getElementById('logicx-boot-error')?.remove()};
+ window.setTimeout(()=>{if(!finished)show('Die App hat den Start nicht innerhalb von 12 Sekunden abgeschlossen.')},12000);
+})();
+</script></head>
 <body><div class="shell">
 <button class="sidebar-rail" id="sidebarRail" type="button" aria-label="Seitenleiste öffnen" aria-expanded="false" title="Seitenleiste öffnen"><span class="rail-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" stroke="currentColor" stroke-width="1.5"/><path d="M9 3v18M13 8l3 4-3 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="rail-grip" aria-hidden="true"></span></button><div class="drawer-scrim" id="drawerScrim"></div>
 <aside class="sidebar" id="sidebar">
@@ -1497,7 +1518,7 @@ body:has(#welcome:not([hidden])) .main{height:100dvh!important;overflow:hidden!i
 <button class="feature-card" data-tool-prompt="Erstelle eine klare Checkliste für folgendes Vorhaben, mit sinnvollen Prioritäten: "><span class="feature-icon">☑</span><strong>Checkliste</strong><small>Schritte und Aufgaben ordnen.</small></button><button class="feature-card" data-tool-prompt="Hilf mir, eine Entscheidung strukturiert zu treffen. Vergleiche Optionen anhand von Vorteilen, Nachteilen und offenen Fragen: "><span class="feature-icon">⚖</span><strong>Entscheidungshilfe</strong><small>Optionen nachvollziehbar vergleichen.</small></button><button class="feature-card" data-tool-prompt="Erstelle einen verständlichen Lernplan für dieses Thema mit Etappen und Wiederholungen: "><span class="feature-icon">▥</span><strong>Lernplan</strong><small>Lernen in überschaubare Etappen teilen.</small></button></div><p class="muted-note">Hinweis: Das sind eingebaute LogicX-Funktionen. Externe Dienste wie Google Drive oder andere Drittanbieter-Plugins sind nicht verbunden.</p></section></div>
 <div class="modal-backdrop" id="projectsBackdrop"><section class="modal projects-modal" role="dialog" aria-modal="true" aria-labelledby="projectsTitle"><div class="modal-head"><div><h2 id="projectsTitle">Projekte</h2><p>Ordne zusammengehörige Chats in eigenen Arbeitsbereichen.</p></div><button class="modal-x" type="button" id="closeProjects" aria-label="Schließen">×</button></div>
 <div id="projectsOverview"><div class="project-create"><input id="projectNameInput" maxlength="48" placeholder="Neues Projekt, z. B. Business-Idee"><button class="primary" type="button" id="createProjectButton">＋ Erstellen</button></div><div class="project-list" id="projectsList"></div></div>
-<div id="projectDetail" hidden><div class="project-detail-head"><button type="button" class="subtle-button" id="projectBack">← Alle Projekte</button><div class="project-detail-actions"><button type="button" class="subtle-button" id="renameProject">Umbenennen</button><button type="button" class="subtle-button danger-button" id="deleteProject">Löschen</button></div></div><h3 id="projectDetailTitle"></h3><p class="project-subtitle">Eigene Unterhaltungen in diesem Projekt</p><div class="modal-actions project-newchat"><button type="button" id="projectNewChat" class="primary">＋ Neuer Chat in diesem Projekt</button></div><div class="project-list" id="projectChatList"></div></div></section></div><script src="/app.js?v=36" defer></script></body></html>
+<div id="projectDetail" hidden><div class="project-detail-head"><button type="button" class="subtle-button" id="projectBack">← Alle Projekte</button><div class="project-detail-actions"><button type="button" class="subtle-button" id="renameProject">Umbenennen</button><button type="button" class="subtle-button danger-button" id="deleteProject">Löschen</button></div></div><h3 id="projectDetailTitle"></h3><p class="project-subtitle">Eigene Unterhaltungen in diesem Projekt</p><div class="modal-actions project-newchat"><button type="button" id="projectNewChat" class="primary">＋ Neuer Chat in diesem Projekt</button></div><div class="project-list" id="projectChatList"></div></div></section></div><script src="/app.js?v=37" defer></script></body></html>
 
 
 
