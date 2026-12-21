@@ -18,9 +18,9 @@ const MAX_IMAGES=20,MAX_DOCUMENTS=4,MAX_TOTAL_BYTES=6*1024*1024,MAX_IMAGE_BYTES=
 try{chats=JSON.parse(localStorage.getItem(STORE)||'[]');if(!Array.isArray(chats))chats=[]}catch{chats=[]}
 try{settings={...settings,...JSON.parse(localStorage.getItem(SETTINGS)||'{}')};if(settings.brightness>100)settings.brightness=50;if(settings.fontScale>100)settings.fontScale=50}catch{}
 try{projects=JSON.parse(localStorage.getItem(PROJECTS)||'[]');if(!Array.isArray(projects))projects=[]}catch{}
-function persist(){try{localStorage.setItem(STORE,JSON.stringify(chats))}catch{}}
-function saveSettings(){try{localStorage.setItem(SETTINGS,JSON.stringify(settings))}catch{}}
-function saveProjects(){try{localStorage.setItem(PROJECTS,JSON.stringify(projects))}catch{}}
+function persist(){try{localStorage.setItem(STORE,JSON.stringify(chats))}catch{}try{updateStorageUsage()}catch{}}
+function saveSettings(){try{localStorage.setItem(SETTINGS,JSON.stringify(settings))}catch{}try{updateStorageUsage()}catch{}}
+function saveProjects(){try{localStorage.setItem(PROJECTS,JSON.stringify(projects))}catch{}try{updateStorageUsage()}catch{}}
 function makeId(){return window.crypto?.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2,8)}
 function projectFor(id){return projects.find(project=>project.id===id)}
 function current(){return chats.find(c=>c.id===currentId)}
@@ -39,7 +39,7 @@ function render(){
   wrap.append(b);
   if(m.attachments?.length){const files=document.createElement('div');files.className='msg-files';m.attachments.forEach(file=>{const chip=document.createElement('span');chip.className='msg-file';chip.textContent=iconForKind(file.kind)+'  '+file.name;files.append(chip)});wrap.append(files)}
   if(m.sources?.length){
-   const src=document.createElement('div');src.className='sources';
+   const src=document.createElement('div');src.className='sources';if(settings.expandSources)src.classList.add('expanded');
    const label=document.createElement('span');label.className='sources-label';label.textContent='Quellen';src.append(label);
    m.sources.forEach(s=>{
     if(s.url){
