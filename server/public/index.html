@@ -1099,6 +1099,25 @@ body:has(#welcome:not([hidden])) .main{height:100dvh!important;overflow:hidden!i
  .shell:has(#welcome[hidden]) .messages-scroll{padding-bottom:86px!important}
 }
 
+
+
+/* Mikrofon-Diktat und dezente Antwortzeit */
+.voice-feedback{margin:0 0 8px;padding:7px 12px;text-align:center;color:#c7bcf5;font-size:12px;line-height:1.35;border:1px solid #7d68c344;border-radius:12px;background:#17142ce8}
+.voice-feedback[hidden]{display:none!important}
+.mic-btn{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;padding:0;border:1px solid #7565b4;border-radius:50%;background:#1b1937;color:#d9d0ff;transition:background .16s,border-color .16s,box-shadow .16s}
+.mic-btn svg{width:22px;height:22px}
+.mic-btn:hover{border-color:#b3a0ff;background:#26204a}
+.mic-btn:disabled{opacity:.42;cursor:default}
+.mic-btn.recording{border-color:#ff8ca7;background:#612b4a;color:#fff;box-shadow:0 0 0 4px #f07b9a20,0 0 22px #ef709266;animation:logicMicPulse 1.35s ease-in-out infinite}
+@keyframes logicMicPulse{50%{box-shadow:0 0 0 7px #f07b9a10,0 0 28px #ef709288}}
+.response-time{display:block;margin:10px 0 0;color:#9691b2;font-size:11px;line-height:1.35;letter-spacing:.1px}
+@media(max-width:620px){
+ .mic-btn{width:42px;height:42px;flex-basis:42px}
+ .mic-btn svg{width:20px;height:20px}
+ .voice-feedback{font-size:11px;margin-bottom:6px}
+}
+@media(prefers-reduced-motion:reduce){.mic-btn.recording{animation:none}}
+
 </style></head>
 <body><div class="shell">
 <div class="drawer-scrim" id="drawerScrim"></div>
@@ -1186,7 +1205,7 @@ body:has(#welcome:not([hidden])) .main{height:100dvh!important;overflow:hidden!i
  </section>
   <div class="messages-scroll" id="messagesScroll" hidden><section class="messages" id="messages" aria-live="polite"></section></div>
  </div>
- <div class="composer-zone"><div class="composer-inner"><div class="composer-add-menu" id="composerAddMenu" hidden><button type="button" id="addUpload"><span>▧</span> Bild oder Datei auswählen</button><button type="button" id="addNewChat"><span>＋</span> Neuen Chat starten</button></div><div class="attachment-preview" id="attachmentPreview" hidden></div><div class="attachment-error" id="attachmentError" role="status" aria-live="polite"></div><form class="composer" id="form"><button class="attach-btn plus-btn" type="button" id="addButton" aria-label="Weitere Optionen" aria-expanded="false" title="Weitere Optionen">＋</button><button class="paperclip-btn" type="button" id="attachButton" aria-label="Bild oder Datei anhängen" title="Bild oder Datei anhängen"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8.6 12.8 6.7-6.7a3.2 3.2 0 0 1 4.5 4.5L9.1 21.3a5 5 0 0 1-7.1-7.1L12.1 4a2.8 2.8 0 0 1 4 4L6.5 17.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button><input id="fileInput" type="file" multiple hidden accept="image/jpeg,image/png,image/webp,application/pdf,text/plain,text/csv,text/markdown,application/json,.jpg,.jpeg,.png,.webp,.pdf,.txt,.csv,.md,.json"><textarea id="prompt" rows="1" placeholder="Stelle deine Frage..." aria-label="Nachricht"></textarea><button class="send" id="send" aria-label="Senden"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-7-7 7 7-7 7" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form><p class="hint">LogicX kann Fehler machen. Prüfe wichtige Informationen.</p></div></div>
+ <div class="composer-zone"><div class="composer-inner"><div class="composer-add-menu" id="composerAddMenu" hidden><button type="button" id="addUpload"><span>▧</span> Bild oder Datei auswählen</button><button type="button" id="addNewChat"><span>＋</span> Neuen Chat starten</button></div><div class="attachment-preview" id="attachmentPreview" hidden></div><div class="attachment-error" id="attachmentError" role="status" aria-live="polite"></div><div class="voice-feedback" id="voiceFeedback" role="status" aria-live="polite" hidden></div><form class="composer" id="form"><button class="attach-btn plus-btn" type="button" id="addButton" aria-label="Weitere Optionen" aria-expanded="false" title="Weitere Optionen">＋</button><button class="paperclip-btn" type="button" id="attachButton" aria-label="Bild oder Datei anhängen" title="Bild oder Datei anhängen"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8.6 12.8 6.7-6.7a3.2 3.2 0 0 1 4.5 4.5L9.1 21.3a5 5 0 0 1-7.1-7.1L12.1 4a2.8 2.8 0 0 1 4 4L6.5 17.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button><input id="fileInput" type="file" multiple hidden accept="image/jpeg,image/png,image/webp,application/pdf,text/plain,text/csv,text/markdown,application/json,.jpg,.jpeg,.png,.webp,.pdf,.txt,.csv,.md,.json"><textarea id="prompt" rows="1" placeholder="Stelle deine Frage..." aria-label="Nachricht"></textarea><button class="mic-btn" id="micButton" type="button" aria-label="Sprache aufnehmen" aria-pressed="false" title="Sprache aufnehmen"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button class="send" id="send" aria-label="Senden"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-7-7 7 7-7 7" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form><p class="hint">LogicX kann Fehler machen. Prüfe wichtige Informationen.</p></div></div>
 </section></div>
 <div class="modal-backdrop" id="settingsBackdrop"><section class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="modal-head"><div><h2 id="settingsTitle">Profil &amp; Einstellungen</h2><p>Gestalte LogicX so, wie es dir am besten gefällt. Alles bleibt auf diesem Gerät gespeichert.</p></div><button class="modal-x" type="button" id="closeSettings" aria-label="Schließen">×</button></div>
 <label for="displayName">Anzeigename</label><input id="displayName" maxlength="32" placeholder="Mein Account">
