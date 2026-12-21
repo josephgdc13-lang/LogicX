@@ -885,6 +885,51 @@ body[data-theme="light"][data-wallpaper] {background:linear-gradient(145deg,#f7f
  .shell:has(#welcome:not([hidden])) .welcome h1{font-size:clamp(28px,6.8vw,39px);white-space:normal;margin-top:3px}
  .shell:has(#welcome:not([hidden])) .welcome p{font-size:12px}
 }
+
+/* Schnellzugriff-Symbole: kleinere Proportionen wie in der Referenz */
+.shell:has(#welcome:not([hidden])) .suggestions button svg{
+ width:19px;
+ height:19px;
+ min-width:19px;
+ min-height:19px;
+ flex:0 0 19px;
+ stroke-width:1.75;
+}
+.shell:has(#welcome:not([hidden])) .suggestions button:nth-child(2) svg{
+ width:21px;
+ height:21px;
+ min-width:21px;
+ min-height:21px;
+ flex-basis:21px;
+ stroke-width:2.4;
+}
+.shell:has(#welcome:not([hidden])) .suggestions button:nth-child(3) svg{
+ width:20px;
+ height:20px;
+ min-width:20px;
+ min-height:20px;
+ flex-basis:20px;
+ stroke-width:1.65;
+}
+.shell:has(#welcome:not([hidden])) .suggestions button:nth-child(4) svg{
+ width:21px;
+ height:21px;
+ min-width:21px;
+ min-height:21px;
+ flex-basis:21px;
+}
+@media(max-width:620px){
+ .shell:has(#welcome:not([hidden])) .suggestions button svg,
+ .shell:has(#welcome:not([hidden])) .suggestions button:nth-child(2) svg,
+ .shell:has(#welcome:not([hidden])) .suggestions button:nth-child(3) svg,
+ .shell:has(#welcome:not([hidden])) .suggestions button:nth-child(4) svg{
+  width:18px;
+  height:18px;
+  min-width:18px;
+  min-height:18px;
+  flex-basis:18px;
+ }
+}
 </style></head>
 <body><div class="shell">
 <div class="drawer-scrim" id="drawerScrim"></div>
