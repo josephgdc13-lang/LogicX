@@ -4,8 +4,10 @@ if(innerWidth<=720)sidebar.classList.add('collapsed');
 const form=$('#form'),input=$('#prompt'),send=$('#send'),messagesEl=$('#messages'),welcome=$('#welcome'),scrollEl=$('#messagesScroll'),statusEl=$('#status'),historyEl=$('#history');
 const fileInput=$('#fileInput'),attachButton=$('#attachButton'),attachmentPreview=$('#attachmentPreview'),attachmentError=$('#attachmentError');
 const addButton=$('#addButton'),addMenu=$('#composerAddMenu');
+const micButton=$('#micButton'),voiceFeedback=$('#voiceFeedback');
 const STORE='logicx-conversations-v2',SETTINGS='logicx-settings-v1',PROJECTS='logicx-projects-v1';
 let chats=[];let projects=[];let currentId=null;let activeProjectId=null;let busy=false;let pendingAttachments=[];
+let voiceState='idle',recorder=null,recorderStream=null,recorderChunks=[],recordingTimer=null,voiceStatusTimer=null,voiceError='';
 let settings={name:'Mein Account',color:'#48a9ff',theme:'blue',brightness:50,fontScale:50,reduceMotion:false,compactMode:false,enterToSend:true,spaceBackground:true,showHistory:true};
 const signedIn=true;
 const MAX_IMAGES=20,MAX_DOCUMENTS=4,MAX_TOTAL_BYTES=6*1024*1024,MAX_IMAGE_BYTES=300*1024;
@@ -29,7 +31,7 @@ function render(){
   if(m.role==='assistant'){const av=document.createElement('div');av.className='avatar-ai';av.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 18c0-7 5-12 11-12s11 5 11 12-5 12-11 12S5 25 5 18Z M10 22 22 10 M10 10l12 12" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>'; row.append(av)}
   const wrap=document.createElement('div');wrap.className='bubble';const b=document.createElement('div');
   // Nur echte Aufzählungszeichen mit Stern werden in Bindestriche umgewandelt; normale Sternchen bleiben erhalten.
-  b.textContent=String(m.content||'').replace(/^([ \\t]*)\\*([ \\t]+)/gm,'$1- ');
+  b.textContent=String(m.content||'').replace(/^([ \\t]*)\\*([ \\t]+)/gm,'$1- ').replace(/^([ \\t]*)(?:\\(\\d+\\)|\\d+[.)])([ \\t]+)/gm,'$1- ');
   wrap.append(b);
   if(m.attachments?.length){const files=document.createElement('div');files.className='msg-files';m.attachments.forEach(file=>{const chip=document.createElement('span');chip.className='msg-file';chip.textContent=iconForKind(file.kind)+'  '+file.name;files.append(chip)});wrap.append(files)}
   if(m.sources?.length){
@@ -49,6 +51,7 @@ function render(){
    if(m.sources.length>2){const more=document.createElement('button');more.type='button';more.className='source-more';more.textContent='… +'+(m.sources.length-2);more.setAttribute('aria-expanded','false');more.addEventListener('click',()=>{const expanded=src.classList.toggle('expanded');more.textContent=expanded?'Weniger':'… +'+(m.sources.length-2);more.setAttribute('aria-expanded',String(expanded))});src.append(more)}
    wrap.append(src);
   }
+  if(m.role==='assistant'&&Number.isFinite(m.durationMs)){const timing=document.createElement('div');timing.className='response-time';timing.textContent='Antwortzeit · '+formatDuration(m.durationMs);wrap.append(timing)}
   row.append(wrap);messagesEl.append(row);
  }
  renderHistory();requestAnimationFrame(()=>{scrollEl.scrollTop=scrollEl.scrollHeight});
@@ -151,7 +154,7 @@ fileInput.addEventListener('change',async()=>{
 });
 async function submit(text){
  let value=(text??input.value).trim();
- if(busy)return;
+ if(busy||voiceState!=='idle')return;
  if(!value&&!pendingAttachments.length)return;
  const attachmentsToSend=pendingAttachments.map(({previewUrl,...file})=>file);
  const attachmentMeta=attachmentsToSend.map(file=>({name:file.name,kind:file.kind,size:file.size}));
@@ -160,7 +163,7 @@ async function submit(text){
  add('user',value,[],attachmentMeta);
  pendingAttachments.forEach(file=>{if(file.previewUrl)URL.revokeObjectURL(file.previewUrl)});
  pendingAttachments=[];renderAttachmentPreview();setAttachmentError();
- input.value='';input.style.height='auto';busy=true;send.disabled=true;attachButton.disabled=true;
+ input.value='';input.style.height='auto';busy=true;send.disabled=true;attachButton.disabled=true;updateVoiceUI();
  const started=performance.now();
  const typing=document.createElement('div');typing.className='typing';
  const pulse=document.createElement('i');pulse.className='typing-pulse';
@@ -190,9 +193,120 @@ async function submit(text){
   add('assistant','Entschuldigung – '+message,[],[],Math.round(performance.now()-started));
  }finally{
   window.clearTimeout(timeoutId);
-  busy=false;send.disabled=false;attachButton.disabled=false;input.focus();
+  busy=false;send.disabled=false;attachButton.disabled=false;updateVoiceUI();input.focus();
  }
 }
+
+function setVoiceFeedback(message='',clearAfter=0){
+ if(voiceStatusTimer){window.clearTimeout(voiceStatusTimer);voiceStatusTimer=null}
+ voiceFeedback.textContent=message;
+ voiceFeedback.hidden=!message;
+ if(message&&clearAfter)voiceStatusTimer=window.setTimeout(()=>setVoiceFeedback(''),clearAfter);
+}
+function updateVoiceUI(){
+ const recording=voiceState==='recording';
+ micButton.classList.toggle('recording',recording);
+ micButton.setAttribute('aria-pressed',String(recording));
+ micButton.disabled=busy||voiceState==='requesting'||voiceState==='transcribing';
+ micButton.title=recording?'Aufnahme beenden':'Sprache aufnehmen';
+ micButton.setAttribute('aria-label',recording?'Aufnahme beenden':'Sprache aufnehmen');
+ send.disabled=busy||voiceState==='requesting'||voiceState==='transcribing';
+}
+function releaseVoiceStream(){
+ if(recordingTimer){window.clearTimeout(recordingTimer);recordingTimer=null}
+ if(recorderStream){recorderStream.getTracks().forEach(track=>track.stop());recorderStream=null}
+}
+async function startVoiceRecording(){
+ if(busy||voiceState!=='idle')return;
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){
+  setVoiceFeedback('Sprachaufnahme wird von diesem Browser nicht unterstützt.');
+  return;
+ }
+ voiceState='requesting';updateVoiceUI();setVoiceFeedback('Mikrofon wird geöffnet …');
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  recorderStream=stream;recorderChunks=[];voiceError='';
+  const candidates=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4','audio/webm','audio/ogg'];
+  const selectedType=typeof MediaRecorder.isTypeSupported==='function'?candidates.find(type=>MediaRecorder.isTypeSupported(type)):'';
+  const options={audioBitsPerSecond:64000};if(selectedType)options.mimeType=selectedType;
+  const activeRecorder=new MediaRecorder(stream,options);
+  recorder=activeRecorder;
+  activeRecorder.ondataavailable=event=>{if(event.data&&event.data.size)recorderChunks.push(event.data)};
+  activeRecorder.onerror=()=>{
+   voiceError='Die Aufnahme ist fehlgeschlagen. Bitte versuche es erneut.';
+   if(activeRecorder.state!=='inactive')activeRecorder.stop();
+  };
+  activeRecorder.onstop=()=>{void finishVoiceRecording(activeRecorder)};
+  activeRecorder.start(250);
+  voiceState='recording';updateVoiceUI();
+  setVoiceFeedback('Aufnahme läuft · Zum Beenden erneut auf das Mikrofon tippen.');
+  recordingTimer=window.setTimeout(()=>{
+   if(voiceState==='recording'){
+    setVoiceFeedback('Maximale Aufnahmedauer erreicht · Sprache wird umgewandelt.');
+    stopVoiceRecording();
+   }
+  },60_000);
+ }catch(error){
+  releaseVoiceStream();recorder=null;recorderChunks=[];voiceState='idle';updateVoiceUI();
+  const message=error?.name==='NotAllowedError'||error?.name==='PermissionDeniedError'
+   ?'Mikrofonzugriff wurde nicht erlaubt. Prüfe die Mikrofon-Berechtigung deines Browsers.'
+   :'Das Mikrofon konnte nicht gestartet werden. Prüfe, ob es verfügbar ist.';
+  setVoiceFeedback(message);
+ }
+}
+function stopVoiceRecording(){
+ if(!recorder||recorder.state==='inactive'||voiceState!=='recording')return;
+ if(recordingTimer){window.clearTimeout(recordingTimer);recordingTimer=null}
+ voiceState='transcribing';updateVoiceUI();setVoiceFeedback('Sprache wird in Text umgewandelt …');
+ try{recorder.stop()}catch{
+  releaseVoiceStream();recorder=null;recorderChunks=[];voiceState='idle';updateVoiceUI();
+  setVoiceFeedback('Die Aufnahme konnte nicht beendet werden. Bitte versuche es erneut.');
+ }
+}
+async function finishVoiceRecording(activeRecorder){
+ const chunks=recorderChunks;recorderChunks=[];const stream=recorderStream;recorderStream=null;
+ if(recordingTimer){window.clearTimeout(recordingTimer);recordingTimer=null}
+ if(stream)stream.getTracks().forEach(track=>track.stop());
+ if(recorder===activeRecorder)recorder=null;
+ try{
+  if(voiceError)throw new Error(voiceError);
+  const blob=new Blob(chunks,{type:activeRecorder.mimeType||'audio/webm'});
+  if(!blob.size)throw new Error('Es wurde keine Sprache aufgenommen.');
+  if(blob.size>7*1024*1024)throw new Error('Die Aufnahme ist zu groß. Bitte sprich etwas kürzer.');
+  const mimeType=(blob.type||activeRecorder.mimeType||'').split(';')[0].toLowerCase();
+  if(!['audio/webm','audio/ogg','audio/mp4','audio/mpeg','audio/wav'].includes(mimeType)){
+   throw new Error('Das Audioformat dieses Browsers wird nicht unterstützt.');
+  }
+  const audio=await fileToBase64(blob);
+  const response=await fetch('/api/transcribe',{
+   method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({audio,mimeType})
+  });
+  const data=await response.json().catch(()=>({error:'Die Spracherkennung hat keine gültige Antwort zurückgegeben.'}));
+  if(!response.ok)throw new Error(data.error||'Die Sprache konnte nicht umgewandelt werden.');
+  const transcript=typeof data.text==='string'?data.text.trim():'';
+  if(!transcript)throw new Error('Es wurde kein verständlicher Text erkannt.');
+  const start=Number.isInteger(input.selectionStart)?input.selectionStart:input.value.length;
+  const end=Number.isInteger(input.selectionEnd)?input.selectionEnd:start;
+  const before=input.value.slice(0,start),after=input.value.slice(end);
+  const insertion=(before&&!/\\s$/.test(before)?' ':'')+transcript+(after&&!/^\\s/.test(after)?' ':'');
+  input.value=before+insertion+after;
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+  const cursor=before.length+insertion.length;
+  input.focus();input.setSelectionRange(cursor,cursor);
+  setVoiceFeedback('Text wurde eingefügt.',2200);
+ }catch(error){
+  setVoiceFeedback(error?.message||'Die Spracherkennung ist fehlgeschlagen.');
+ }finally{
+  voiceError='';voiceState='idle';updateVoiceUI();
+ }
+}
+micButton.addEventListener('click',()=>{
+ if(voiceState==='recording')stopVoiceRecording();
+ else if(voiceState==='idle')void startVoiceRecording();
+});
+updateVoiceUI();
+
 form.addEventListener('submit',e=>{e.preventDefault();submit()});
 
 
@@ -380,7 +494,7 @@ $('#saveProfileWindow').addEventListener('click',()=>{const name=$('#profileWind
 $('#savePreferences').addEventListener('click',()=>{settings.reduceMotion=$('#prefReduceMotion').checked;settings.compactMode=$('#prefCompactMode').checked;settings.enterToSend=$('#prefEnterToSend').checked;settings.spaceBackground=$('#prefSpaceBackground').checked;settings.showHistory=$('#prefShowHistory').checked;saveSettings();applySettings();closeWindow('preferencesBackdrop')});
 ['closeProfileWindow','cancelProfileWindow'].forEach(id=>$('#'+id).addEventListener('click',()=>closeWindow('profileBackdrop')));
 $('#closePreferences').addEventListener('click',()=>closeWindow('preferencesBackdrop'));$('#closeHelp').addEventListener('click',()=>closeWindow('helpBackdrop'));
-function updateAuthUI(){input.disabled=busy;send.disabled=busy;attachButton.disabled=busy;addButton.disabled=busy;input.placeholder='Stelle deine Frage...';if(busy){addMenu.hidden=true;addButton.setAttribute('aria-expanded','false')}}
+function updateAuthUI(){input.disabled=busy;send.disabled=busy;attachButton.disabled=busy;addButton.disabled=busy;input.placeholder='Stelle deine Frage...';if(busy){addMenu.hidden=true;addButton.setAttribute('aria-expanded','false')}updateVoiceUI()}
 updateAuthUI();
 $('#clearHistory').addEventListener('click',()=>{
  if(!confirm('Möchtest du wirklich alle lokal gespeicherten Chats auf diesem Gerät löschen?'))return;
