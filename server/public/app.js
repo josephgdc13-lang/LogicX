@@ -278,13 +278,17 @@ document.addEventListener('touchmove',e=>{
  drawerScrim.style.opacity=String(progress*.58);
  drawerScrim.style.pointerEvents=progress>0.02?'auto':'none';
 },{passive:true});
+let suppressDrawerClickUntil=0;
 function finishDrawerGesture(e){
  if(!drawerGesture)return;
  const t=e.changedTouches?.[0],dx=t?t.clientX-drawerGesture.x:0,threshold=drawerGesture.width*.22;
+ const moved=Math.abs(dx)>12;
+ if(moved)suppressDrawerClickUntil=Date.now()+500;
  const open=drawerGesture.closed?dx>threshold:dx>-threshold;
  sidebar.style.transform='';drawerScrim.style.opacity='';drawerScrim.style.pointerEvents='';
  setDrawer(open);drawerGesture=null;
 }
+document.addEventListener('click',event=>{if(Date.now()<suppressDrawerClickUntil){event.preventDefault();event.stopPropagation()}},true);
 document.addEventListener('touchend',finishDrawerGesture,{passive:true});
 document.addEventListener('touchcancel',()=>{
  sidebar.style.transform='';drawerScrim.style.opacity='';drawerScrim.style.pointerEvents='';drawerGesture=null;
