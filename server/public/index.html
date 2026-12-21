@@ -760,7 +760,7 @@ body[data-theme="light"][data-wallpaper] {background:linear-gradient(145deg,#f7f
  .shell:has(#welcome:not([hidden])) .nav>button,.shell:has(#welcome[hidden]) .nav>button,
  .shell:has(#welcome:not([hidden])) .side-action,.shell:has(#welcome[hidden]) .side-action{width:96px}
  .shell:has(#welcome:not([hidden])) .orb{width:min(520px,58vw);height:280px}
- .shell:has(#welcome:not([hidden])) .orbital-mark{width:360px;height:270px}
+ .shell:has(#welcome:not([hidden])) .orbital-mark{width:360px;height:280px}
  .shell:has(#welcome:not([hidden])) .welcome{transform:translateY(-30px)}
  .shell:has(#welcome:not([hidden])) .suggestions{grid-template-columns:repeat(2,minmax(170px,220px));gap:12px}
  .shell:has(#welcome:not([hidden])) .composer-zone,.shell:has(#welcome[hidden]) .composer-zone{left:24px;right:24px;bottom:24px}
@@ -795,7 +795,7 @@ body[data-theme="light"][data-wallpaper] {background:linear-gradient(145deg,#f7f
  }
  .shell:has(#welcome:not([hidden])) .welcome{transform:translateY(-12px);padding:0 10px}
  .shell:has(#welcome:not([hidden])) .orb{width:min(340px,78vw);height:190px}
- .shell:has(#welcome:not([hidden])) .orbital-mark{width:270px;height:190px}
+ .shell:has(#welcome:not([hidden])) .orbital-mark{width:300px;height:220px}
  .shell:has(#welcome:not([hidden])) .welcome h1{font-size:clamp(28px,6.8vw,39px)}
  .shell:has(#welcome:not([hidden])) .welcome p{font-size:12px}
  .shell:has(#welcome:not([hidden])) .suggestions{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:8px;margin-top:22px}
@@ -876,12 +876,11 @@ body[data-theme="light"][data-wallpaper] {background:linear-gradient(145deg,#f7f
   <div class="orb" aria-label="LogicX-Symbol">
    <svg class="orbital-ring" viewBox="0 0 640 420" preserveAspectRatio="none" fill="none" aria-hidden="true">
     <defs><linearGradient id="orbitLine" x1="40" y1="350" x2="605" y2="30" gradientUnits="userSpaceOnUse"><stop stop-color="#a95aff"/><stop offset=".48" stop-color="#6b6cff"/><stop offset="1" stop-color="#20cfff"/></linearGradient><filter id="orbitGlow" x="0" y="0" width="640" height="420" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-    <path d="M42 345 C25 386 74 405 128 375 C220 323 316 250 411 184 C504 120 577 78 599 40" stroke="url(#orbitLine)" stroke-width="5.5" stroke-linecap="round" filter="url(#orbitGlow)"/>
-    <path d="M64 117 C160 121 248 163 340 142 S487 59 544 26" stroke="#4b70ff" stroke-opacity=".12" stroke-width="3" fill="none"/>
+    <ellipse cx="320" cy="210" rx="286" ry="104" transform="rotate(-28 320 210)" stroke="url(#orbitLine)" stroke-width="5.5" stroke-linecap="round" filter="url(#orbitGlow)"/>
    </svg>
    <svg class="orbital-mark" viewBox="0 0 400 320" fill="none" aria-hidden="true">
     <defs><linearGradient id="markPurple" x1="20" y1="8" x2="280" y2="275" gradientUnits="userSpaceOnUse"><stop stop-color="#f4b4ff"/><stop offset=".4" stop-color="#a060ff"/><stop offset="1" stop-color="#615bff"/></linearGradient><linearGradient id="markBlue" x1="355" y1="12" x2="95" y2="310" gradientUnits="userSpaceOnUse"><stop stop-color="#a5faff"/><stop offset=".42" stop-color="#4ccfff"/><stop offset=".78" stop-color="#617bff"/><stop offset="1" stop-color="#b46eff"/></linearGradient><filter id="markGlow" x="-25" y="-25" width="450" height="370" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-    <g filter="url(#markGlow)">
+    <g transform="translate(50 0) scale(.75 1)" filter="url(#markGlow)">
      <path d="M34 12 222 130 175 164 34 68Z" fill="url(#markPurple)" stroke="#eac4ff" stroke-width="2.2" stroke-opacity=".8"/>
      <path d="M34 116 82 147 82 241 34 278Z" fill="url(#markPurple)" stroke="#d8b5ff" stroke-width="2.2" stroke-opacity=".76"/>
      <path d="M95 262 338 74 338 143 95 315Z" fill="url(#markBlue)" stroke="#baf4ff" stroke-width="2.2" stroke-opacity=".82"/>
