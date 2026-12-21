@@ -1275,6 +1275,48 @@ body:has(#welcome:not([hidden])) .main{height:100dvh!important;overflow:hidden!i
  .shell:has(#welcome:not([hidden])) .send{width:36px!important;min-width:36px!important;flex-basis:36px!important}
 }
 
+
+
+/* Mobile-Startseite: Emblem bleibt sichtbar und bekommt einen festen Bildbereich */
+@media(max-width:720px){
+ .shell:has(#welcome:not([hidden])) #welcome .orb,
+ .shell:has(#prompt:focus) #welcome .orb{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  position:relative!important;flex:0 0 174px!important;
+  width:min(270px,72vw)!important;height:174px!important;min-height:174px!important;
+  margin:0 auto 8px!important;padding:0!important;overflow:visible!important;
+ }
+ .shell:has(#welcome:not([hidden])) #welcome .orbital-ring,
+ .shell:has(#prompt:focus) #welcome .orbital-ring{
+  display:block!important;visibility:visible!important;
+  position:absolute!important;left:50%!important;top:50%!important;
+  width:min(300px,78vw)!important;height:174px!important;
+  transform:translate(-50%,-50%)!important;
+ }
+ .shell:has(#welcome:not([hidden])) #welcome .orbital-mark,
+ .shell:has(#prompt:focus) #welcome .orbital-mark{
+  display:block!important;visibility:visible!important;
+  position:absolute!important;left:50%!important;top:50%!important;
+  width:min(230px,61vw)!important;height:174px!important;
+  transform:translate(-50%,-50%)!important;
+ }
+ .shell:has(#welcome:not([hidden])) #welcome .welcome,
+ .shell:has(#prompt:focus) #welcome .welcome{
+  transform:none!important;
+ }
+}
+@media(max-width:380px){
+ .shell:has(#welcome:not([hidden])) #welcome .orb,
+ .shell:has(#prompt:focus) #welcome .orb{
+  flex-basis:150px!important;height:150px!important;min-height:150px!important;
+  width:min(230px,70vw)!important;
+ }
+ .shell:has(#welcome:not([hidden])) #welcome .orbital-ring,
+ .shell:has(#prompt:focus) #welcome .orbital-ring{height:150px!important}
+ .shell:has(#welcome:not([hidden])) #welcome .orbital-mark,
+ .shell:has(#prompt:focus) #welcome .orbital-mark{height:150px!important}
+}
+
 </style></head>
 <body><div class="shell">
 <div class="drawer-scrim" id="drawerScrim"></div>
