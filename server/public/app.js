@@ -523,7 +523,7 @@ bindToggle('largerControls','largerControls');
 
 function updateStorageUsage(){
  let bytes=0;
- for(const key of [STORE,SETTINGS,PROJECTS]){
+ for(const key of [STORE,SETTINGS,PROJECTS,TEMPLATE_STORE]){
   try{const value=localStorage.getItem(key);if(value!==null)bytes+=new Blob([key,value]).size}catch{}
  }
  const pretty=bytes<1024?(bytes+' B'):bytes<1024*1024?((bytes/1024).toFixed(1)+' KB'):((bytes/(1024*1024)).toFixed(2)+' MB');
@@ -531,7 +531,7 @@ function updateStorageUsage(){
  const fill=$('#storageMeterFill');if(fill)fill.style.width=Math.min(100,bytes/(5*1024*1024)*100)+'%';
 }
 function exportBackup(){
- const backup={app:'LogicX',formatVersion:1,exportedAt:new Date().toISOString(),chats,projects};
+ const backup={app:'LogicX',formatVersion:2,exportedAt:new Date().toISOString(),chats,projects,promptTemplates};
  const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
  const url=URL.createObjectURL(blob),link=document.createElement('a');
  link.href=url;link.download='logicx-backup-'+new Date().toISOString().slice(0,10)+'.json';
@@ -558,12 +558,15 @@ async function importBackup(file){
  if(!data||data.app!=='LogicX'||!Array.isArray(data.chats)||!Array.isArray(data.projects))throw new Error('Diese Datei ist kein gültiges LogicX-Backup.');
  const importedChats=data.chats.map(cleanBackupChat).filter(Boolean);
  const importedProjects=data.projects.filter(p=>p&&typeof p.id==='string'&&typeof p.name==='string').map(p=>({id:p.id.slice(0,120),name:p.name.slice(0,80),chatIds:Array.isArray(p.chatIds)?p.chatIds.filter(id=>typeof id==='string').slice(0,500):[]}));
- const chatIds=new Set(chats.map(c=>c.id)),projectIds=new Set(projects.map(p=>p.id));
+ const importedTemplates=Array.isArray(data.promptTemplates)?data.promptTemplates.filter(t=>t&&typeof t.name==='string'&&typeof t.prompt==='string').map(t=>({id:typeof t.id==='string'?t.id.slice(0,120):makeId(),name:t.name.slice(0,36),prompt:t.prompt.slice(0,3000)})):[];
+
+ const chatIds=new Set(chats.map(c=>c.id)),projectIds=new Set(projects.map(p=>p.id)),templateIds=new Set(promptTemplates.map(t=>t.id));
  const newChats=importedChats.filter(c=>!chatIds.has(c.id));
  const newProjects=importedProjects.filter(p=>!projectIds.has(p.id));
- chats.push(...newChats);projects.push(...newProjects);
- persist();saveProjects();render();updateStorageUsage();
- alert(newChats.length+' Chats und '+newProjects.length+' Projekte importiert. Bereits vorhandene Einträge wurden nicht überschrieben.');
+ const newTemplates=importedTemplates.filter(t=>!templateIds.has(t.id));
+ chats.push(...newChats);projects.push(...newProjects);promptTemplates.push(...newTemplates);
+ persist();saveProjects();savePromptTemplates();render();updateStorageUsage();
+ alert(newChats.length+' Chats, '+newProjects.length+' Projekte und '+newTemplates.length+' Prompt-Vorlagen importiert. Bereits vorhandene Einträge wurden nicht überschrieben.');
 }
 $('#exportBackup').addEventListener('click',exportBackup);
 $('#importBackup').addEventListener('click',()=>$('#backupFile').click());
