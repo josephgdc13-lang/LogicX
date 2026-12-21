@@ -50,7 +50,7 @@ function reserveDailyRequest() {
 
 const liveSearchCache = new Map();
 const liveSearchStopwords = new Set([
-  'aber','alle','als','also','am','an','auch','auf','aus','bei','beim','bis','bitte','das','dass','dabei','dafür','dann','dein','deine','dem','den','der','des','die','dies','diese','diesem','dieser','doch','dort','du','durch','ein','eine','einem','einen','einer','eines','er','es','etwas','für','gegen','haben','hat','hier','ich','im','in','ist','ja','kann','kein','keine','können','man','mehr','mein','mit','muss','müssen','nach','nicht','nichts','noch','oder','ohne','sehr','sein','seine','seit','sich','sie','sind','so','soll','über','um','und','uns','unter','vom','von','vor','war','waren','was','weil','welche','wer','wie','wird','wo','zu','zum','zur','derzeit','momentan','heute','gestern','morgen','los','passiert','funktioniert','funktionsweise','erklärung','erklaerung','erkläre','erlaeutere','bedeutet','worum','geht','sache','aktuell','aktuelle','aktueller','aktuellen','aktuellste','aktuellsten','neueste','neuesten','neuster','neustes','gerade','live','news','nachrichten','eilmeldung','informationen','information','info','gibt','the','and','are','for','from','how','is','it','of','on','or','that','this','to','was','what','when','where','who','with','you','kannst','könntest','mir','mich','mal','denn','eigentlich','eigenen','dieses','gib','gibt','infos','info','informationen','fakten'
+  'aber','alle','als','also','am','an','auch','auf','aus','bei','beim','bis','bitte','das','dass','dabei','dafür','dann','dein','deine','dem','den','der','des','die','dies','diese','diesem','dieser','doch','dort','du','durch','ein','eine','einem','einen','einer','eines','er','es','etwas','für','gegen','haben','hat','hier','ich','im','in','ist','ja','kann','kein','keine','können','man','mehr','mein','mit','muss','müssen','nach','nicht','nichts','noch','oder','ohne','sehr','sein','seine','seit','sich','sie','sind','so','soll','über','um','und','uns','unter','vom','von','vor','war','waren','was','weil','welche','wer','wie','wird','wo','zu','zum','zur','derzeit','momentan','heute','gestern','morgen','los','passiert','funktioniert','funktionsweise','erklärung','erklaerung','erkläre','erlaeutere','bedeutet','worum','geht','sache','aktuell','aktuelle','aktueller','aktuellen','aktuellste','aktuellsten','neueste','neuesten','neuster','neustes','gerade','live','news','nachrichten','eilmeldung','informationen','information','info','gibt','the','and','are','for','from','how','is','it','of','on','or','that','this','to','was','what','when','where','who','with','you','kannst','könntest','mir','mich','mal','denn','eigentlich','eigenen','dieses','gib','gibt','erzähl','erzaehl','infos','info','informationen','fakten'
 ]);
 function wantsLiveSources(text) {
   return /\b(aktuell\w*|neu(e|est)\w*|heute|gestern|morgen|gerade|jetzt|momentan|derzeit|live|breaking|nachrichten|news|eilmeldung|was passiert|passiert gerade|diese woche|letzte[nr]? news|stand (?:vom|von)|preisentwicklung|aktueller stand|wer ist aktuell|amtierende|präsident|kanzler|bürgermeister|minister|regierung|version|veröffentlicht|neue gesetz|gesetzeslage|202[5-9])\b/i.test(text);
@@ -327,14 +327,14 @@ app.post('/api/chat', rateLimit, async (req, res) => {
   if (!reserveDailyRequest()) return res.status(429).json({ error: 'Das tägliche LogicX-Limit ist erreicht. Bitte versuche es morgen erneut.' });
 
   const lastUserMessage = [...messages].reverse().find(message => message.role === 'user')?.content || '';
-  const recentUserContext = messages.filter(message => message.role === 'user').slice(-3).map(message => message.content).join(' ');
+  const recentUserContext = messages.filter(message => message.role === 'user').slice(-3).reverse().map(message => message.content).join(' ');
   const liveSearchRequested = shouldSearchSources(lastUserMessage);
   let liveArticles = [];
   let liveSearchFailed = false;
   if (liveSearchRequested) {
     const liveQuery = makeLiveSearchQuery(recentUserContext) || makeLiveSearchQuery(lastUserMessage) || lastUserMessage.slice(0, 100);
     try {
-      const result = await requestLiveSources(liveQuery, liveQuery);
+      const result = await requestLiveSources(liveQuery, recentUserContext || lastUserMessage);
       liveArticles = result.articles;
       liveSearchFailed = result.failed;
     } catch (error) {
