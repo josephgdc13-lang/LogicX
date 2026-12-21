@@ -953,6 +953,124 @@ body[data-theme="light"][data-wallpaper] {background:linear-gradient(145deg,#f7f
  }
 }
 
+
+
+/* LogicX Startansicht – präzise Ausrichtung nach der bereitgestellten Referenz */
+body:has(#welcome:not([hidden])) .topbar{display:none!important}
+body:has(#welcome:not([hidden])) .main{height:100dvh!important;overflow:hidden!important}
+#welcome#welcome{
+ position:relative!important;z-index:1!important;display:flex!important;flex:1 1 auto!important;
+ flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;height:100%!important;min-height:0!important;
+ padding:20px 24px 112px!important;gap:0!important;transform:none!important;
+ overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none!important;
+ text-align:center!important;
+}
+#welcome#welcome::-webkit-scrollbar{display:none}
+#welcome#welcome .orb{
+ position:relative!important;display:block!important;isolation:isolate!important;
+ width:min(560px,48vw)!important;height:300px!important;min-height:300px!important;
+ flex:0 0 300px!important;margin:0 auto 10px!important;padding:0!important;
+ border:0!important;border-radius:0!important;background:transparent!important;
+ box-shadow:none!important;filter:none!important;overflow:visible!important;
+}
+#welcome#welcome .orbital-ring{
+ display:block!important;position:absolute!important;left:50%!important;top:50%!important;
+ width:min(560px,48vw)!important;height:270px!important;min-width:0!important;min-height:0!important;
+ transform:translate(-50%,-50%)!important;overflow:visible!important;pointer-events:none!important;
+ filter:drop-shadow(0 0 12px #766bff99)!important;
+}
+#welcome#welcome .orbital-mark{
+ display:block!important;position:absolute!important;left:50%!important;top:50%!important;
+ width:min(355px,32vw)!important;height:300px!important;min-width:0!important;min-height:0!important;
+ transform:translate(-50%,-50%)!important;overflow:visible!important;pointer-events:none!important;
+ filter:drop-shadow(0 0 19px #568dff77)!important;
+}
+#welcome#welcome h1{
+ position:relative!important;z-index:3!important;display:block!important;
+ margin:0 0 9px!important;padding:0!important;
+ font-size:clamp(39px,4vw,64px)!important;line-height:1.12!important;
+ letter-spacing:-1.6px!important;font-weight:470!important;color:#f5f4fb!important;
+ white-space:nowrap!important;
+}
+#welcome#welcome .shine{
+ font-weight:760!important;
+ background:linear-gradient(90deg,#d9a8ff 0%,#a080ff 48%,#55c9ff 100%)!important;
+ background-clip:text!important;-webkit-background-clip:text!important;color:transparent!important;
+}
+#welcome#welcome p{
+ position:relative!important;z-index:3!important;display:block!important;
+ max-width:none!important;margin:0 auto!important;padding:0!important;
+ color:#aaa9c4!important;font-size:clamp(15px,1.38vw,22px)!important;
+ line-height:1.4!important;font-weight:400!important;
+}
+#welcome#welcome .suggestions{
+ position:relative!important;z-index:3!important;display:grid!important;
+ grid-template-columns:220px 242px 208px 184px!important;
+ align-items:center!important;justify-content:center!important;
+ gap:18px!important;width:auto!important;max-width:100%!important;
+ margin:28px auto 0!important;padding:0!important;
+}
+#welcome#welcome .suggestions button{
+ box-sizing:border-box!important;display:flex!important;flex-direction:row!important;
+ align-items:center!important;justify-content:flex-start!important;
+ width:100%!important;min-width:0!important;height:76px!important;min-height:76px!important;
+ padding:10px 18px!important;gap:14px!important;
+ border:1px solid #ffffff16!important;border-radius:25px!important;
+ background:linear-gradient(110deg,#0b1024e8,#10122ae8)!important;
+ box-shadow:0 5px 25px #0002!important;color:#eeecfb!important;
+ font-size:14px!important;line-height:1.35!important;font-weight:400!important;
+ text-align:left!important;white-space:normal!important;
+}
+#welcome#welcome .suggestions button:hover{
+ border-color:#7560d7!important;background:#141632!important;
+}
+#welcome#welcome .suggestions button svg,
+#welcome#welcome .suggestions button:nth-child(2) svg,
+#welcome#welcome .suggestions button:nth-child(3) svg,
+#welcome#welcome .suggestions button:nth-child(4) svg{
+ display:block!important;width:23px!important;height:23px!important;
+ min-width:23px!important;min-height:23px!important;max-width:23px!important;max-height:23px!important;
+ flex:0 0 23px!important;object-fit:contain!important;
+ stroke-width:1.8!important;overflow:visible!important;
+}
+#welcome#welcome .suggestions button:first-child svg{color:#a990ff!important}
+#welcome#welcome .suggestions button:nth-child(2) svg{width:25px!important;height:25px!important;min-width:25px!important;min-height:25px!important;max-width:25px!important;max-height:25px!important;flex-basis:25px!important;color:#a990ff!important}
+#welcome#welcome .suggestions button:nth-child(3) svg{color:#d8d8f1!important}
+#welcome#welcome .suggestions button:nth-child(4) svg{color:#a990ff!important}
+#welcome#welcome .suggestions button span{display:block!important;min-width:0!important}
+@media(max-width:1150px){
+ #welcome#welcome{padding-bottom:105px!important}
+ #welcome#welcome .orb{width:min(500px,54vw)!important;height:270px!important;min-height:270px!important;flex-basis:270px!important}
+ #welcome#welcome .orbital-ring{width:min(500px,54vw)!important;height:250px!important}
+ #welcome#welcome .orbital-mark{width:min(320px,38vw)!important;height:260px!important}
+ #welcome#welcome .suggestions{grid-template-columns:repeat(2,minmax(180px,220px))!important;gap:12px!important}
+}
+@media(max-width:620px){
+ #welcome#welcome{justify-content:center!important;padding:14px 12px 94px!important}
+ #welcome#welcome .orb{width:min(340px,82vw)!important;height:205px!important;min-height:205px!important;flex-basis:205px!important;margin-bottom:7px!important}
+ #welcome#welcome .orbital-ring{width:min(340px,82vw)!important;height:195px!important}
+ #welcome#welcome .orbital-mark{width:min(255px,65vw)!important;height:205px!important}
+ #welcome#welcome h1{font-size:clamp(27px,7vw,39px)!important;white-space:normal!important;letter-spacing:-.7px!important}
+ #welcome#welcome p{font-size:12px!important;max-width:340px!important}
+ #welcome#welcome .suggestions{grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important;gap:8px!important;margin-top:18px!important}
+ #welcome#welcome .suggestions button{height:62px!important;min-height:62px!important;padding:7px 10px!important;gap:8px!important;border-radius:17px!important;font-size:11px!important}
+ #welcome#welcome .suggestions button svg,
+ #welcome#welcome .suggestions button:nth-child(2) svg,
+ #welcome#welcome .suggestions button:nth-child(3) svg,
+ #welcome#welcome .suggestions button:nth-child(4) svg{
+  width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;
+  max-width:18px!important;max-height:18px!important;flex-basis:18px!important;
+ }
+}
+@media(max-height:760px) and (min-width:621px){
+ #welcome#welcome{padding-top:8px!important;padding-bottom:94px!important}
+ #welcome#welcome .orb{height:245px!important;min-height:245px!important;flex-basis:245px!important}
+ #welcome#welcome .orbital-ring{height:230px!important}
+ #welcome#welcome .orbital-mark{height:245px!important}
+ #welcome#welcome .suggestions{margin-top:19px!important}
+}
+
 </style></head>
 <body><div class="shell">
 <div class="drawer-scrim" id="drawerScrim"></div>
