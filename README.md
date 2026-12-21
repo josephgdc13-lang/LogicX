@@ -23,7 +23,7 @@ The free Render service may sleep after inactivity and can take time to wake up.
 
 ## Important limits
 
-This is an early MVP, not a feature-complete replacement for ChatGPT or Gemini. Live web search, image generation, voice, file analysis, user accounts, and cloud-synced chat history are not implemented. The server currently uses in-memory limits, not durable abuse prevention. Before a public release, add stronger abuse protection and test the app thoroughly.
+This is an early MVP, not a feature-complete replacement for ChatGPT or Gemini. Live web search, image generation, file analysis, real user accounts, and cloud-synced chat history are not implemented. The server currently uses in-memory limits, not durable abuse prevention. Before a public release, add stronger abuse protection and test the app thoroughly.
 
 ## Privacy and release
 
