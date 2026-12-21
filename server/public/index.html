@@ -817,6 +817,74 @@ body[data-theme="light"][data-wallpaper] {background:linear-gradient(145deg,#f7f
   top:12px;right:12px;width:44px;height:40px;
  }
 }
+
+/* Finale Größenkorrektur: X, Ring und Begrüßung haben getrennte Ebenen */
+.shell:has(#welcome:not([hidden])) .brand{height:118px;flex-basis:118px;padding:17px 29px}
+.shell:has(#welcome:not([hidden])) .brand .logo{width:54px;height:54px;flex:0 0 54px}
+.shell:has(#welcome:not([hidden])) .brand .logo svg{width:54px;height:54px}
+.shell:has(#welcome:not([hidden])) .welcome{
+ transform:translateY(-55px);
+ row-gap:0;
+}
+.shell:has(#welcome:not([hidden])) .orb{
+ width:min(500px,44vw);
+ height:320px;
+ min-height:320px;
+ flex:0 0 320px;
+ margin:0 auto 14px;
+ position:relative;
+ overflow:visible;
+}
+.shell:has(#welcome:not([hidden])) .orbital-ring{
+ position:absolute;
+ width:min(500px,44vw);
+ height:290px;
+ left:50%;top:50%;
+ transform:translate(-50%,-50%);
+ overflow:visible;
+ pointer-events:none;
+}
+.shell:has(#welcome:not([hidden])) .orbital-mark{
+ position:absolute;
+ width:min(360px,34vw);
+ height:275px;
+ left:50%;top:50%;
+ transform:translate(-50%,-50%);
+ overflow:visible;
+ pointer-events:none;
+}
+.shell:has(#welcome:not([hidden])) .welcome h1{
+ position:relative;
+ z-index:4;
+ margin:0 0 9px;
+ line-height:1.12;
+ white-space:nowrap;
+}
+.shell:has(#welcome:not([hidden])) .welcome p,
+.shell:has(#welcome:not([hidden])) .suggestions{
+ position:relative;
+ z-index:4;
+}
+@media(max-width:900px){
+ .shell:has(#welcome:not([hidden])) .brand{height:108px;flex-basis:108px;padding:15px 20px}
+ .shell:has(#welcome:not([hidden])) .brand .logo{width:52px;height:52px;flex-basis:52px}
+ .shell:has(#welcome:not([hidden])) .brand .logo svg{width:52px;height:52px}
+ .shell:has(#welcome:not([hidden])) .orb{width:min(450px,52vw);height:270px;min-height:270px;flex-basis:270px;margin-bottom:12px}
+ .shell:has(#welcome:not([hidden])) .orbital-ring{width:min(440px,54vw);height:250px}
+ .shell:has(#welcome:not([hidden])) .orbital-mark{width:min(320px,40vw);height:245px}
+ .shell:has(#welcome:not([hidden])) .welcome{transform:translateY(-28px)}
+}
+@media(max-width:620px){
+ .shell:has(#welcome:not([hidden])) .brand{height:84px;flex-basis:84px;padding:12px}
+ .shell:has(#welcome:not([hidden])) .brand .logo{width:48px;height:48px;flex-basis:48px}
+ .shell:has(#welcome:not([hidden])) .brand .logo svg{width:48px;height:48px}
+ .shell:has(#welcome:not([hidden])) .welcome{transform:translateY(-10px);padding:0 10px}
+ .shell:has(#welcome:not([hidden])) .orb{width:min(300px,70vw);height:190px;min-height:190px;flex-basis:190px;margin-bottom:10px}
+ .shell:has(#welcome:not([hidden])) .orbital-ring{width:min(300px,72vw);height:180px}
+ .shell:has(#welcome:not([hidden])) .orbital-mark{width:min(230px,56vw);height:180px}
+ .shell:has(#welcome:not([hidden])) .welcome h1{font-size:clamp(28px,6.8vw,39px);white-space:normal;margin-top:3px}
+ .shell:has(#welcome:not([hidden])) .welcome p{font-size:12px}
+}
 </style></head>
 <body><div class="shell">
 <div class="drawer-scrim" id="drawerScrim"></div>
