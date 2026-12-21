@@ -31,14 +31,6 @@ function render(){
   b.textContent=String(m.content||'').replace(/^([ \\t]*)\\*([ \\t]+)/gm,'$1- ');
   wrap.append(b);
   if(m.attachments?.length){const files=document.createElement('div');files.className='msg-files';m.attachments.forEach(file=>{const chip=document.createElement('span');chip.className='msg-file';chip.textContent=iconForKind(file.kind)+'  '+file.name;files.append(chip)});wrap.append(files)}
-  if(m.role==='assistant'&&Number.isFinite(m.durationMs)){
-   const details=document.createElement('details');details.className='activity-details';
-   const summary=document.createElement('summary');summary.textContent='Antwortdetails';
-   const time=document.createElement('span');time.className='activity-time';time.textContent='Antwort in '+formatDuration(m.durationMs);summary.append(time);
-   const steps=document.createElement('div');steps.className='activity-steps';
-   ['Anfrage wurde an LogicX gesendet','KI-Anbieter hat die Antwort verarbeitet','Antwort wurde empfangen'].forEach(label=>{const line=document.createElement('div');const dot=document.createElement('i');dot.className='activity-dot';const text=document.createElement('span');text.textContent=label;line.append(dot,text);steps.append(line)});
-   details.append(summary,steps);wrap.append(details);
-  }
   if(m.sources?.length){
    const src=document.createElement('div');src.className='sources';
    const label=document.createElement('span');label.className='sources-label';label.textContent='Quellen';src.append(label);
