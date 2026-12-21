@@ -1,4 +1,4 @@
-const CACHE='logicx-shell-v40';
+const CACHE='logicx-shell-v41';
 const FILES=['/','/manifest.webmanifest','/icon.svg','/app.js?v=40'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
