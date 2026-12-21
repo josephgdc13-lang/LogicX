@@ -264,7 +264,8 @@ async function startVoiceRecording(){
    };
    recognition.onresult=event=>{
     let finalText='',interimText='';
-    for(let i=speechResultStart;i<event.results.length;i++){
+    const firstResult=event.results.length<speechResultStart?0:speechResultStart;
+    for(let i=firstResult;i<event.results.length;i++){
      const result=event.results[i],part=result?.[0]?.transcript||'';
      if(result.isFinal)finalText+=part;else interimText+=part;
     }
@@ -290,11 +291,14 @@ async function startVoiceRecording(){
     speechCommitted+=speechCurrent;
     speechCurrent='';
     speechResultStart=recognition.results?.length||0;
-    try{recognition.start()}catch{
-     voiceError='Die Live-Spracherkennung wurde vom Browser beendet. Tippe auf Senden, um den bisherigen Text zu verwenden.';
-     voiceStopRequested=true;
-     completeVoiceStop(false,voiceError);
-    }
+    window.setTimeout(()=>{
+     if(voiceState!=='recording'||voiceStopRequested)return;
+     try{recognition.start()}catch{
+      voiceError='Die Live-Spracherkennung wurde vom Browser beendet. Tippe auf Senden, um den bisherigen Text zu verwenden.';
+      voiceStopRequested=true;
+      completeVoiceStop(false,voiceError);
+     }
+    },180);
    };
    recognition.start();
    return;
