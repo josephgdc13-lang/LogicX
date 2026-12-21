@@ -1071,6 +1071,34 @@ body:has(#welcome:not([hidden])) .main{height:100dvh!important;overflow:hidden!i
  #welcome#welcome .suggestions{margin-top:19px!important}
 }
 
+
+
+/* Beim ersten Chatbeitrag die Startseite vollständig ausblenden,
+   damit der Nachrichtenbereich die gesamte verfügbare Höhe erhält. */
+#welcome#welcome[hidden]{display:none!important}
+#messagesScroll:not([hidden]){
+ display:block!important;
+ flex:1 1 0%!important;
+ min-height:0!important;
+ width:100%!important;
+}
+.shell:has(#welcome[hidden]) .chat-area{
+ display:flex!important;
+ flex:1 1 auto!important;
+ flex-direction:column!important;
+ min-height:0!important;
+ height:auto!important;
+ overflow:hidden!important;
+}
+.shell:has(#welcome[hidden]) .messages-scroll{
+ flex:1 1 0%!important;
+ min-height:0!important;
+ padding-bottom:118px!important;
+}
+@media(max-width:620px){
+ .shell:has(#welcome[hidden]) .messages-scroll{padding-bottom:86px!important}
+}
+
 </style></head>
 <body><div class="shell">
 <div class="drawer-scrim" id="drawerScrim"></div>
