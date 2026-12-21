@@ -423,6 +423,14 @@ body[data-theme="light"][data-wallpaper] {background:linear-gradient(145deg,#f7f
  .shell:has(#welcome:not([hidden])) .composer textarea{height:42px;min-height:42px;font-size:13px;padding:10px 0}
  .shell:has(#welcome:not([hidden])) .theme-toggle{top:12px;right:12px;width:44px;height:40px}
 }
+
+/* Gemeinsame Navigationsstile für den normalen Chatmodus */
+.side-action{width:100%;min-height:42px;padding:9px 11px;border:0;border-radius:10px;background:transparent;color:#c7d7ee;display:flex;align-items:center;justify-content:flex-start;gap:12px;text-align:left;white-space:nowrap;font:inherit}
+.side-action:hover{background:#ffffff0d}
+.side-action svg{width:19px;height:19px;flex:0 0 19px}
+.nav .ico svg{width:19px;height:19px;display:block;stroke:currentColor;stroke-width:1.55}
+.newchat svg{width:20px;height:20px;flex:0 0 20px}
+.shell:has(#welcome[hidden]) .theme-toggle{display:none}
 </style></head>
 <body><div class="shell">
 <div class="drawer-scrim" id="drawerScrim"></div>
