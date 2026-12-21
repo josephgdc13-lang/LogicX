@@ -456,3 +456,4 @@ function applySettings(){
 applySettings();
 if(chats.length){const lastChat=[...chats].sort((a,b)=>(b.updated||0)-(a.updated||0))[0];openChat(lastChat.id)}else{createChat(null,false)}
 check();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+window.__logicxBootReady?.();
