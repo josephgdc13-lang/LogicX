@@ -431,134 +431,8 @@ body[data-theme="light"][data-wallpaper] {background:linear-gradient(145deg,#f7f
 .nav .ico svg{width:19px;height:19px;display:block;stroke:currentColor;stroke-width:1.55}
 .newchat svg{width:20px;height:20px;flex:0 0 20px}
 .shell:has(#welcome[hidden]) .theme-toggle{display:none}
-</style></head>
-<body><div class="shell">
-<div class="drawer-scrim" id="drawerScrim"></div>
-<aside class="sidebar" id="sidebar">
- <div class="brand"><div class="logo"><svg viewBox="0 0 512 512" fill="none" aria-hidden="true"><defs><linearGradient id="sideX1" x1="120" y1="110" x2="390" y2="410"><stop stop-color="#df8cff"/><stop offset=".55" stop-color="#746dff"/><stop offset="1" stop-color="#58dcff"/></linearGradient><linearGradient id="sideX2" x1="390" y1="110" x2="120" y2="410"><stop stop-color="#78e6ff"/><stop offset=".55" stop-color="#5a8bff"/><stop offset="1" stop-color="#b66cff"/></linearGradient></defs><path d="M142 130 254 210 369 132 403 174 255 278 142 197Z" fill="url(#sideX1)"/><path d="M370 382 256 302 143 380 109 338 255 234 370 315Z" fill="url(#sideX2)"/><path d="M256 218 294 256 256 294 218 256Z" fill="#12152e" stroke="#c9efff" stroke-width="8"/></svg></div><span>LogicX</span></div>
- <button class="newchat" id="newChat" type="button"><span>Chat</span></button>
- <nav class="nav" aria-label="Hauptnavigation">
-  <button id="navFocus" type="button"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>Fokusmodus</button>
-  <button id="navIdeas" type="button"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M9 18h6M10 21h4M8.2 14.8A7 7 0 1 1 15.8 14.8c-1 .8-1.6 1.6-1.8 2.2h-4c-.2-.6-.8-1.4-1.8-2.2Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Ideenwerkstatt</button>
-  <button id="navMore" type="button" aria-expanded="false"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><circle cx="6" cy="6" r="1.6" stroke="currentColor" stroke-width="1.5"/><circle cx="18" cy="6" r="1.6" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="18" r="1.6" stroke="currentColor" stroke-width="1.5"/><circle cx="18" cy="18" r="1.6" stroke="currentColor" stroke-width="1.5"/></svg></span>Mehr<span class="more-chevron">⌄</span></button>
-  <div class="more-menu" id="moreMenu" hidden>
-   <button id="navImages" type="button"><span class="ico">▧</span>Bilder &amp; Dateien</button>
-   <button id="navLibrary" type="button"><span class="ico">▤</span>Bibliothek</button>
-   <button id="navPlugins" type="button"><span class="ico">▦</span>Plugins &amp; Tools</button>
-   <button id="navProjects" type="button"><span class="ico">▣</span>Projekte</button>
-   <button id="navPlanner" type="button"><span class="ico">◷</span>Planen</button>
-   <button id="navCards" type="button"><span class="ico">▧</span>Karten erstellen</button>
-   <button id="navCustomize" type="button"><span class="ico">☷</span>Seitenleiste anpassen</button>
-   <button id="sidebarSettings" type="button"><span class="ico">⚙</span>Einstellungen</button>
-  </div>
-  <div class="nav-label">Letzte Chats</div><div class="history" id="history"></div>
- </nav>
- <div class="side-bottom">
-  
-  <button class="profile side-action" id="profileButton" type="button"><svg class="profile-person" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.3" stroke="currentColor" stroke-width="1.7"/><path d="M5 20c.5-3.1 3.2-5 7-5s6.5 1.9 7 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Profil</span><span id="userAvatar" hidden></span><span class="profile-text" hidden><span id="profileName">Mein Account</span><span id="profileSub">Profil &amp; Einstellungen</span></span></button>
- </div>
-</aside>
-<section class="main">
- <div class="landing-effects" aria-hidden="true">
- <svg viewBox="0 0 1504 920" preserveAspectRatio="none">
-  <defs>
-   <radialGradient id="nebulaPurple"><stop stop-color="#5f2c9b" stop-opacity=".42"/><stop offset="1" stop-color="#291246" stop-opacity="0"/></radialGradient>
-   <radialGradient id="nebulaBlue"><stop stop-color="#1459b9" stop-opacity=".4"/><stop offset="1" stop-color="#1459b9" stop-opacity="0"/></radialGradient>
-   <linearGradient id="wavePurple" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#542078" stop-opacity="0"/><stop offset=".38" stop-color="#9b55f4" stop-opacity=".72"/><stop offset=".7" stop-color="#3868ef" stop-opacity=".4"/><stop offset="1" stop-color="#268fff" stop-opacity="0"/></linearGradient>
-   <linearGradient id="waveBlue" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#3166c8" stop-opacity="0"/><stop offset=".45" stop-color="#265bd1" stop-opacity=".48"/><stop offset=".82" stop-color="#38baff" stop-opacity=".72"/><stop offset="1" stop-color="#3b8aff" stop-opacity="0"/></linearGradient>
-   <filter id="waveBlur"><feGaussianBlur stdDeviation="11"/></filter>
-   <filter id="waveThin"><feGaussianBlur stdDeviation="2.5"/></filter>
-  </defs>
-  <ellipse cx="720" cy="345" rx="670" ry="450" fill="url(#nebulaPurple)"/>
-  <ellipse cx="1195" cy="520" rx="450" ry="480" fill="url(#nebulaBlue)"/>
-  <path d="M-30 460 C155 480 220 515 330 544 S515 635 650 620 S925 592 1080 510 S1330 400 1540 325" stroke="url(#wavePurple)" stroke-width="26" fill="none" opacity=".55" filter="url(#waveBlur)"/>
-  <path d="M-35 435 C115 548 238 602 345 580 S530 695 695 686 S980 682 1120 595 S1360 460 1540 425" stroke="url(#waveBlue)" stroke-width="22" fill="none" opacity=".65" filter="url(#waveBlur)"/>
-  <path d="M-20 435 C122 548 235 590 346 575 S535 690 695 682 S980 677 1124 590 S1367 458 1535 421" stroke="url(#waveBlue)" stroke-width="3" fill="none" opacity=".78" filter="url(#waveThin)"/>
-  <path d="M-20 536 C145 543 205 498 315 520 S505 625 660 610 S900 585 1050 500 S1320 387 1530 295" stroke="url(#wavePurple)" stroke-width="3" fill="none" opacity=".78" filter="url(#waveThin)"/>
-  <path d="M50 170 C215 100 345 140 466 220 S685 270 800 200 S1050 90 1215 125" stroke="#254db2" stroke-opacity=".22" stroke-width="3" fill="none" filter="url(#waveBlur)"/>
-  <g fill="#9fcaff"><circle cx="333" cy="105" r="1.6"/><circle cx="498" cy="295" r="1.8"/><circle cx="1335" cy="648" r="1.5"/><circle cx="1132" cy="180" r="1.2"/><circle cx="762" cy="755" r="1.3"/></g>
- </svg>
-</div>
- <button class="theme-toggle" id="themeToggle" type="button" aria-label="Darstellung wechseln" title="Darstellung wechseln"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.2 14.2A8.4 8.4 0 0 1 9.8 3.8a8.6 8.6 0 1 0 10.4 10.4Z" fill="currentColor"/></svg></button>
- <header class="topbar"><button class="iconbtn" id="toggleSidebar" aria-label="Seitenleiste">☰</button><div class="top-title" id="chatTitle">Neuer Chat</div><div class="top-spacer"></div><span class="status" id="status"><i class="dot off"></i><span>Verbinde…</span></span></header>
- <div class="chat-area"><section class="welcome" id="welcome">
-  <div class="orb" aria-label="LogicX-Symbol">
-   <svg viewBox="0 0 512 512" preserveAspectRatio="none" fill="none" role="img" aria-label="LogicX – leuchtendes X mit Energiering">
-    <defs>
-     <linearGradient id="welcomePurple" x1="120" y1="100" x2="355" y2="390" gradientUnits="userSpaceOnUse"><stop stop-color="#e4a0ff"/><stop offset=".46" stop-color="#9a63ff"/><stop offset="1" stop-color="#56bfff"/></linearGradient>
-     <linearGradient id="welcomeBlue" x1="390" y1="95" x2="115" y2="420" gradientUnits="userSpaceOnUse"><stop stop-color="#7eeaff"/><stop offset=".52" stop-color="#548cff"/><stop offset="1" stop-color="#bb7aff"/></linearGradient>
-     <linearGradient id="welcomeOrbit" x1="52" y1="120" x2="466" y2="390" gradientUnits="userSpaceOnUse"><stop stop-color="#b86bff"/><stop offset=".48" stop-color="#676dff"/><stop offset="1" stop-color="#42d9ff"/></linearGradient>
-     <filter id="welcomeGlow" x="22" y="12" width="468" height="488" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="9" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    </defs>
-    <ellipse cx="256" cy="256" rx="211" ry="91" transform="rotate(-27 256 256)" stroke="url(#welcomeOrbit)" stroke-width="12" opacity=".96" filter="url(#welcomeGlow)"/>
-    <path d="M145 118 248 192 357 121 392 163 251 263 145 188Z" fill="url(#welcomePurple)" filter="url(#welcomeGlow)"/>
-    <path d="M367 392 260 316 151 389 116 347 257 247 367 322Z" fill="url(#welcomeBlue)" filter="url(#welcomeGlow)"/>
-    <path d="M244 206 306 256 260 302 201 256Z" fill="#090f2b" stroke="#bceaff" stroke-width="5"/>
-    <path d="M145 118 145 188 179 211 179 144Z" fill="#ba70ff" opacity=".96"/>
-    <path d="M392 163 392 229 358 254 358 187Z" fill="#6ddfff" opacity=".96"/>
-    <circle cx="424" cy="116" r="7" fill="#fff" filter="url(#welcomeGlow)"/>
-    <circle cx="82" cy="353" r="4" fill="#a88fff"/>
-   </svg>
-  </div>
-  <h1>Hallo, ich bin <span class="shine">LogicX.</span></h1>
-  <p>Dein intelligenter KI-Assistent – immer aktuell, immer präzise.</p>
-  <div class="suggestions">
-   <button type="button" data-prompt="Erkläre kurz und verständlich: Was ist LogicX?"> <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m13.1 1.8-9 12h6.2l-.8 8.4 10.4-13h-6.7l-.1-7.4Z" fill="currentColor"/></svg><span>Kurz erklärt:<br>Was ist LogicX?</span></button>
-   <button type="button" data-prompt="Suche die neuesten Nachrichten aus Deutschland und weltweit. Nenne die wichtigsten Themen mit Quellen."><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="2.7"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/></svg><span>Aktuelle Nachrichten<br>finden</span></button>
-   <button type="button" data-action="ideas"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18h6M10 21h4M8.2 14.8A7 7 0 1 1 15.8 14.8c-1 .8-1.6 1.6-1.8 2.2h-4c-.2-.6-.8-1.4-1.8-2.2Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ideen sammeln</span></button>
-   <button type="button" data-action="focus"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 1.5 2.9 6 6.6 1-4.8 4.7 1.1 6.6-5.8-3.1-5.8 3.1 1.1-6.6-4.8-4.7 6.6-1L12 1.5Z"/></svg><span>Fokusmodus<br>aktivieren</span></button>
-  </div>
- </section>
-  <div class="messages-scroll" id="messagesScroll" hidden><section class="messages" id="messages" aria-live="polite"></section></div>
- </div>
- <div class="composer-zone"><div class="composer-inner"><div class="attachment-preview" id="attachmentPreview" hidden></div><div class="attachment-error" id="attachmentError" role="status" aria-live="polite"></div><form class="composer" id="form"><button class="attach-btn" type="button" id="attachButton" aria-label="Bild oder Datei anhängen" title="Bild oder Datei anhängen">＋</button><input id="fileInput" type="file" multiple hidden accept="image/jpeg,image/png,image/webp,application/pdf,text/plain,text/csv,text/markdown,application/json,.jpg,.jpeg,.png,.webp,.pdf,.txt,.csv,.md,.json"><textarea id="prompt" rows="1" placeholder="Stelle deine Frage..." aria-label="Nachricht"></textarea><button class="send" id="send" aria-label="Senden"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-7-7 7 7-7 7" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form><p class="hint">LogicX kann Fehler machen. Prüfe wichtige Informationen.</p></div></div>
-</section></div>
-<div class="modal-backdrop" id="settingsBackdrop"><section class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="modal-head"><div><h2 id="settingsTitle">Profil &amp; Einstellungen</h2><p>Gestalte LogicX so, wie es dir am besten gefällt. Alles bleibt auf diesem Gerät gespeichert.</p></div><button class="modal-x" type="button" id="closeSettings" aria-label="Schließen">×</button></div>
-<label for="displayName">Anzeigename</label><input id="displayName" maxlength="32" placeholder="Mein Account">
-<label>Akzentfarbe</label><div class="colors"><button class="colorpick" data-color="#48a9ff" style="background:#48a9ff" aria-label="Blau"></button><button class="colorpick" data-color="#ff657a" style="background:#ff657a" aria-label="Rot"></button><button class="colorpick" data-color="#9b7bff" style="background:#9b7bff" aria-label="Violett"></button><button class="colorpick" data-color="#24c9b5" style="background:#24c9b5" aria-label="Türkis"></button><button class="colorpick" data-color="#ed79bd" style="background:#ed79bd" aria-label="Pink"></button><button class="colorpick" data-color="#ffad54" style="background:#ffad54" aria-label="Orange"></button><button class="colorpick" data-color="#a4c85a" style="background:#a4c85a" aria-label="Grün"></button></div>
-<div class="settings-section"><div class="section-title">Designs</div><div class="theme-options" id="themeOptions">
-<button type="button" class="theme-choice" data-theme-choice="blue" aria-pressed="false"><span class="theme-swatch swatch-blue"></span><strong>Ocean</strong><small>Blau schimmernd</small></button>
-<button type="button" class="theme-choice" data-theme-choice="light" aria-pressed="false"><span class="theme-swatch swatch-light"></span><strong>Hell</strong><small>Klar &amp; minimal</small></button>
-<button type="button" class="theme-choice" data-theme-choice="graphite" aria-pressed="false"><span class="theme-swatch swatch-graphite"></span><strong>Graphit</strong><small>Schwarz &amp; Grau</small></button>
-<button type="button" class="theme-choice" data-extra="true" data-theme-choice="ruby" aria-pressed="false"><span class="theme-swatch swatch-ruby"></span><strong>Ruby</strong><small>Rot &amp; Magenta</small></button>
-<button type="button" class="theme-choice" data-extra="true" data-theme-choice="violet" aria-pressed="false"><span class="theme-swatch swatch-violet"></span><strong>Cosmic</strong><small>Violett &amp; Blau</small></button>
-<button type="button" class="theme-choice" data-extra="true" data-theme-choice="emerald" aria-pressed="false"><span class="theme-swatch swatch-emerald"></span><strong>Emerald</strong><small>Grün &amp; Türkis</small></button>
-<button type="button" class="theme-choice" data-extra="true" data-theme-choice="sunset" aria-pressed="false"><span class="theme-swatch swatch-sunset"></span><strong>Sunset</strong><small>Orange &amp; Pink</small></button>
-<button type="button" class="theme-choice" data-extra="true" data-theme-choice="pink" aria-pressed="false"><span class="theme-swatch swatch-pink"></span><strong>Bloom</strong><small>Pink &amp; Violett</small></button><button type="button" class="theme-choice" data-extra="true" data-theme-choice="babyblue" aria-pressed="false"><span class="theme-swatch swatch-babyblue"></span><strong>Baby Blue</strong><small>Sanftes Himmelblau</small></button><button type="button" class="theme-choice" data-extra="true" data-theme-choice="lavender" aria-pressed="false"><span class="theme-swatch swatch-lavender"></span><strong>Lavendel</strong><small>Pastellviolett</small></button><button type="button" class="theme-choice" data-extra="true" data-theme-choice="ice" aria-pressed="false"><span class="theme-swatch swatch-ice"></span><strong>Ice Crystal</strong><small>Eisblau &amp; Silber</small></button><button type="button" class="theme-choice" data-extra="true" data-theme-choice="midnight" aria-pressed="false"><span class="theme-swatch swatch-midnight"></span><strong>Midnight</strong><small>Tiefblau &amp; Indigo</small></button><button type="button" class="theme-choice" data-extra="true" data-theme-choice="sky" aria-pressed="false"><span class="theme-swatch swatch-sky"></span><strong>Skyline</strong><small>Blau &amp; Türkis</small></button><button type="button" class="theme-choice" data-extra="true" data-theme-choice="lilac" aria-pressed="false"><span class="theme-swatch swatch-lilac"></span><strong>Lilac Glow</strong><small>Flieder &amp; Nachtblau</small></button>
-</div><button class="show-more" type="button" id="showMoreThemes" aria-expanded="false">Mehr Designs anzeigen ↓</button></div>
-<div class="settings-section"><div class="section-title">Hintergrund</div><label for="wallpaperChoice">Kosmisches Hintergrundmotiv</label><select id="wallpaperChoice" class="wallpaper-select"><option value="nebula">Blauer Nebel</option><option value="aurora">Polarlicht</option><option value="galaxy">Galaxie</option><option value="stars">Sternenstaub</option><option value="minimal">Minimal</option></select><p class="muted-note">Die Motive sind direkt eingebaut und laden keine externen Bilder.</p></div>
-<div class="settings-section"><div class="section-title">Anzeige</div><div class="setting-row"><div><label for="brightnessRange">Bildschirm-Helligkeit</label><small>Passt die Helligkeit der LogicX-Oberfläche an.</small></div><strong id="brightnessValue">100 %</strong></div><input class="setting-range" id="brightnessRange" type="range" min="0" max="100" step="1" value="50">
-<div class="setting-row"><div><label for="fontScaleRange">Textgröße</label><small>Etwas kleiner oder größer anzeigen.</small></div><strong id="fontScaleValue">100 %</strong></div><input class="setting-range" id="fontScaleRange" type="range" min="0" max="100" step="1" value="50">
-<div class="toggle-list">
-<label class="toggle-setting"><span><strong>Animationen reduzieren</strong><small>Weniger Bewegung und Effekte.</small></span><input id="reduceMotion" type="checkbox"></label>
-<label class="toggle-setting"><span><strong>Kompakte Chatansicht</strong><small>Weniger Abstand zwischen Nachrichten.</small></span><input id="compactMode" type="checkbox"></label>
-<label class="toggle-setting"><span><strong>Enter zum Senden</strong><small>Mit Shift + Enter machst du einen Zeilenumbruch.</small></span><input id="enterToSend" type="checkbox" checked></label>
-<label class="toggle-setting"><span><strong>Kosmischer Hintergrund</strong><small>Sterne und dezente Lichtnebel anzeigen.</small></span><input id="spaceBackground" type="checkbox" checked></label>
-<label class="toggle-setting"><span><strong>Letzte Chats anzeigen</strong><small>Chatliste in der Seitenleiste ein- oder ausblenden.</small></span><input id="showHistory" type="checkbox" checked></label>
-</div></div>
-<p class="muted-note">Hinweis: LogicX hat derzeit kein Konto mit Cloud-Synchronisierung. Projekte und Chats bleiben im lokalen Browser gespeichert.</p>
-<div class="modal-actions"><button type="button" id="clearHistory">Chatverlauf löschen</button><button type="button" class="primary" id="saveSettings">Speichern</button></div></section></div>
-<div class="modal-backdrop" id="accountBackdrop"><section class="modal account-modal" role="dialog" aria-modal="true" aria-labelledby="accountTitle"><div class="modal-head"><div><h2 id="accountTitle">Dein Profil</h2><p>Profil und persönliche Einstellungen.</p></div><button class="modal-x" type="button" id="closeAccount" aria-label="Schließen">×</button></div><div class="account-menu"><button type="button" id="accountProfile"><strong>Profil</strong><small>Anzeigename und Profilansicht</small></button><button type="button" id="accountPersonalize"><strong>Personalisierung</strong><small>Design, Farben und Hintergrund</small></button><button type="button" id="accountSettings"><strong>Einstellungen</strong><small>Anzeige und Verhalten</small></button><button type="button" id="accountHelp"><strong>Hilfe</strong><small>Kurze Hinweise zur Bedienung</small></button></div><p class="muted-note" id="accountSessionNote">Dein lokales Profil. Zum Chatten ist keine Anmeldung nötig.</p><div class="modal-actions"><button type="button" class="primary" id="accountDone">Fertig</button></div></section></div><div class="modal-backdrop" id="profileBackdrop"><section class="modal small-modal" role="dialog" aria-modal="true" aria-labelledby="profileWindowTitle"><div class="modal-head"><div><h2 id="profileWindowTitle">Profil</h2><p>Dein lokales LogicX-Profil auf diesem Gerät.</p></div><button class="modal-x" id="closeProfileWindow" type="button" aria-label="Schließen">×</button></div><div class="profile-preview"><div class="profile-preview-avatar" id="profileWindowAvatar">L</div><div><strong>Dein Profilbild</strong><small>Das LXG-Galaxie-Logo wird in deinem Profil angezeigt.</small></div></div><label for="profileWindowName">Anzeigename</label><input id="profileWindowName" maxlength="32" placeholder="Mein Account"><div class="modal-actions"><button type="button" id="cancelProfileWindow">Abbrechen</button><button type="button" class="primary" id="saveProfileWindow">Speichern</button></div></section></div>
-<div class="modal-backdrop" id="preferencesBackdrop"><section class="modal small-modal" role="dialog" aria-modal="true" aria-labelledby="preferencesTitle"><div class="modal-head"><div><h2 id="preferencesTitle">Einstellungen</h2><p>Lege fest, wie LogicX sich verhält.</p></div><button class="modal-x" id="closePreferences" type="button" aria-label="Schließen">×</button></div><div class="toggle-list"><label class="toggle-setting"><span><strong>Animationen reduzieren</strong><small>Weniger Bewegung und Effekte.</small></span><input id="prefReduceMotion" type="checkbox"></label><label class="toggle-setting"><span><strong>Kompakte Chatansicht</strong><small>Weniger Abstand zwischen Nachrichten.</small></span><input id="prefCompactMode" type="checkbox"></label><label class="toggle-setting"><span><strong>Enter zum Senden</strong><small>Shift + Enter fügt einen Zeilenumbruch ein.</small></span><input id="prefEnterToSend" type="checkbox"></label><label class="toggle-setting"><span><strong>Kosmischer Hintergrund</strong><small>Dezente Sterne und Lichtnebel anzeigen.</small></span><input id="prefSpaceBackground" type="checkbox"></label><label class="toggle-setting"><span><strong>Letzte Chats anzeigen</strong><small>Chatliste in der Seitenleiste einblenden.</small></span><input id="prefShowHistory" type="checkbox"></label></div><div class="modal-actions"><button type="button" class="primary" id="savePreferences">Speichern</button></div></section></div>
-<div class="modal-backdrop" id="helpBackdrop"><section class="modal small-modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="modal-head"><div><h2 id="helpTitle">Hilfe zu LogicX</h2><p>Die wichtigsten Bereiche auf einen Blick.</p></div><button class="modal-x" id="closeHelp" type="button" aria-label="Schließen">×</button></div><div class="help-list"><p><strong>Neuer Chat:</strong> Starte eine neue Unterhaltung und stelle deine Frage.</p><p><strong>Bilder & Dateien:</strong> Hänge unterstützte Bilder oder Dokumente an.</p><p><strong>Bibliothek:</strong> Finde frühere Unterhaltungen auf diesem Gerät.</p><p><strong>Mehr:</strong> Öffne Planen, Karten erstellen, Fokusmodus und weitere Werkzeuge.</p><p><strong>Profil:</strong> Ändere deinen Anzeigenamen und die Darstellung.</p><p class="muted-note">Chats und Profileinstellungen werden lokal in diesem Browser gespeichert. Das Profil ist keine sichere Online-Kontoanmeldung.</p></div><div class="modal-actions"><button type="button" class="primary" id="closeHelpBottom" onclick="document.getElementById('helpBackdrop').classList.remove('open')">Verstanden</button></div></section></div><div class="modal-backdrop" id="libraryBackdrop"><section class="modal library-modal" role="dialog" aria-modal="true" aria-labelledby="libraryTitle"><div class="modal-head"><div><h2 id="libraryTitle">Bibliothek</h2><p>Deine gespeicherten Chats auf diesem Gerät.</p></div><button class="modal-x" type="button" id="closeLibrary" aria-label="Schließen">×</button></div><label for="librarySearch">Chats durchsuchen</label><input id="librarySearch" type="search" placeholder="Titel oder Nachricht suchen …"><div class="library-list" id="libraryList"></div><div class="modal-actions"><button type="button" id="libraryNewChat" class="primary">＋ Neuer Chat</button></div></section></div>
-<div class="modal-backdrop" id="pluginsBackdrop"><section class="modal plugins-modal" role="dialog" aria-modal="true" aria-labelledby="pluginsTitle"><div class="modal-head"><div><h2 id="pluginsTitle">Plugins &amp; Tools</h2><p>Eingebaute Funktionen von LogicX – ohne zusätzliche Konten.</p></div><button class="modal-x" type="button" id="closePlugins" aria-label="Schließen">×</button></div><div class="feature-grid">
-<button class="feature-card" data-tool-prompt="Erkläre mir das folgende Thema ganz einfach, in kurzen Schritten und mit einem Beispiel: "><span class="feature-icon">✦</span><strong>Einfach erklären</strong><small>Verständliche Erklärungen ab etwa 12 Jahren.</small></button>
-<button class="feature-card" data-tool-prompt="Hilf mir beim Lernen. Erkläre das Thema, stelle danach drei passende Übungsfragen und gib die Lösungen erst auf Nachfrage: "><span class="feature-icon">◈</span><strong>Lernhilfe</strong><small>Üben, verstehen und Wissen festigen.</small></button>
-<button class="feature-card" data-tool-prompt="Fasse den folgenden Inhalt in klaren, einfachen Worten zusammen. Nenne die wichtigsten Punkte: "><span class="feature-icon">≡</span><strong>Zusammenfassen</strong><small>Lange Texte auf das Wesentliche kürzen.</small></button>
-<button class="feature-card" data-tool-prompt="Verbessere den folgenden Text. Behalte den Sinn bei und erkläre kurz die wichtigsten Änderungen: "><span class="feature-icon">✎</span><strong>Schreibassistent</strong><small>Texte klarer und freundlicher machen.</small></button>
-<button class="feature-card" data-tool-prompt="Gib mir mehrere kreative, realistische Ideen zu diesem Thema und erkläre kurz die besten davon: "><span class="feature-icon">✧</span><strong>Ideen finden</strong><small>Brainstorming und Planung.</small></button>
-<button class="feature-card" data-tool-prompt="Recherchiere aktuelle Nachrichten und verlässliche Quellen zu diesem Thema. Nenne das Datum und verlinke passende Quellen: "><span class="feature-icon">◎</span><strong>Aktuelle Quellen</strong><small>Nachrichten-Auszüge und Links, soweit verfügbar.</small></button>
-<button class="feature-card" id="toolFiles"><span class="feature-icon">▧</span><strong>Bilder &amp; Dateien</strong><small>Anhänge auswählen und von LogicX untersuchen lassen.</small></button>
-<button class="feature-card" id="toolCopy"><span class="feature-icon">▣</span><strong>Letzte Antwort kopieren</strong><small>Die letzte Antwort in die Zwischenablage kopieren.</small></button>
-<button class="feature-card" id="toolExport"><span class="feature-icon">⇩</span><strong>Chat exportieren</strong><small>Deinen aktuellen Chat als Textdatei speichern.</small></button>
-<button class="feature-card" data-tool-prompt="Erstelle einen übersichtlichen Wochenplan mit realistischen Zeitblöcken, Pausen und Prioritäten für folgendes Ziel: "><span class="feature-icon">◷</span><strong>Planer</strong><small>Aufgaben und Wochenabläufe strukturieren.</small></button>
-<button class="feature-card" data-tool-prompt="Erstelle eine übersichtliche Lern- oder Infokarte mit Titel, kurzen Stichpunkten, Merksatz und einem kleinen Beispiel zu: "><span class="feature-icon">▤</span><strong>Karten erstellen</strong><small>Wissen kompakt und visuell gliedern.</small></button>
-<button class="feature-card" data-tool-prompt="Hilf mir, eine übersichtliche Seitenleiste für meine App oder Website zu planen. Schlage eine klare Navigation mit sinnvollen Bereichen vor: "><span class="feature-icon">☷</span><strong>Navigation planen</strong><small>Eine klare Seitenstruktur entwerfen.</small></button>
-<button class="feature-card" data-tool-prompt="Erstelle eine klare Checkliste für folgendes Vorhaben, mit sinnvollen Prioritäten: "><span class="feature-icon">☑</span><strong>Checkliste</strong><small>Schritte und Aufgaben ordnen.</small></button><button class="feature-card" data-tool-prompt="Hilf mir, eine Entscheidung strukturiert zu treffen. Vergleiche Optionen anhand von Vorteilen, Nachteilen und offenen Fragen: "><span class="feature-icon">⚖</span><strong>Entscheidungshilfe</strong><small>Optionen nachvollziehbar vergleichen.</small></button><button class="feature-card" data-tool-prompt="Erstelle einen verständlichen Lernplan für dieses Thema mit Etappen und Wiederholungen: "><span class="feature-icon">▥</span><strong>Lernplan</strong><small>Lernen in überschaubare Etappen teilen.</small></button></div><p class="muted-note">Hinweis: Das sind eingebaute LogicX-Funktionen. Externe Dienste wie Google Drive oder andere Drittanbieter-Plugins sind nicht verbunden.</p></section></div>
-<div class="modal-backdrop" id="projectsBackdrop"><section class="modal projects-modal" role="dialog" aria-modal="true" aria-labelledby="projectsTitle"><div class="modal-head"><div><h2 id="projectsTitle">Projekte</h2><p>Ordne zusammengehörige Chats in eigenen Arbeitsbereichen.</p></div><button class="modal-x" type="button" id="closeProjects" aria-label="Schließen">×</button></div>
-<div id="projectsOverview"><div class="project-create"><input id="projectNameInput" maxlength="48" placeholder="Neues Projekt, z. B. Business-Idee"><button class="primary" type="button" id="createProjectButton">＋ Erstellen</button></div><div class="project-list" id="projectsList"></div></div>
-<div id="projectDetail" hidden><div class="project-detail-head"><button type="button" class="subtle-button" id="projectBack">← Alle Projekte</button><div class="project-detail-actions"><button type="button" class="subtle-button" id="renameProject">Umbenennen</button><button type="button" class="subtle-button danger-button" id="deleteProject">Löschen</button></div></div><h3 id="projectDetailTitle"></h3><p class="project-subtitle">Eigene Unterhaltungen in diesem Projekt</p><div class="modal-actions project-newchat"><button type="button" id="projectNewChat" class="primary">＋ Neuer Chat in diesem Projekt</button></div><div class="project-list" id="projectChatList"></div></div></section></div><script src="/app.js" defer></script></body></html>
-<style>.focus-mode .history,.focus-mode .nav-label{display:none}.focus-mode .sidebar{width:220px;flex-basis:220px}.focus-mode .topbar{opacity:.75}.focus-mode .composer-zone{padding-top:22px}.focus-mode .hint{display:none}.focus-mode .chat-area{background:radial-gradient(ellipse at 50% 35%,#348bd51c,transparent 65%)}
+
+.focus-mode .history,.focus-mode .nav-label{display:none}.focus-mode .sidebar{width:220px;flex-basis:220px}.focus-mode .topbar{opacity:.75}.focus-mode .composer-zone{padding-top:22px}.focus-mode .hint{display:none}.focus-mode .chat-area{background:radial-gradient(ellipse at 50% 35%,#348bd51c,transparent 65%)}
 /* Eigenes LogicX-Emblem: leuchtendes X mit umlaufender Energielinie */
 .logo{overflow:visible;background:linear-gradient(145deg,#173b68,#25204e);border:1px solid #6bbcff55}
 .logo svg{width:29px;height:29px;filter:drop-shadow(0 0 5px #5dbdff88)}
@@ -647,6 +521,432 @@ body[data-theme="light"][data-wallpaper] {background:linear-gradient(145deg,#f7f
  .shell:has(#welcome[hidden]) .composer textarea{height:42px;min-height:42px;font-size:13px;padding:10px 0}
  .shell:has(#welcome[hidden]) .theme-toggle{top:7px;right:12px;width:40px;height:36px}
 }
-</style>
+
+
+/* LogicX – pixelnah nach der gelieferten Referenz, mit echten Bedienelementen */
+.shell:has(#welcome:not([hidden])) .sidebar,
+.shell:has(#welcome[hidden]) .sidebar{
+ width:143px;flex:0 0 143px;padding:17px 14px 60px;
+ border-radius:17px;background:rgba(5,7,23,.96);
+ border-right:1px solid #ffffff05;box-shadow:8px 0 38px #0002;
+}
+.shell:has(#welcome:not([hidden])) .brand,
+.shell:has(#welcome[hidden]) .brand{
+ height:128px;flex:0 0 128px;justify-content:center;align-items:flex-start;
+ padding:20px 24px;font-size:0;
+}
+.shell:has(#welcome:not([hidden])) .brand .logo,
+.shell:has(#welcome[hidden]) .brand .logo{
+ width:64px;height:64px;flex:0 0 64px;border:0;background:transparent!important;
+ box-shadow:none;border-radius:0;overflow:visible;
+}
+.shell:has(#welcome:not([hidden])) .brand .logo:after,
+.shell:has(#welcome[hidden]) .brand .logo:after{display:none}
+.shell:has(#welcome:not([hidden])) .brand .logo svg,
+.shell:has(#welcome[hidden]) .brand .logo svg{
+ width:64px;height:64px;filter:drop-shadow(0 0 8px #826bff99);
+}
+.shell:has(#welcome:not([hidden])) .newchat,
+.shell:has(#welcome[hidden]) .newchat{
+ width:114px;height:74px;min-height:74px;flex:0 0 74px;margin:4px 0 16px;
+ padding:8px 6px;display:flex;flex-direction:column;justify-content:center;
+ align-items:center;gap:4px;border:1px solid #6650bd;
+ background:linear-gradient(135deg,#251a50,#111a3d);border-radius:16px;
+ box-shadow:inset 0 0 22px #8664ff18,0 0 24px #754cff17;
+ color:#e5e3ff;font-size:13px;font-weight:550;text-align:center;
+}
+.shell:has(#welcome:not([hidden])) .newchat svg,
+.shell:has(#welcome[hidden]) .newchat svg{width:23px;height:23px;flex:0 0 23px}
+.shell:has(#welcome:not([hidden])) .nav,
+.shell:has(#welcome[hidden]) .nav{gap:7px;overflow:visible}
+.shell:has(#welcome:not([hidden])) .nav>button,
+.shell:has(#welcome[hidden]) .nav>button{
+ width:114px;height:76px;padding:9px 5px;display:flex;flex-direction:column;
+ justify-content:center;align-items:center;gap:4px;background:transparent;
+ border:1px solid transparent;border-radius:15px;color:#c7c8e8;
+ font-size:12px;font-weight:450;text-align:center;
+}
+.shell:has(#welcome:not([hidden])) .nav>button .ico,
+.shell:has(#welcome[hidden]) .nav>button .ico{
+ width:26px;height:26px;display:grid;place-items:center;font-size:19px;
+}
+.shell:has(#welcome:not([hidden])) .nav>button .ico svg,
+.shell:has(#welcome[hidden]) .nav>button .ico svg{
+ width:23px;height:23px;stroke:currentColor;stroke-width:1.55;
+}
+.shell:has(#welcome:not([hidden])) .nav>button .nav-caption,
+.shell:has(#welcome[hidden]) .nav>button .nav-caption{font-size:12px;line-height:1.25}
+.shell:has(#welcome:not([hidden])) #navMore .more-chevron,
+.shell:has(#welcome[hidden]) #navMore .more-chevron{display:none}
+.shell:has(#welcome:not([hidden])) .nav-label,
+.shell:has(#welcome[hidden]) .nav-label,
+.shell:has(#welcome:not([hidden])) #history,
+.shell:has(#welcome[hidden]) #history{display:none!important}
+.shell:has(#welcome:not([hidden])) .more-menu,
+.shell:has(#welcome[hidden]) .more-menu{
+ position:absolute;left:148px;top:330px;z-index:15;min-width:220px;
+ max-height:min(65vh,560px);overflow-y:auto;padding:8px;
+ background:#0b1027;border:1px solid #53458b;border-radius:14px;
+ box-shadow:0 14px 45px #0009;
+}
+.shell:has(#welcome:not([hidden])) .more-menu[hidden],
+.shell:has(#welcome[hidden]) .more-menu[hidden]{display:none}
+.shell:has(#welcome:not([hidden])) .more-menu button,
+.shell:has(#welcome[hidden]) .more-menu button{
+ display:flex;flex-direction:row;align-items:center;justify-content:flex-start;
+ width:100%;height:auto;min-height:40px;padding:10px 12px;font-size:13px;
+}
+.shell:has(#welcome:not([hidden])) .side-bottom,
+.shell:has(#welcome[hidden]) .side-bottom{
+ margin-top:auto;border:0;padding:0;display:flex;flex-direction:column;gap:10px;
+}
+.shell:has(#welcome:not([hidden])) .side-action,
+.shell:has(#welcome[hidden]) .side-action{
+ width:114px;min-height:74px;height:74px;border:0;border-radius:14px;
+ background:transparent;color:#c7c8e8;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:5px;font:12px system-ui,sans-serif;
+}
+.shell:has(#welcome:not([hidden])) .side-action:hover,
+.shell:has(#welcome[hidden]) .side-action:hover,
+.shell:has(#welcome:not([hidden])) .nav>button:hover,
+.shell:has(#welcome[hidden]) .nav>button:hover{background:#ffffff08}
+.shell:has(#welcome:not([hidden])) .side-action svg,
+.shell:has(#welcome[hidden]) .side-action svg{
+ width:24px;height:24px;stroke:currentColor;stroke-width:1.6;
+}
+.shell:has(#welcome:not([hidden])) .side-action .profile-text,
+.shell:has(#welcome[hidden]) .side-action .profile-text,
+.shell:has(#welcome:not([hidden])) .side-action #userAvatar,
+.shell:has(#welcome[hidden]) .side-action #userAvatar{display:none!important}
+.shell:has(#welcome:not([hidden])) .main,
+.shell:has(#welcome[hidden]) .main{
+ height:100dvh;overflow:hidden;position:relative;background:transparent;
+}
+.shell:has(#welcome:not([hidden])) .landing-effects,
+.shell:has(#welcome[hidden]) .landing-effects{display:block;position:absolute;inset:0;z-index:0;opacity:.95}
+.shell:has(#welcome:not([hidden])) .topbar{display:none}
+.shell:has(#welcome[hidden]) .topbar{
+ position:relative;z-index:2;height:56px;flex:0 0 56px;padding:0 100px 0 18px;
+ background:rgba(5,7,23,.26);border-bottom:1px solid #ffffff0b;backdrop-filter:blur(12px);
+}
+.shell:has(#welcome[hidden]) .topbar .status{display:none}
+.shell:has(#welcome[hidden]) .top-title{color:#d8d6ed;font-size:13px;font-weight:550;opacity:.86}
+.shell:has(#welcome:not([hidden])) .chat-area,
+.shell:has(#welcome[hidden]) .chat-area{
+ position:relative;z-index:1;flex:1;min-height:0;overflow:hidden;background:transparent;
+}
+.shell:has(#welcome:not([hidden])) .welcome{
+ position:relative;z-index:1;flex:1;width:100%;height:100%;min-height:0;
+ justify-content:center;align-items:center;padding:0 20px;transform:translateY(-55px);
+}
+.shell:has(#welcome:not([hidden])) .orb{
+ position:relative;width:min(560px,48vw);height:320px;margin:0 auto 10px;
+ border-radius:0;background:transparent;box-shadow:none;filter:none;
+}
+.shell:has(#welcome:not([hidden])) .orbital-ring{
+ position:absolute;inset:0;width:100%;height:100%;overflow:visible;
+ filter:drop-shadow(0 0 10px #6b65ff8c);
+}
+.shell:has(#welcome:not([hidden])) .orbital-mark{
+ position:absolute;width:420px;height:300px;left:50%;top:50%;
+ transform:translate(-50%,-50%);overflow:visible;filter:drop-shadow(0 0 16px #588cff55);
+}
+.shell:has(#welcome:not([hidden])) .welcome h1{
+ font-size:clamp(38px,3.9vw,64px);line-height:1.08;letter-spacing:-1.6px;
+ font-weight:450;margin:0 0 9px;color:#f5f4fb;
+}
+.shell:has(#welcome:not([hidden])) .welcome .shine{
+ font-weight:760;background:linear-gradient(90deg,#d9a8ff 0%,#9a80ff 45%,#55c9ff 100%);
+ background-clip:text;-webkit-background-clip:text;color:transparent;
+}
+.shell:has(#welcome:not([hidden])) .welcome p{
+ max-width:none;margin:0 auto;color:#a6a6c1;font-size:clamp(15px,1.42vw,23px);
+ line-height:1.35;font-weight:400;
+}
+.shell:has(#welcome:not([hidden])) .suggestions{
+ display:grid;grid-template-columns:220px 242px 208px 184px;gap:18px;
+ width:auto;max-width:100%;margin:26px auto 0;
+}
+.shell:has(#welcome:not([hidden])) .suggestions button{
+ height:76px;min-width:0;padding:10px 18px;display:flex;align-items:center;
+ justify-content:flex-start;gap:15px;border:1px solid #ffffff13;border-radius:25px;
+ background:linear-gradient(110deg,#0b1024e8,#10122ae8);box-shadow:0 5px 25px #0002;
+ color:#eeecfb;font-size:14px;line-height:1.35;text-align:left;
+}
+.shell:has(#welcome:not([hidden])) .suggestions button:hover{
+ border-color:#7560d7;background:#141632;
+}
+.shell:has(#welcome:not([hidden])) .suggestions button svg{
+ width:25px;height:25px;flex:0 0 25px;color:#a98cff;stroke:currentColor;stroke-width:1.9;
+}
+.shell:has(#welcome:not([hidden])) .suggestions button:first-child svg{color:#9872ff}
+.shell:has(#welcome:not([hidden])) .suggestions button:nth-child(2) svg{width:28px;height:28px;color:#9e8aff}
+.shell:has(#welcome:not([hidden])) .suggestions button:nth-child(3) svg{color:#d8d8f1}
+.shell:has(#welcome:not([hidden])) .suggestions button:nth-child(4) svg{color:#a990ff}
+.shell:has(#welcome:not([hidden])) .composer-zone,
+.shell:has(#welcome[hidden]) .composer-zone{
+ position:absolute;z-index:6;left:42px;right:35px;bottom:34px;padding:0;background:transparent;
+}
+.shell:has(#welcome:not([hidden])) .composer-inner,
+.shell:has(#welcome[hidden]) .composer-inner{width:100%;max-width:none;margin:0}
+.shell:has(#welcome:not([hidden])) .attachment-preview,
+.shell:has(#welcome[hidden]) .attachment-preview{position:absolute;bottom:84px;left:8px}
+.shell:has(#welcome:not([hidden])) .composer,
+.shell:has(#welcome[hidden]) .composer{
+ height:72px;min-height:72px;padding:8px 17px 8px 19px;gap:18px;align-items:center;
+ border:1px solid #7465bd;border-radius:42px;
+ background:linear-gradient(110deg,#101024f0,#0a1028f2);
+ box-shadow:0 0 0 1px #a29aff22,0 10px 36px #0006,0 0 22px #5335b52a;
+}
+.shell:has(#welcome:not([hidden])) .composer:focus-within,
+.shell:has(#welcome[hidden]) .composer:focus-within{
+ border-color:#a48dff;box-shadow:0 0 0 2px #8a71ff35,0 10px 36px #0006;
+}
+.shell:has(#welcome:not([hidden])) .attach-btn,
+.shell:has(#welcome[hidden]) .attach-btn{
+ width:52px;height:52px;flex:0 0 52px;border:0;border-radius:50%;
+ background:#1b1b38;color:#c8b7ff;font-size:29px;font-weight:300;line-height:1;
+}
+.shell:has(#welcome:not([hidden])) .paperclip-btn,
+.shell:has(#welcome[hidden]) .paperclip-btn{
+ width:32px;height:48px;flex:0 0 32px;padding:0;border:0;background:transparent;
+ color:#c8c8e1;display:grid;place-items:center;
+}
+.shell:has(#welcome:not([hidden])) .paperclip-btn svg,
+.shell:has(#welcome[hidden]) .paperclip-btn svg{width:24px;height:24px}
+.shell:has(#welcome:not([hidden])) .composer textarea,
+.shell:has(#welcome[hidden]) .composer textarea{
+ height:50px;min-height:50px;max-height:120px;padding:13px 0 8px;
+ background:transparent;font-size:17px;color:#f4f3ff;
+}
+.shell:has(#welcome:not([hidden])) .composer textarea::placeholder,
+.shell:has(#welcome[hidden]) .composer textarea::placeholder{color:#9292ad;opacity:1}
+.shell:has(#welcome:not([hidden])) .send,
+.shell:has(#welcome[hidden]) .send{
+ width:52px;height:52px;flex:0 0 52px;border:0;border-radius:50%;
+ background:linear-gradient(145deg,#a18aff,#6039c3);box-shadow:0 0 18px #956cff35;
+ display:grid;place-items:center;
+}
+.shell:has(#welcome:not([hidden])) .send svg,
+.shell:has(#welcome[hidden]) .send svg{width:27px;height:27px}
+.shell:has(#welcome:not([hidden])) .hint,
+.shell:has(#welcome[hidden]) .hint{display:none}
+.composer-add-menu{
+ position:absolute;left:8px;bottom:85px;z-index:20;min-width:225px;padding:8px;
+ background:#10132b;border:1px solid #6857a8;border-radius:16px;
+ box-shadow:0 14px 40px #0009;
+}
+.composer-add-menu[hidden]{display:none}
+.composer-add-menu button{
+ display:flex;align-items:center;gap:12px;width:100%;min-height:42px;padding:9px 12px;
+ border:0;border-radius:9px;background:transparent;color:#e8e5ff;text-align:left;
+}
+.composer-add-menu button:hover{background:#ffffff12}
+.composer-add-menu button span{width:22px;text-align:center;color:#b39dff;font-size:18px}
+@media(max-width:900px){
+ .shell:has(#welcome:not([hidden])) .sidebar,.shell:has(#welcome[hidden]) .sidebar{
+  width:112px;flex-basis:112px;padding:12px 7px 40px;
+ }
+ .shell:has(#welcome:not([hidden])) .brand,.shell:has(#welcome[hidden]) .brand{
+  height:112px;flex-basis:112px;padding:17px 18px;
+ }
+ .shell:has(#welcome:not([hidden])) .brand .logo,.shell:has(#welcome[hidden]) .brand .logo{
+  width:54px;height:54px;flex-basis:54px;
+ }
+ .shell:has(#welcome:not([hidden])) .brand .logo svg,.shell:has(#welcome[hidden]) .brand .logo svg{
+  width:54px;height:54px;
+ }
+ .shell:has(#welcome:not([hidden])) .newchat,.shell:has(#welcome[hidden]) .newchat,
+ .shell:has(#welcome:not([hidden])) .nav>button,.shell:has(#welcome[hidden]) .nav>button,
+ .shell:has(#welcome:not([hidden])) .side-action,.shell:has(#welcome[hidden]) .side-action{width:96px}
+ .shell:has(#welcome:not([hidden])) .orb{width:min(520px,58vw);height:280px}
+ .shell:has(#welcome:not([hidden])) .orbital-mark{width:360px;height:270px}
+ .shell:has(#welcome:not([hidden])) .welcome{transform:translateY(-30px)}
+ .shell:has(#welcome:not([hidden])) .suggestions{grid-template-columns:repeat(2,minmax(170px,220px));gap:12px}
+ .shell:has(#welcome:not([hidden])) .composer-zone,.shell:has(#welcome[hidden]) .composer-zone{left:24px;right:24px;bottom:24px}
+}
+@media(max-width:620px){
+ .shell:has(#welcome:not([hidden])) .sidebar,.shell:has(#welcome[hidden]) .sidebar{
+  width:76px;flex-basis:76px;padding:8px 4px 26px;
+ }
+ .shell:has(#welcome:not([hidden])) .sidebar.collapsed,.shell:has(#welcome[hidden]) .sidebar.collapsed{
+  width:0;flex-basis:0;padding:0;border:0;
+ }
+ .shell:has(#welcome:not([hidden])) .brand,.shell:has(#welcome[hidden]) .brand{
+  height:84px;flex-basis:84px;padding:12px;
+ }
+ .shell:has(#welcome:not([hidden])) .brand .logo,.shell:has(#welcome[hidden]) .brand .logo{
+  width:50px;height:50px;flex-basis:50px;
+ }
+ .shell:has(#welcome:not([hidden])) .brand .logo svg,.shell:has(#welcome[hidden]) .brand .logo svg{
+  width:50px;height:50px;
+ }
+ .shell:has(#welcome:not([hidden])) .newchat,.shell:has(#welcome[hidden]) .newchat,
+ .shell:has(#welcome:not([hidden])) .nav>button,.shell:has(#welcome[hidden]) .nav>button,
+ .shell:has(#welcome:not([hidden])) .side-action,.shell:has(#welcome[hidden]) .side-action{
+  width:66px;font-size:9px;min-height:62px;height:62px;
+ }
+ .shell:has(#welcome:not([hidden])) .nav>button .ico svg,.shell:has(#welcome[hidden]) .nav>button .ico svg,
+ .shell:has(#welcome:not([hidden])) .side-action svg,.shell:has(#welcome[hidden]) .side-action svg{
+  width:20px;height:20px;
+ }
+ .shell:has(#welcome:not([hidden])) .more-menu,.shell:has(#welcome[hidden]) .more-menu{
+  left:70px;top:245px;max-width:calc(100vw - 90px);
+ }
+ .shell:has(#welcome:not([hidden])) .welcome{transform:translateY(-12px);padding:0 10px}
+ .shell:has(#welcome:not([hidden])) .orb{width:min(340px,78vw);height:190px}
+ .shell:has(#welcome:not([hidden])) .orbital-mark{width:270px;height:190px}
+ .shell:has(#welcome:not([hidden])) .welcome h1{font-size:clamp(28px,6.8vw,39px)}
+ .shell:has(#welcome:not([hidden])) .welcome p{font-size:12px}
+ .shell:has(#welcome:not([hidden])) .suggestions{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:8px;margin-top:22px}
+ .shell:has(#welcome:not([hidden])) .suggestions button{height:60px;padding:7px 9px;border-radius:16px;font-size:10px;gap:7px}
+ .shell:has(#welcome:not([hidden])) .suggestions button svg{width:19px;height:19px;flex-basis:19px}
+ .shell:has(#welcome:not([hidden])) .composer-zone,.shell:has(#welcome[hidden]) .composer-zone{left:10px;right:10px;bottom:12px}
+ .shell:has(#welcome:not([hidden])) .composer,.shell:has(#welcome[hidden]) .composer{
+  height:58px;min-height:58px;padding:5px 8px;gap:8px;
+ }
+ .shell:has(#welcome:not([hidden])) .attach-btn,.shell:has(#welcome[hidden]) .attach-btn,
+ .shell:has(#welcome:not([hidden])) .send,.shell:has(#welcome[hidden]) .send{
+  width:42px;height:42px;flex-basis:42px;
+ }
+ .shell:has(#welcome:not([hidden])) .paperclip-btn,.shell:has(#welcome[hidden]) .paperclip-btn{width:25px;flex-basis:25px}
+ .shell:has(#welcome:not([hidden])) .composer textarea,.shell:has(#welcome[hidden]) .composer textarea{
+  height:42px;min-height:42px;font-size:13px;padding:10px 0;
+ }
+ .shell:has(#welcome:not([hidden])) .theme-toggle,.shell:has(#welcome[hidden]) .theme-toggle{
+  top:12px;right:12px;width:44px;height:40px;
+ }
+}
+</style></head>
+<body><div class="shell">
+<div class="drawer-scrim" id="drawerScrim"></div>
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="logo"><svg viewBox="0 0 400 320" fill="none" aria-hidden="true"><defs><linearGradient id="brandPurple" x1="30" y1="10" x2="220" y2="260"><stop stop-color="#f0a3ff"/><stop offset=".52" stop-color="#895eff"/><stop offset="1" stop-color="#526dff"/></linearGradient><linearGradient id="brandBlue" x1="355" y1="30" x2="120" y2="310"><stop stop-color="#8ef5ff"/><stop offset=".5" stop-color="#5aabff"/><stop offset="1" stop-color="#8f63ff"/></linearGradient></defs><path d="M34 12 222 130 175 164 34 68Z" fill="url(#brandPurple)" stroke="#d8b7ff" stroke-opacity=".65" stroke-width="3"/><path d="M34 116 82 147 82 241 34 278Z" fill="url(#brandPurple)" stroke="#c7a6ff" stroke-opacity=".55" stroke-width="3"/><path d="M95 262 338 74 338 143 95 315Z" fill="url(#brandBlue)" stroke="#bcecff" stroke-opacity=".7" stroke-width="3"/><path d="M255 167 296 135 378 195 378 258Z" fill="url(#brandPurple)" stroke="#cda7ff" stroke-opacity=".55" stroke-width="3"/><path d="M95 262 255 184 378 257 378 320 258 256 95 320Z" fill="url(#brandBlue)" stroke="#a8c9ff" stroke-opacity=".55" stroke-width="3"/></svg></div></div><span>LogicX</span></div>
+ <button class="newchat" id="newChat" type="button" aria-label="Neuen Chat starten">
+  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 5.5A3.5 3.5 0 0 1 8 2h8a3.5 3.5 0 0 1 3.5 3.5v7A3.5 3.5 0 0 1 16 16H11l-4.8 4v-4.2A3.4 3.4 0 0 1 4.5 12.5v-7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 7.5h8M8 11h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+  <span class="chat-caption">Chat</span>
+ </button>
+ <nav class="nav" aria-label="Hauptnavigation">
+  <button id="navFocus" type="button"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><span class="nav-caption">Fokusmodus</span></button>
+  <button id="navIdeas" type="button"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M9 18h6M10 21h4M8.2 14.8A7 7 0 1 1 15.8 14.8c-1 .8-1.6 1.6-1.8 2.2h-4c-.2-.6-.8-1.4-1.8-2.2Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-caption">Ideenwerkstatt</span></button>
+  <button id="navMore" type="button" aria-expanded="false"><span class="ico"><svg viewBox="0 0 24 24" fill="none"><circle cx="6" cy="6" r="1.6" stroke="currentColor" stroke-width="1.5"/><circle cx="18" cy="6" r="1.6" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="18" r="1.6" stroke="currentColor" stroke-width="1.5"/><circle cx="18" cy="18" r="1.6" stroke="currentColor" stroke-width="1.5"/></svg></span><span class="nav-caption">Mehr</span><span class="more-chevron">⌄</span></button>
+  <div class="more-menu" id="moreMenu" hidden>
+   <button id="navImages" type="button"><span class="ico">▧</span>Bilder &amp; Dateien</button>
+   <button id="navLibrary" type="button"><span class="ico">▤</span>Bibliothek</button>
+   <button id="navPlugins" type="button"><span class="ico">▦</span>Plugins &amp; Tools</button>
+   <button id="navProjects" type="button"><span class="ico">▣</span>Projekte</button>
+   <button id="navPlanner" type="button"><span class="ico">◷</span>Planen</button>
+   <button id="navCards" type="button"><span class="ico">▧</span>Karten erstellen</button>
+   <button id="navCustomize" type="button"><span class="ico">☷</span>Seitenleiste anpassen</button>
+  </div>
+  <div class="nav-label">Letzte Chats</div><div class="history" id="history"></div>
+ </nav>
+ <div class="side-bottom">
+  <button class="side-action" type="button" id="sidebarSettings" aria-label="Einstellungen öffnen">
+   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" stroke="currentColor" stroke-width="1.7"/><path d="m19.4 13.5 1.1.9-1.8 3.1-1.4-.5a8 8 0 0 1-1.6.9l-.2 1.5h-3.6l-.2-1.5a8 8 0 0 1-1.6-.9l-1.4.5-1.8-3.1 1.1-.9a7 7 0 0 1 0-1.9l-1.1-.9 1.8-3.1 1.4.5a8 8 0 0 1 1.6-.9l.2-1.5h3.6l.2 1.5a8 8 0 0 1 1.6.9l1.4-.5 1.8 3.1-1.1.9a7 7 0 0 1 0 1.9Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+   <span>Einstellungen</span>
+  </button>
+  <button class="profile side-action" id="profileButton" type="button"><svg class="profile-person" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.3" stroke="currentColor" stroke-width="1.7"/><path d="M5 20c.5-3.1 3.2-5 7-5s6.5 1.9 7 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Profil</span><span id="userAvatar" hidden></span><span class="profile-text" hidden><span id="profileName">Mein Account</span><span id="profileSub">Profil &amp; Einstellungen</span></span></button>
+ </div>
+</aside>
+<section class="main">
+ <div class="landing-effects" aria-hidden="true">
+ <svg viewBox="0 0 1504 920" preserveAspectRatio="none">
+  <defs>
+   <radialGradient id="nebulaPurple"><stop stop-color="#5f2c9b" stop-opacity=".42"/><stop offset="1" stop-color="#291246" stop-opacity="0"/></radialGradient>
+   <radialGradient id="nebulaBlue"><stop stop-color="#1459b9" stop-opacity=".4"/><stop offset="1" stop-color="#1459b9" stop-opacity="0"/></radialGradient>
+   <linearGradient id="wavePurple" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#542078" stop-opacity="0"/><stop offset=".38" stop-color="#9b55f4" stop-opacity=".72"/><stop offset=".7" stop-color="#3868ef" stop-opacity=".4"/><stop offset="1" stop-color="#268fff" stop-opacity="0"/></linearGradient>
+   <linearGradient id="waveBlue" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#3166c8" stop-opacity="0"/><stop offset=".45" stop-color="#265bd1" stop-opacity=".48"/><stop offset=".82" stop-color="#38baff" stop-opacity=".72"/><stop offset="1" stop-color="#3b8aff" stop-opacity="0"/></linearGradient>
+   <filter id="waveBlur"><feGaussianBlur stdDeviation="11"/></filter>
+   <filter id="waveThin"><feGaussianBlur stdDeviation="2.5"/></filter>
+  </defs>
+  <ellipse cx="720" cy="345" rx="670" ry="450" fill="url(#nebulaPurple)"/>
+  <ellipse cx="1195" cy="520" rx="450" ry="480" fill="url(#nebulaBlue)"/>
+  <path d="M-30 460 C155 480 220 515 330 544 S515 635 650 620 S925 592 1080 510 S1330 400 1540 325" stroke="url(#wavePurple)" stroke-width="26" fill="none" opacity=".55" filter="url(#waveBlur)"/>
+  <path d="M-35 435 C115 548 238 602 345 580 S530 695 695 686 S980 682 1120 595 S1360 460 1540 425" stroke="url(#waveBlue)" stroke-width="22" fill="none" opacity=".65" filter="url(#waveBlur)"/>
+  <path d="M-20 435 C122 548 235 590 346 575 S535 690 695 682 S980 677 1124 590 S1367 458 1535 421" stroke="url(#waveBlue)" stroke-width="3" fill="none" opacity=".78" filter="url(#waveThin)"/>
+  <path d="M-20 536 C145 543 205 498 315 520 S505 625 660 610 S900 585 1050 500 S1320 387 1530 295" stroke="url(#wavePurple)" stroke-width="3" fill="none" opacity=".78" filter="url(#waveThin)"/>
+  <path d="M50 170 C215 100 345 140 466 220 S685 270 800 200 S1050 90 1215 125" stroke="#254db2" stroke-opacity=".22" stroke-width="3" fill="none" filter="url(#waveBlur)"/>
+  <g fill="#9fcaff"><circle cx="333" cy="105" r="1.6"/><circle cx="498" cy="295" r="1.8"/><circle cx="1335" cy="648" r="1.5"/><circle cx="1132" cy="180" r="1.2"/><circle cx="762" cy="755" r="1.3"/></g>
+ </svg>
+</div>
+ <button class="theme-toggle" id="themeToggle" type="button" aria-label="Darstellung wechseln" title="Darstellung wechseln"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.2 14.2A8.4 8.4 0 0 1 9.8 3.8a8.6 8.6 0 1 0 10.4 10.4Z" fill="currentColor"/></svg></button>
+ <header class="topbar"><button class="iconbtn" id="toggleSidebar" aria-label="Seitenleiste">☰</button><div class="top-title" id="chatTitle">Neuer Chat</div><div class="top-spacer"></div><span class="status" id="status"><i class="dot off"></i><span>Verbinde…</span></span></header>
+ <div class="chat-area"><section class="welcome" id="welcome">
+  <div class="orb" aria-label="LogicX-Symbol">
+   <svg class="orbital-ring" viewBox="0 0 640 420" preserveAspectRatio="none" fill="none" aria-hidden="true">
+    <defs><linearGradient id="orbitLine" x1="40" y1="350" x2="605" y2="30" gradientUnits="userSpaceOnUse"><stop stop-color="#a95aff"/><stop offset=".48" stop-color="#6b6cff"/><stop offset="1" stop-color="#20cfff"/></linearGradient><filter id="orbitGlow" x="0" y="0" width="640" height="420" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <path d="M42 345 C25 386 74 405 128 375 C220 323 316 250 411 184 C504 120 577 78 599 40" stroke="url(#orbitLine)" stroke-width="5.5" stroke-linecap="round" filter="url(#orbitGlow)"/>
+    <path d="M64 117 C160 121 248 163 340 142 S487 59 544 26" stroke="#4b70ff" stroke-opacity=".12" stroke-width="3" fill="none"/>
+   </svg>
+   <svg class="orbital-mark" viewBox="0 0 400 320" fill="none" aria-hidden="true">
+    <defs><linearGradient id="markPurple" x1="20" y1="8" x2="280" y2="275" gradientUnits="userSpaceOnUse"><stop stop-color="#f4b4ff"/><stop offset=".4" stop-color="#a060ff"/><stop offset="1" stop-color="#615bff"/></linearGradient><linearGradient id="markBlue" x1="355" y1="12" x2="95" y2="310" gradientUnits="userSpaceOnUse"><stop stop-color="#a5faff"/><stop offset=".42" stop-color="#4ccfff"/><stop offset=".78" stop-color="#617bff"/><stop offset="1" stop-color="#b46eff"/></linearGradient><filter id="markGlow" x="-25" y="-25" width="450" height="370" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <g filter="url(#markGlow)">
+     <path d="M34 12 222 130 175 164 34 68Z" fill="url(#markPurple)" stroke="#eac4ff" stroke-width="2.2" stroke-opacity=".8"/>
+     <path d="M34 116 82 147 82 241 34 278Z" fill="url(#markPurple)" stroke="#d8b5ff" stroke-width="2.2" stroke-opacity=".76"/>
+     <path d="M95 262 338 74 338 143 95 315Z" fill="url(#markBlue)" stroke="#baf4ff" stroke-width="2.2" stroke-opacity=".82"/>
+     <path d="M255 167 296 135 378 195 378 258Z" fill="url(#markPurple)" stroke="#ddbaff" stroke-width="2.2" stroke-opacity=".72"/>
+     <path d="M95 262 255 184 378 257 378 320 258 256 95 320Z" fill="url(#markBlue)" stroke="#b8d7ff" stroke-width="2.2" stroke-opacity=".75"/>
+    </g>
+   </svg>
+  </div>  <h1>Hallo, ich bin <span class="shine">LogicX.</span></h1>
+  <p>Dein intelligenter KI-Assistent – immer aktuell, immer präzise.</p>
+  <div class="suggestions">
+   <button type="button" data-prompt="Erkläre kurz und verständlich: Was ist LogicX?"> <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m13.1 1.8-9 12h6.2l-.8 8.4 10.4-13h-6.7l-.1-7.4Z" fill="currentColor"/></svg><span>Kurz erklärt:<br>Was ist LogicX?</span></button>
+   <button type="button" data-prompt="Suche die neuesten Nachrichten aus Deutschland und weltweit. Nenne die wichtigsten Themen mit Quellen."><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="2.7"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/></svg><span>Aktuelle Nachrichten<br>finden</span></button>
+   <button type="button" data-action="ideas"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18h6M10 21h4M8.2 14.8A7 7 0 1 1 15.8 14.8c-1 .8-1.6 1.6-1.8 2.2h-4c-.2-.6-.8-1.4-1.8-2.2Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ideen sammeln</span></button>
+   <button type="button" data-action="focus"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 1.5 2.9 6 6.6 1-4.8 4.7 1.1 6.6-5.8-3.1-5.8 3.1 1.1-6.6-4.8-4.7 6.6-1L12 1.5Z"/></svg><span>Fokusmodus<br>aktivieren</span></button>
+  </div>
+ </section>
+  <div class="messages-scroll" id="messagesScroll" hidden><section class="messages" id="messages" aria-live="polite"></section></div>
+ </div>
+ <div class="composer-zone"><div class="composer-inner"><div class="composer-add-menu" id="composerAddMenu" hidden><button type="button" id="addUpload"><span>▧</span> Bild oder Datei auswählen</button><button type="button" id="addNewChat"><span>＋</span> Neuen Chat starten</button></div><div class="attachment-preview" id="attachmentPreview" hidden></div><div class="attachment-error" id="attachmentError" role="status" aria-live="polite"></div><form class="composer" id="form"><button class="attach-btn plus-btn" type="button" id="addButton" aria-label="Weitere Optionen" aria-expanded="false" title="Weitere Optionen">＋</button><button class="paperclip-btn" type="button" id="attachButton" aria-label="Bild oder Datei anhängen" title="Bild oder Datei anhängen"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8.6 12.8 6.7-6.7a3.2 3.2 0 0 1 4.5 4.5L9.1 21.3a5 5 0 0 1-7.1-7.1L12.1 4a2.8 2.8 0 0 1 4 4L6.5 17.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button><input id="fileInput" type="file" multiple hidden accept="image/jpeg,image/png,image/webp,application/pdf,text/plain,text/csv,text/markdown,application/json,.jpg,.jpeg,.png,.webp,.pdf,.txt,.csv,.md,.json"><textarea id="prompt" rows="1" placeholder="Stelle deine Frage..." aria-label="Nachricht"></textarea><button class="send" id="send" aria-label="Senden"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-7-7 7 7-7 7" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form><p class="hint">LogicX kann Fehler machen. Prüfe wichtige Informationen.</p></div></div>
+</section></div>
+<div class="modal-backdrop" id="settingsBackdrop"><section class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="modal-head"><div><h2 id="settingsTitle">Profil &amp; Einstellungen</h2><p>Gestalte LogicX so, wie es dir am besten gefällt. Alles bleibt auf diesem Gerät gespeichert.</p></div><button class="modal-x" type="button" id="closeSettings" aria-label="Schließen">×</button></div>
+<label for="displayName">Anzeigename</label><input id="displayName" maxlength="32" placeholder="Mein Account">
+<label>Akzentfarbe</label><div class="colors"><button class="colorpick" data-color="#48a9ff" style="background:#48a9ff" aria-label="Blau"></button><button class="colorpick" data-color="#ff657a" style="background:#ff657a" aria-label="Rot"></button><button class="colorpick" data-color="#9b7bff" style="background:#9b7bff" aria-label="Violett"></button><button class="colorpick" data-color="#24c9b5" style="background:#24c9b5" aria-label="Türkis"></button><button class="colorpick" data-color="#ed79bd" style="background:#ed79bd" aria-label="Pink"></button><button class="colorpick" data-color="#ffad54" style="background:#ffad54" aria-label="Orange"></button><button class="colorpick" data-color="#a4c85a" style="background:#a4c85a" aria-label="Grün"></button></div>
+<div class="settings-section"><div class="section-title">Designs</div><div class="theme-options" id="themeOptions">
+<button type="button" class="theme-choice" data-theme-choice="blue" aria-pressed="false"><span class="theme-swatch swatch-blue"></span><strong>Ocean</strong><small>Blau schimmernd</small></button>
+<button type="button" class="theme-choice" data-theme-choice="light" aria-pressed="false"><span class="theme-swatch swatch-light"></span><strong>Hell</strong><small>Klar &amp; minimal</small></button>
+<button type="button" class="theme-choice" data-theme-choice="graphite" aria-pressed="false"><span class="theme-swatch swatch-graphite"></span><strong>Graphit</strong><small>Schwarz &amp; Grau</small></button>
+<button type="button" class="theme-choice" data-extra="true" data-theme-choice="ruby" aria-pressed="false"><span class="theme-swatch swatch-ruby"></span><strong>Ruby</strong><small>Rot &amp; Magenta</small></button>
+<button type="button" class="theme-choice" data-extra="true" data-theme-choice="violet" aria-pressed="false"><span class="theme-swatch swatch-violet"></span><strong>Cosmic</strong><small>Violett &amp; Blau</small></button>
+<button type="button" class="theme-choice" data-extra="true" data-theme-choice="emerald" aria-pressed="false"><span class="theme-swatch swatch-emerald"></span><strong>Emerald</strong><small>Grün &amp; Türkis</small></button>
+<button type="button" class="theme-choice" data-extra="true" data-theme-choice="sunset" aria-pressed="false"><span class="theme-swatch swatch-sunset"></span><strong>Sunset</strong><small>Orange &amp; Pink</small></button>
+<button type="button" class="theme-choice" data-extra="true" data-theme-choice="pink" aria-pressed="false"><span class="theme-swatch swatch-pink"></span><strong>Bloom</strong><small>Pink &amp; Violett</small></button><button type="button" class="theme-choice" data-extra="true" data-theme-choice="babyblue" aria-pressed="false"><span class="theme-swatch swatch-babyblue"></span><strong>Baby Blue</strong><small>Sanftes Himmelblau</small></button><button type="button" class="theme-choice" data-extra="true" data-theme-choice="lavender" aria-pressed="false"><span class="theme-swatch swatch-lavender"></span><strong>Lavendel</strong><small>Pastellviolett</small></button><button type="button" class="theme-choice" data-extra="true" data-theme-choice="ice" aria-pressed="false"><span class="theme-swatch swatch-ice"></span><strong>Ice Crystal</strong><small>Eisblau &amp; Silber</small></button><button type="button" class="theme-choice" data-extra="true" data-theme-choice="midnight" aria-pressed="false"><span class="theme-swatch swatch-midnight"></span><strong>Midnight</strong><small>Tiefblau &amp; Indigo</small></button><button type="button" class="theme-choice" data-extra="true" data-theme-choice="sky" aria-pressed="false"><span class="theme-swatch swatch-sky"></span><strong>Skyline</strong><small>Blau &amp; Türkis</small></button><button type="button" class="theme-choice" data-extra="true" data-theme-choice="lilac" aria-pressed="false"><span class="theme-swatch swatch-lilac"></span><strong>Lilac Glow</strong><small>Flieder &amp; Nachtblau</small></button>
+</div><button class="show-more" type="button" id="showMoreThemes" aria-expanded="false">Mehr Designs anzeigen ↓</button></div>
+<div class="settings-section"><div class="section-title">Hintergrund</div><label for="wallpaperChoice">Kosmisches Hintergrundmotiv</label><select id="wallpaperChoice" class="wallpaper-select"><option value="nebula">Blauer Nebel</option><option value="aurora">Polarlicht</option><option value="galaxy">Galaxie</option><option value="stars">Sternenstaub</option><option value="minimal">Minimal</option></select><p class="muted-note">Die Motive sind direkt eingebaut und laden keine externen Bilder.</p></div>
+<div class="settings-section"><div class="section-title">Anzeige</div><div class="setting-row"><div><label for="brightnessRange">Bildschirm-Helligkeit</label><small>Passt die Helligkeit der LogicX-Oberfläche an.</small></div><strong id="brightnessValue">100 %</strong></div><input class="setting-range" id="brightnessRange" type="range" min="0" max="100" step="1" value="50">
+<div class="setting-row"><div><label for="fontScaleRange">Textgröße</label><small>Etwas kleiner oder größer anzeigen.</small></div><strong id="fontScaleValue">100 %</strong></div><input class="setting-range" id="fontScaleRange" type="range" min="0" max="100" step="1" value="50">
+<div class="toggle-list">
+<label class="toggle-setting"><span><strong>Animationen reduzieren</strong><small>Weniger Bewegung und Effekte.</small></span><input id="reduceMotion" type="checkbox"></label>
+<label class="toggle-setting"><span><strong>Kompakte Chatansicht</strong><small>Weniger Abstand zwischen Nachrichten.</small></span><input id="compactMode" type="checkbox"></label>
+<label class="toggle-setting"><span><strong>Enter zum Senden</strong><small>Mit Shift + Enter machst du einen Zeilenumbruch.</small></span><input id="enterToSend" type="checkbox" checked></label>
+<label class="toggle-setting"><span><strong>Kosmischer Hintergrund</strong><small>Sterne und dezente Lichtnebel anzeigen.</small></span><input id="spaceBackground" type="checkbox" checked></label>
+<label class="toggle-setting"><span><strong>Letzte Chats anzeigen</strong><small>Chatliste in der Seitenleiste ein- oder ausblenden.</small></span><input id="showHistory" type="checkbox" checked></label>
+</div></div>
+<p class="muted-note">Hinweis: LogicX hat derzeit kein Konto mit Cloud-Synchronisierung. Projekte und Chats bleiben im lokalen Browser gespeichert.</p>
+<div class="modal-actions"><button type="button" id="clearHistory">Chatverlauf löschen</button><button type="button" class="primary" id="saveSettings">Speichern</button></div></section></div>
+<div class="modal-backdrop" id="accountBackdrop"><section class="modal account-modal" role="dialog" aria-modal="true" aria-labelledby="accountTitle"><div class="modal-head"><div><h2 id="accountTitle">Dein Profil</h2><p>Profil und persönliche Einstellungen.</p></div><button class="modal-x" type="button" id="closeAccount" aria-label="Schließen">×</button></div><div class="account-menu"><button type="button" id="accountProfile"><strong>Profil</strong><small>Anzeigename und Profilansicht</small></button><button type="button" id="accountPersonalize"><strong>Personalisierung</strong><small>Design, Farben und Hintergrund</small></button><button type="button" id="accountSettings"><strong>Einstellungen</strong><small>Anzeige und Verhalten</small></button><button type="button" id="accountHelp"><strong>Hilfe</strong><small>Kurze Hinweise zur Bedienung</small></button></div><p class="muted-note" id="accountSessionNote">Dein lokales Profil. Zum Chatten ist keine Anmeldung nötig.</p><div class="modal-actions"><button type="button" class="primary" id="accountDone">Fertig</button></div></section></div><div class="modal-backdrop" id="profileBackdrop"><section class="modal small-modal" role="dialog" aria-modal="true" aria-labelledby="profileWindowTitle"><div class="modal-head"><div><h2 id="profileWindowTitle">Profil</h2><p>Dein lokales LogicX-Profil auf diesem Gerät.</p></div><button class="modal-x" id="closeProfileWindow" type="button" aria-label="Schließen">×</button></div><div class="profile-preview"><div class="profile-preview-avatar" id="profileWindowAvatar">L</div><div><strong>Dein Profilbild</strong><small>Das LXG-Galaxie-Logo wird in deinem Profil angezeigt.</small></div></div><label for="profileWindowName">Anzeigename</label><input id="profileWindowName" maxlength="32" placeholder="Mein Account"><div class="modal-actions"><button type="button" id="cancelProfileWindow">Abbrechen</button><button type="button" class="primary" id="saveProfileWindow">Speichern</button></div></section></div>
+<div class="modal-backdrop" id="preferencesBackdrop"><section class="modal small-modal" role="dialog" aria-modal="true" aria-labelledby="preferencesTitle"><div class="modal-head"><div><h2 id="preferencesTitle">Einstellungen</h2><p>Lege fest, wie LogicX sich verhält.</p></div><button class="modal-x" id="closePreferences" type="button" aria-label="Schließen">×</button></div><div class="toggle-list"><label class="toggle-setting"><span><strong>Animationen reduzieren</strong><small>Weniger Bewegung und Effekte.</small></span><input id="prefReduceMotion" type="checkbox"></label><label class="toggle-setting"><span><strong>Kompakte Chatansicht</strong><small>Weniger Abstand zwischen Nachrichten.</small></span><input id="prefCompactMode" type="checkbox"></label><label class="toggle-setting"><span><strong>Enter zum Senden</strong><small>Shift + Enter fügt einen Zeilenumbruch ein.</small></span><input id="prefEnterToSend" type="checkbox"></label><label class="toggle-setting"><span><strong>Kosmischer Hintergrund</strong><small>Dezente Sterne und Lichtnebel anzeigen.</small></span><input id="prefSpaceBackground" type="checkbox"></label><label class="toggle-setting"><span><strong>Letzte Chats anzeigen</strong><small>Chatliste in der Seitenleiste einblenden.</small></span><input id="prefShowHistory" type="checkbox"></label></div><div class="modal-actions"><button type="button" class="primary" id="savePreferences">Speichern</button></div></section></div>
+<div class="modal-backdrop" id="helpBackdrop"><section class="modal small-modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="modal-head"><div><h2 id="helpTitle">Hilfe zu LogicX</h2><p>Die wichtigsten Bereiche auf einen Blick.</p></div><button class="modal-x" id="closeHelp" type="button" aria-label="Schließen">×</button></div><div class="help-list"><p><strong>Neuer Chat:</strong> Starte eine neue Unterhaltung und stelle deine Frage.</p><p><strong>Bilder & Dateien:</strong> Hänge unterstützte Bilder oder Dokumente an.</p><p><strong>Bibliothek:</strong> Finde frühere Unterhaltungen auf diesem Gerät.</p><p><strong>Mehr:</strong> Öffne Planen, Karten erstellen, Fokusmodus und weitere Werkzeuge.</p><p><strong>Profil:</strong> Ändere deinen Anzeigenamen und die Darstellung.</p><p class="muted-note">Chats und Profileinstellungen werden lokal in diesem Browser gespeichert. Das Profil ist keine sichere Online-Kontoanmeldung.</p></div><div class="modal-actions"><button type="button" class="primary" id="closeHelpBottom" onclick="document.getElementById('helpBackdrop').classList.remove('open')">Verstanden</button></div></section></div><div class="modal-backdrop" id="libraryBackdrop"><section class="modal library-modal" role="dialog" aria-modal="true" aria-labelledby="libraryTitle"><div class="modal-head"><div><h2 id="libraryTitle">Bibliothek</h2><p>Deine gespeicherten Chats auf diesem Gerät.</p></div><button class="modal-x" type="button" id="closeLibrary" aria-label="Schließen">×</button></div><label for="librarySearch">Chats durchsuchen</label><input id="librarySearch" type="search" placeholder="Titel oder Nachricht suchen …"><div class="library-list" id="libraryList"></div><div class="modal-actions"><button type="button" id="libraryNewChat" class="primary">＋ Neuer Chat</button></div></section></div>
+<div class="modal-backdrop" id="pluginsBackdrop"><section class="modal plugins-modal" role="dialog" aria-modal="true" aria-labelledby="pluginsTitle"><div class="modal-head"><div><h2 id="pluginsTitle">Plugins &amp; Tools</h2><p>Eingebaute Funktionen von LogicX – ohne zusätzliche Konten.</p></div><button class="modal-x" type="button" id="closePlugins" aria-label="Schließen">×</button></div><div class="feature-grid">
+<button class="feature-card" data-tool-prompt="Erkläre mir das folgende Thema ganz einfach, in kurzen Schritten und mit einem Beispiel: "><span class="feature-icon">✦</span><strong>Einfach erklären</strong><small>Verständliche Erklärungen ab etwa 12 Jahren.</small></button>
+<button class="feature-card" data-tool-prompt="Hilf mir beim Lernen. Erkläre das Thema, stelle danach drei passende Übungsfragen und gib die Lösungen erst auf Nachfrage: "><span class="feature-icon">◈</span><strong>Lernhilfe</strong><small>Üben, verstehen und Wissen festigen.</small></button>
+<button class="feature-card" data-tool-prompt="Fasse den folgenden Inhalt in klaren, einfachen Worten zusammen. Nenne die wichtigsten Punkte: "><span class="feature-icon">≡</span><strong>Zusammenfassen</strong><small>Lange Texte auf das Wesentliche kürzen.</small></button>
+<button class="feature-card" data-tool-prompt="Verbessere den folgenden Text. Behalte den Sinn bei und erkläre kurz die wichtigsten Änderungen: "><span class="feature-icon">✎</span><strong>Schreibassistent</strong><small>Texte klarer und freundlicher machen.</small></button>
+<button class="feature-card" data-tool-prompt="Gib mir mehrere kreative, realistische Ideen zu diesem Thema und erkläre kurz die besten davon: "><span class="feature-icon">✧</span><strong>Ideen finden</strong><small>Brainstorming und Planung.</small></button>
+<button class="feature-card" data-tool-prompt="Recherchiere aktuelle Nachrichten und verlässliche Quellen zu diesem Thema. Nenne das Datum und verlinke passende Quellen: "><span class="feature-icon">◎</span><strong>Aktuelle Quellen</strong><small>Nachrichten-Auszüge und Links, soweit verfügbar.</small></button>
+<button class="feature-card" id="toolFiles"><span class="feature-icon">▧</span><strong>Bilder &amp; Dateien</strong><small>Anhänge auswählen und von LogicX untersuchen lassen.</small></button>
+<button class="feature-card" id="toolCopy"><span class="feature-icon">▣</span><strong>Letzte Antwort kopieren</strong><small>Die letzte Antwort in die Zwischenablage kopieren.</small></button>
+<button class="feature-card" id="toolExport"><span class="feature-icon">⇩</span><strong>Chat exportieren</strong><small>Deinen aktuellen Chat als Textdatei speichern.</small></button>
+<button class="feature-card" data-tool-prompt="Erstelle einen übersichtlichen Wochenplan mit realistischen Zeitblöcken, Pausen und Prioritäten für folgendes Ziel: "><span class="feature-icon">◷</span><strong>Planer</strong><small>Aufgaben und Wochenabläufe strukturieren.</small></button>
+<button class="feature-card" data-tool-prompt="Erstelle eine übersichtliche Lern- oder Infokarte mit Titel, kurzen Stichpunkten, Merksatz und einem kleinen Beispiel zu: "><span class="feature-icon">▤</span><strong>Karten erstellen</strong><small>Wissen kompakt und visuell gliedern.</small></button>
+<button class="feature-card" data-tool-prompt="Hilf mir, eine übersichtliche Seitenleiste für meine App oder Website zu planen. Schlage eine klare Navigation mit sinnvollen Bereichen vor: "><span class="feature-icon">☷</span><strong>Navigation planen</strong><small>Eine klare Seitenstruktur entwerfen.</small></button>
+<button class="feature-card" data-tool-prompt="Erstelle eine klare Checkliste für folgendes Vorhaben, mit sinnvollen Prioritäten: "><span class="feature-icon">☑</span><strong>Checkliste</strong><small>Schritte und Aufgaben ordnen.</small></button><button class="feature-card" data-tool-prompt="Hilf mir, eine Entscheidung strukturiert zu treffen. Vergleiche Optionen anhand von Vorteilen, Nachteilen und offenen Fragen: "><span class="feature-icon">⚖</span><strong>Entscheidungshilfe</strong><small>Optionen nachvollziehbar vergleichen.</small></button><button class="feature-card" data-tool-prompt="Erstelle einen verständlichen Lernplan für dieses Thema mit Etappen und Wiederholungen: "><span class="feature-icon">▥</span><strong>Lernplan</strong><small>Lernen in überschaubare Etappen teilen.</small></button></div><p class="muted-note">Hinweis: Das sind eingebaute LogicX-Funktionen. Externe Dienste wie Google Drive oder andere Drittanbieter-Plugins sind nicht verbunden.</p></section></div>
+<div class="modal-backdrop" id="projectsBackdrop"><section class="modal projects-modal" role="dialog" aria-modal="true" aria-labelledby="projectsTitle"><div class="modal-head"><div><h2 id="projectsTitle">Projekte</h2><p>Ordne zusammengehörige Chats in eigenen Arbeitsbereichen.</p></div><button class="modal-x" type="button" id="closeProjects" aria-label="Schließen">×</button></div>
+<div id="projectsOverview"><div class="project-create"><input id="projectNameInput" maxlength="48" placeholder="Neues Projekt, z. B. Business-Idee"><button class="primary" type="button" id="createProjectButton">＋ Erstellen</button></div><div class="project-list" id="projectsList"></div></div>
+<div id="projectDetail" hidden><div class="project-detail-head"><button type="button" class="subtle-button" id="projectBack">← Alle Projekte</button><div class="project-detail-actions"><button type="button" class="subtle-button" id="renameProject">Umbenennen</button><button type="button" class="subtle-button danger-button" id="deleteProject">Löschen</button></div></div><h3 id="projectDetailTitle"></h3><p class="project-subtitle">Eigene Unterhaltungen in diesem Projekt</p><div class="modal-actions project-newchat"><button type="button" id="projectNewChat" class="primary">＋ Neuer Chat in diesem Projekt</button></div><div class="project-list" id="projectChatList"></div></div></section></div><script src="/app.js" defer></script></body></html>
+
 
 
