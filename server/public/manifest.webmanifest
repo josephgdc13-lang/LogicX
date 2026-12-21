@@ -1,1 +1,18 @@
-{"name":"LogicX – KI-Assistent","short_name":"LogicX","description":"Dein KI-Assistent","start_url":"/","scope":"/","display":"standalone","background_color":"#080d22","theme_color":"#07152f","icons":[{"src":"/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "name": "LogicX – KI-Assistent",
+  "short_name": "LogicX",
+  "description": "Dein KI-Assistent",
+  "start_url": "https://logicx-api-ift9.onrender.com/",
+  "scope": "https://logicx-api-ift9.onrender.com/",
+  "display": "standalone",
+  "background_color": "#080d22",
+  "theme_color": "#07152f",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
