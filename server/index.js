@@ -31,6 +31,8 @@ app.use((req, res, next) => {
 });
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
+const indexFile = path.join(publicDir, 'index.html');
+app.get('/', (_req, res) => res.sendFile(indexFile));
 app.use(express.static(publicDir));
 
 function rateLimit(req, res, next) {
