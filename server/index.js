@@ -374,30 +374,113 @@ app.post('/api/chat', rateLimit, async (req, res) => {
     'Antworte auf die letzte Nutzernachricht.'
   ].join('\n');
 
+  const systemInstruction = 'Antworte altersgerecht ab etwa 12 Jahren in leicht verständlichem Deutsch. Nutze Fließtext, wenn er reicht. Wenn eine Liste nötig oder ausdrücklich gewünscht ist, verwende Bindestriche statt Sternchen. Sei genau, hilfreich, natürlich und erkläre schwierige Dinge mit einfachen Beispielen.';
+  let answer = '';
+  let interactionStatus = 0;
+  let fallbackStatus = 0;
+
   try {
     const response = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify({ model, system_instruction: 'Antworte altersgerecht ab etwa 12 Jahren in leicht verständlichem Deutsch. Nutze Fließtext, wenn er reicht. Wenn eine Liste nötig oder ausdrücklich gewünscht ist, verwende Bindestriche statt Sternchen. Sei genau, hilfreich, natürlich und erkläre schwierige Dinge mit einfachen Beispielen.', generation_config: { thinking_level: 'minimal', thinking_summaries: 'none' }, input: mediaParts.length ? [{ type: 'text', text: input }, ...mediaParts] : input, store: false }),
-      signal: AbortSignal.timeout(90_000)
+      body: JSON.stringify({
+        model,
+        system_instruction: systemInstruction,
+        generation_config: { thinking_level: 'minimal', thinking_summaries: 'none' },
+        input: mediaParts.length ? [{ type: 'text', text: input }, ...mediaParts] : input,
+        store: false
+      }),
+      signal: AbortSignal.timeout(65_000)
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      console.error('[logicx-gemini] provider_http_status=' + response.status);
-      if (response.status === 429) return res.status(429).json({ error: 'Das kostenlose Gemini-Nutzungslimit wurde erreicht.' });
-      if (response.status === 401 || response.status === 403) return res.status(502).json({ error: 'Der Gemini-Schlüssel oder die Freigabe wurde vom Anbieter nicht akzeptiert.' });
-      return res.status(502).json({ error: 'Der KI-Anbieter konnte gerade nicht antworten.' });
+    if (response.ok) {
+      answer = typeof data.output_text === 'string'
+        ? data.output_text.trim()
+        : (Array.isArray(data.steps)
+          ? data.steps
+              .filter(step => step?.type === 'model_output')
+              .flatMap(step => Array.isArray(step.content) ? step.content : [])
+              .filter(block => block?.type === 'text' && typeof block.text === 'string')
+              .map(block => block.text)
+              .join('\n')
+              .trim()
+          : '');
+      if (!answer) console.error('[logicx-gemini] interactions_returned_no_text', 'status=' + String(data.status || 'unknown'));
+    } else {
+      interactionStatus = response.status;
+      console.error('[logicx-gemini] interactions_http_status=' + response.status,
+        'providerCode=' + String(data?.error?.status || 'unknown'));
     }
-    const answer = typeof data.output_text === 'string'
-      ? data.output_text.trim()
-      : (Array.isArray(data.steps) ? data.steps.filter(step => step.type === 'model_output').flatMap(step => step.content || []).filter(block => block.type === 'text').map(block => block.text || '').join('\n').trim() : '');
-    if (!answer) return res.status(502).json({ error: 'Der KI-Anbieter hat keine Textantwort zurückgegeben.' });
-    const sources = liveArticles.length ? liveArticles.map(article => ({ title: article.title, url: article.url, domain: article.domain, seen: article.publishedAt, provider: article.provider })) : (liveSearchRequested ? [{ title: 'Keine passenden externen Live-Quellen gefunden', url: null, domain: 'Keine Live-Quellen', seen: '', provider: liveSearchFailed ? 'Suchdienste nicht erreichbar' : 'Keine Treffer' }] : []);
-    return res.json({ content: answer, model, webSearch: liveSearchRequested, sources });
   } catch (error) {
-    console.error('[logicx-gemini] request_failed:', error.name || 'Error', error.message || 'unknown');
-    return res.status(502).json({ error: 'LogicX konnte den KI-Dienst nicht erreichen. Bitte versuche es später erneut.' });
+    console.error('[logicx-gemini] interactions_failed', error.name || 'Error');
   }
+
+  // A single, cost-conscious compatibility fallback is used only for request/schema
+  // errors (400/404/405). Authentication failures and quota errors never trigger
+  // a second provider request.
+  if (!answer && [400, 404, 405].includes(interactionStatus)) {
+    try {
+      const parts = [
+        { text: input },
+        ...mediaParts.map(part => ({
+          inline_data: { mime_type: part.mime_type, data: part.data }
+        }))
+      ];
+      const fallbackResponse = await fetch(
+        'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            contents: [{ role: 'user', parts }],
+            generationConfig: {
+              thinkingConfig: { thinkingLevel: 'MINIMAL' },
+              maxOutputTokens: 8192
+            }
+          }),
+          signal: AbortSignal.timeout(30_000)
+        }
+      );
+      const fallbackData = await fallbackResponse.json().catch(() => ({}));
+      if (fallbackResponse.ok) {
+        const responseParts = fallbackData?.candidates?.[0]?.content?.parts || [];
+        answer = responseParts
+          .filter(part => part && part.thought !== true && typeof part.text === 'string')
+          .map(part => part.text)
+          .join('\n')
+          .trim();
+        if (!answer) console.error('[logicx-gemini] generate_content_returned_no_text',
+          'finishReason=' + String(fallbackData?.candidates?.[0]?.finishReason || 'unknown'));
+      } else {
+        fallbackStatus = fallbackResponse.status;
+        console.error('[logicx-gemini] generate_content_http_status=' + fallbackResponse.status,
+          'providerCode=' + String(fallbackData?.error?.status || 'unknown'));
+      }
+    } catch (error) {
+      console.error('[logicx-gemini] generate_content_failed', error.name || 'Error');
+    }
+  }
+
+  if (!answer) {
+    if (interactionStatus === 429 || fallbackStatus === 429) {
+      return res.status(429).json({ error: 'Das kostenlose Gemini-Nutzungslimit ist erreicht. LogicX hat deshalb keine Antwort erhalten.' });
+    }
+    if ([401, 403].includes(interactionStatus) || [401, 403].includes(fallbackStatus)) {
+      return res.status(502).json({ error: 'Google hat den Gemini-API-Schlüssel oder die Projektfreigabe abgelehnt. Der Schlüssel bleibt geheim; bitte prüfe seine Freigabe in AI Studio.' });
+    }
+    if (interactionStatus === 400 || fallbackStatus === 400) {
+      return res.status(502).json({ error: 'Gemini konnte die Anfrage nicht verarbeiten. Bitte versuche es zunächst ohne Datei-Anhang erneut.' });
+    }
+    return res.status(502).json({ error: 'Gemini hat gerade keine Antwort zurückgegeben. Bitte versuche es erneut; der Server hat den Fehler registriert.' });
+  }
+
+  const sources = liveArticles.length
+    ? liveArticles.map(article => ({ title: article.title, url: article.url, domain: article.domain, seen: article.publishedAt, provider: article.provider }))
+    : (liveSearchRequested
+      ? [{ title: 'Keine passenden externen Live-Quellen gefunden', url: null, domain: 'Keine Live-Quellen', seen: '', provider: liveSearchFailed ? 'Suchdienste nicht erreichbar' : 'Keine Treffer' }]
+      : []);
+  return res.json({ content: answer, model, webSearch: liveSearchRequested, sources });
 });
 
 app.listen(port, '0.0.0.0', () => console.log(`LogicX API listening on port ${port}`));
