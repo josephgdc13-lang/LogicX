@@ -8,6 +8,7 @@ const fileInput=$('#fileInput'),attachButton=$('#attachButton'),attachmentPrevie
 const addButton=$('#addButton'),addMenu=$('#composerAddMenu');
 
 const STORE='logicx-conversations-v2',SETTINGS='logicx-settings-v1',PROJECTS='logicx-projects-v1';
+const TEMPLATE_STORE='logicx-prompt-templates-v1';
 let chats=[];let projects=[];let currentId=null;let activeProjectId=null;let busy=false;let pendingAttachments=[];
 
 
@@ -19,9 +20,11 @@ try{chats=JSON.parse(localStorage.getItem(STORE)||'[]');if(!Array.isArray(chats)
 try{settings={...settings,...JSON.parse(localStorage.getItem(SETTINGS)||'{}')};if(settings.brightness>100)settings.brightness=50;if(settings.fontScale>100)settings.fontScale=50}catch{}
 if(Object.prototype.hasOwnProperty.call(settings,'wallpaper')){delete settings.wallpaper;try{localStorage.setItem(SETTINGS,JSON.stringify(settings))}catch{}}
 try{projects=JSON.parse(localStorage.getItem(PROJECTS)||'[]');if(!Array.isArray(projects))projects=[]}catch{}
+let promptTemplates=[];try{promptTemplates=JSON.parse(localStorage.getItem(TEMPLATE_STORE)||'[]');if(!Array.isArray(promptTemplates))promptTemplates=[]}catch{promptTemplates=[]}
 function persist(){try{localStorage.setItem(STORE,JSON.stringify(chats))}catch{}try{updateStorageUsage()}catch{}}
 function saveSettings(){try{localStorage.setItem(SETTINGS,JSON.stringify(settings))}catch{}try{updateStorageUsage()}catch{}}
 function saveProjects(){try{localStorage.setItem(PROJECTS,JSON.stringify(projects))}catch{}try{updateStorageUsage()}catch{}}
+function savePromptTemplates(){try{localStorage.setItem(TEMPLATE_STORE,JSON.stringify(promptTemplates))}catch{showToast('Speichern nicht möglich – der lokale Speicher ist voll.')}try{updateStorageUsage()}catch{}}
 function makeId(){return window.crypto?.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2,8)}
 function projectFor(id){return projects.find(project=>project.id===id)}
 function current(){return chats.find(c=>c.id===currentId)}
@@ -29,6 +32,50 @@ function status(ok,label){statusEl.innerHTML='<i class="dot '+(ok?'':'off')+'"><
 function titleFrom(msgs){const m=msgs.find(x=>x.role==='user');return m?m.content.slice(0,34)+(m.content.length>34?'…':''):'Neuer Chat'}
 function iconForKind(kind){return kind==='image'?'▧':kind==='pdf'?'PDF':'TXT'}
 function renderHistory(){historyEl.innerHTML='';[...chats].reverse().forEach(c=>{const b=document.createElement('button');b.textContent=c.title||'Neuer Chat';b.className=c.id===currentId?'active':'';b.title=c.title||'Neuer Chat';b.addEventListener('click',()=>openChat(c.id));historyEl.append(b)})}
+
+let toastTimer=null;
+function showToast(message){
+ const toast=$('#logicxToast');if(!toast)return;
+ toast.textContent=message;toast.hidden=false;toast.classList.add('visible');
+ if(toastTimer!==null)clearTimeout(toastTimer);
+ toastTimer=window.setTimeout(()=>{toast.classList.remove('visible');toastTimer=window.setTimeout(()=>{toast.hidden=true;toastTimer=null},220)},2300);
+}
+async function copyText(text,label='Text kopiert'){
+ try{await navigator.clipboard.writeText(String(text||''));showToast(label)}
+ catch{showToast('Kopieren ist in diesem Browser nicht verfügbar.')}
+}
+function setComposerDraft(text){
+ input.value=String(text||'');resizePrompt();input.focus();input.setSelectionRange(input.value.length,input.value.length);
+}
+function formatMessageForDownload(message){return (message.role==='user'?'## Du':'## LogicX')+'\n\n'+String(message.content||'')}
+function renderPromptTemplates(){
+ const grid=$('#customPromptGrid');if(!grid)return;grid.innerHTML='';
+ if(!promptTemplates.length){const empty=document.createElement('p');empty.className='muted-note';empty.textContent='Noch keine eigenen Vorlagen. Erstelle eine Vorlage für wiederkehrende Aufgaben.';grid.append(empty);return}
+ promptTemplates.forEach((template,index)=>{
+  const card=document.createElement('div');card.className='custom-template-card';
+  const name=document.createElement('strong');name.textContent=template.name;name.title=template.name;
+  const desc=document.createElement('p');desc.textContent=template.prompt;
+  const actions=document.createElement('div');actions.className='custom-template-actions';
+  const use=document.createElement('button');use.type='button';use.textContent='Verwenden';use.addEventListener('click',()=>{closePlugins();setComposerDraft(template.prompt);showToast('Vorlage in den Chat übernommen.')});
+  const remove=document.createElement('button');remove.type='button';remove.textContent='Entfernen';remove.setAttribute('aria-label',template.name+' entfernen');remove.addEventListener('click',()=>{promptTemplates.splice(index,1);savePromptTemplates();renderPromptTemplates();showToast('Vorlage entfernt.')});
+  actions.append(use,remove);card.append(name,desc,actions);grid.append(card);
+ });
+}
+function openTemplateEditor(){$('#templateName').value='';$('#templatePrompt').value='';$('#templateBackdrop').classList.add('open');$('#templateName').focus()}
+function closeTemplateEditor(){$('#templateBackdrop').classList.remove('open')}
+function openWordCount(){$('#wordCountBackdrop').classList.add('open');$('#wordCountInput').focus();updateWordCount()}
+function closeWordCount(){$('#wordCountBackdrop').classList.remove('open')}
+function updateWordCount(){
+ const value=$('#wordCountInput').value;
+ const words=value.trim()?value.trim().split(/\s+/u).length:0;
+ const paragraphs=value.trim()?value.trim().split(/\n\s*\n/u).filter(Boolean).length:0;
+ $('#wordCountWords').textContent=words.toLocaleString('de-DE');
+ $('#wordCountChars').textContent=value.length.toLocaleString('de-DE');
+ $('#wordCountNoSpaces').textContent=value.replace(/\s/gu,'').length.toLocaleString('de-DE');
+ $('#wordCountParagraphs').textContent=paragraphs.toLocaleString('de-DE');
+ $('#wordCountReading').textContent='Geschätzte Lesezeit: '+(words?Math.max(1,Math.ceil(words/200)):0)+' Min.';
+}
+
 function render(){
  const c=current();const msgs=c?.messages||[];messagesEl.innerHTML='';welcome.hidden=msgs.length>0;scrollEl.hidden=msgs.length===0;const project=projectFor(c?.projectId);$('#chatTitle').textContent=(project?project.name+' / ':'')+(c?.title||'Neuer Chat');
  for(const m of msgs){
@@ -58,6 +105,18 @@ function render(){
   }
   if(m.role==='assistant'&&settings.showResponseTime!==false&&Number.isFinite(m.durationMs)){const timing=document.createElement('div');timing.className='response-time';timing.textContent='Antwortzeit · '+formatDuration(m.durationMs);wrap.append(timing)}
   if(settings.showTimestamps&&Number.isFinite(m.createdAt)){const stamp=document.createElement('div');stamp.className='message-time';stamp.textContent=new Date(m.createdAt).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});wrap.append(stamp)}
+
+  if(m.role==='assistant'){
+   const actions=document.createElement('div');actions.className='message-actions';
+   const copy=document.createElement('button');copy.type='button';copy.textContent='▣ Kopieren';copy.addEventListener('click',()=>copyText(m.content,'Antwort kopiert.'));
+   const follow=document.createElement('button');follow.type='button';follow.textContent='↗ Weiterfragen';follow.addEventListener('click',()=>{setComposerDraft('Führe deine letzte Antwort bitte weiter aus. Gib mir zusätzliche Beispiele und erkläre, was ich als Nächstes tun kann.');showToast('Folgefrage vorbereitet.')});
+   const simplify=document.createElement('button');simplify.type='button';simplify.textContent='✦ Einfacher';simplify.addEventListener('click',()=>{setComposerDraft('Erkläre deine letzte Antwort bitte noch einfacher, mit kurzen Schritten und einem leicht verständlichen Beispiel.');showToast('Einfachere Erklärung vorbereitet.')});
+   const voteUp=document.createElement('button');voteUp.type='button';voteUp.textContent='👍';voteUp.title='Antwort hilfreich';voteUp.setAttribute('aria-label','Antwort hilfreich');voteUp.setAttribute('aria-pressed',String(m.feedback==='up'));
+   const voteDown=document.createElement('button');voteDown.type='button';voteDown.textContent='👎';voteDown.title='Antwort nicht hilfreich';voteDown.setAttribute('aria-label','Antwort nicht hilfreich');voteDown.setAttribute('aria-pressed',String(m.feedback==='down'));
+   const vote=value=>{m.feedback=m.feedback===value?null:value;persist();render();showToast(m.feedback==='up'?'Danke für dein Feedback!':m.feedback==='down'?'Feedback gespeichert.':'Feedback zurückgenommen.')};
+   voteUp.addEventListener('click',()=>vote('up'));voteDown.addEventListener('click',()=>vote('down'));
+   actions.append(copy,follow,simplify,voteUp,voteDown);wrap.append(actions);
+  }
   row.append(wrap);messagesEl.append(row);
  }
  renderHistory();requestAnimationFrame(()=>{if(settings.autoScroll!==false)scrollEl.scrollTop=scrollEl.scrollHeight});
@@ -204,6 +263,13 @@ async function submit(text){
 }
 
 form.addEventListener('submit',e=>{e.preventDefault();submit()});
+document.addEventListener('keydown',event=>{
+ const modifier=event.ctrlKey||event.metaKey;
+ if(!modifier||event.altKey)return;
+ const key=event.key.toLowerCase();
+ if(key==='k'&&!event.shiftKey){event.preventDefault();openLibrary();return}
+ if(key==='n'&&event.shiftKey){event.preventDefault();createChat(null,true);showToast('Neuer Chat erstellt.');return}
+});
 
 
 function resizePrompt(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,180)+'px';}
@@ -369,7 +435,7 @@ $('#libraryBackdrop').addEventListener('click',event=>{if(event.target.id==='lib
 $('#librarySearch').addEventListener('input',event=>renderLibrary(event.target.value));
 $('#libraryNewChat').addEventListener('click',()=>{closeLibrary();createChat()});
 $('#navImages').addEventListener('click',()=>{setDrawer(false);fileInput.click()});
-function openPlugins(){setDrawer(false);$('#pluginsBackdrop').classList.add('open')}
+function openPlugins(){renderPromptTemplates();setDrawer(false);$('#pluginsBackdrop').classList.add('open')}
 function closePlugins(){$('#pluginsBackdrop').classList.remove('open')}
 $('#navPlugins').addEventListener('click',openPlugins);
 $('#closePlugins').addEventListener('click',closePlugins);
@@ -378,6 +444,27 @@ document.querySelectorAll('[data-tool-prompt]').forEach(button=>button.addEventL
  const prefix=button.dataset.toolPrompt||'';closePlugins();input.value=prefix;input.focus();input.setSelectionRange(input.value.length,input.value.length);input.dispatchEvent(new Event('input'));
 }));
 $('#toolFiles').addEventListener('click',()=>{closePlugins();fileInput.click()});
+
+$('#toolWordCount').addEventListener('click',()=>{closePlugins();openWordCount()});
+$('#closeWordCount').addEventListener('click',closeWordCount);
+$('#wordCountBackdrop').addEventListener('click',event=>{if(event.target.id==='wordCountBackdrop')closeWordCount()});
+$('#wordCountInput').addEventListener('input',updateWordCount);
+$('#wordCountToChat').addEventListener('click',()=>{
+ const text=$('#wordCountInput').value.trim();
+ if(!text){showToast('Bitte füge zuerst einen Text ein.');return}
+ closeWordCount();setComposerDraft('Bitte analysiere diesen Text hinsichtlich Verständlichkeit, Struktur und Stil. Hier ist der Text:\n\n'+text);
+});
+$('#addPromptTemplate').addEventListener('click',openTemplateEditor);
+$('#closeTemplate').addEventListener('click',closeTemplateEditor);
+$('#templateBackdrop').addEventListener('click',event=>{if(event.target.id==='templateBackdrop')closeTemplateEditor()});
+$('#saveTemplate').addEventListener('click',()=>{
+ const name=$('#templateName').value.trim(),promptText=$('#templatePrompt').value.trim();
+ if(!name||!promptText){showToast('Bitte gib einen Namen und eine Anweisung ein.');return}
+ if(promptTemplates.length>=30){showToast('Maximal 30 eigene Vorlagen.');return}
+ promptTemplates.push({id:makeId(),name:name.slice(0,36),prompt:promptText.slice(0,3000)});
+ savePromptTemplates();renderPromptTemplates();closeTemplateEditor();showToast('Vorlage gespeichert.');
+});
+
 $('#toolCopy').addEventListener('click',async()=>{
  const last=[...(current()?.messages||[])].reverse().find(message=>message.role==='assistant');
  if(!last){alert('In diesem Chat gibt es noch keine Antwort.');return}
@@ -385,9 +472,13 @@ $('#toolCopy').addEventListener('click',async()=>{
 });
 $('#toolExport').addEventListener('click',()=>{
  const chat=current();if(!chat){alert('Es gibt noch keinen Chat zum Exportieren.');return}
- const text=(chat.messages||[]).map(message=>(message.role==='user'?'Du':'LogicX')+':\\n'+message.content).join('\\n\\n');
- const blob=new Blob([text],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);
- const link=document.createElement('a');link.href=url;link.download=(chat.title||'LogicX-Chat').replace(/[^a-z0-9äöüß_-]+/gi,'-').slice(0,50)+'.txt';document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
+ const text='# '+(chat.title||'LogicX-Chat')+'\\n\\n'+(chat.messages||[]).map(message=>{
+  const stamp=Number.isFinite(message.createdAt)?'\\n\\n_'+new Date(message.createdAt).toLocaleString('de-DE')+'_':'';
+  const sources=Array.isArray(message.sources)&&message.sources.length?'\\n\\nQuellen:\\n'+message.sources.map(source=>'- '+(source.title||source.domain||source.url||'Quelle')+(source.url?' – '+source.url:'')).join('\\n'):'';
+  return formatMessageForDownload(message)+stamp+sources;
+ }).join('\\n\\n---\\n\\n');
+ const blob=new Blob([text],{type:'text/markdown;charset=utf-8'});const url=URL.createObjectURL(blob);
+ const link=document.createElement('a');link.href=url;link.download=(chat.title||'LogicX-Chat').replace(/[^a-z0-9äöüß_-]+/gi,'-').slice(0,50)+'.md';document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);showToast('Chat als Markdown exportiert.');
 });
 function showSettings(){
  $('#displayName').value=settings.name||'Mein Account';$('#brightnessRange').value=settings.brightness??50;$('#fontScaleRange').value=settings.fontScale??50;
