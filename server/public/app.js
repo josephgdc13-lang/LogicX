@@ -372,9 +372,6 @@ $('#saveProfileWindow').addEventListener('click',()=>{const name=$('#profileWind
 $('#savePreferences').addEventListener('click',()=>{settings.reduceMotion=$('#prefReduceMotion').checked;settings.compactMode=$('#prefCompactMode').checked;settings.enterToSend=$('#prefEnterToSend').checked;settings.spaceBackground=$('#prefSpaceBackground').checked;settings.showHistory=$('#prefShowHistory').checked;saveSettings();applySettings();closeWindow('preferencesBackdrop')});
 ['closeProfileWindow','cancelProfileWindow'].forEach(id=>$('#'+id).addEventListener('click',()=>closeWindow('profileBackdrop')));
 $('#closePreferences').addEventListener('click',()=>closeWindow('preferencesBackdrop'));$('#closeHelp').addEventListener('click',()=>closeWindow('helpBackdrop'));
-$('#signOutButton').addEventListener('click',()=>$('#accountBackdrop').classList.remove('open'));
-$('#cancelLogin').addEventListener('click',()=>$('#loginBackdrop').classList.remove('open'));
-$('#confirmLogin').addEventListener('click',()=>{const name=$('#loginName').value.trim().slice(0,32);if(!name){$('#loginName').focus();return}settings.name=name;signedIn=true;localStorage.setItem('logicx-local-session','signed-in');saveSettings();applySettings();$('#loginBackdrop').classList.remove('open');updateAuthUI()});
 function updateAuthUI(){input.disabled=!signedIn;send.disabled=!signedIn||busy;attachButton.disabled=!signedIn||busy;input.placeholder=signedIn?'Schreibe eine Nachricht an LogicX…':'Melde dich lokal an, um LogicX zu nutzen.';if(!signedIn){pendingAttachments.forEach(f=>{if(f.previewUrl)URL.revokeObjectURL(f.previewUrl)});pendingAttachments=[];renderAttachmentPreview();setAttachmentError('Bitte melde dich an, um Bilder hochzuladen oder Fragen zu stellen.')}}
 updateAuthUI();
 $('#clearHistory').addEventListener('click',()=>{
