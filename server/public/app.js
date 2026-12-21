@@ -11,7 +11,8 @@ const STORE='logicx-conversations-v2',SETTINGS='logicx-settings-v1',PROJECTS='lo
 let chats=[];let projects=[];let currentId=null;let activeProjectId=null;let busy=false;let pendingAttachments=[];
 
 
-let settings={name:'Mein Account',color:'#48a9ff',theme:'blue',brightness:50,fontScale:50,reduceMotion:false,compactMode:false,enterToSend:true,spaceBackground:true,showHistory:true};
+const DEFAULT_SETTINGS={name:'Mein Account',color:'#48a9ff',theme:'blue',brightness:50,fontScale:50,reduceMotion:false,compactMode:false,enterToSend:true,spaceBackground:true,showHistory:true,showTimestamps:false,showResponseTime:true,autoScroll:true,focusOnNewChat:false,expandSources:false,relaxedReading:false,highContrast:false,largerControls:false};
+let settings={...DEFAULT_SETTINGS};
 const signedIn=true;
 const MAX_IMAGES=20,MAX_DOCUMENTS=4,MAX_TOTAL_BYTES=6*1024*1024,MAX_IMAGE_BYTES=300*1024;
 try{chats=JSON.parse(localStorage.getItem(STORE)||'[]');if(!Array.isArray(chats))chats=[]}catch{chats=[]}
@@ -51,13 +52,14 @@ function render(){
      const note=document.createElement('span');note.className='source-note';note.textContent=s.title||'Keine externen Quellen gefunden';src.append(note);
     }
    });
-   if(m.sources.length>2){const more=document.createElement('button');more.type='button';more.className='source-more';more.textContent='… +'+(m.sources.length-2);more.setAttribute('aria-expanded','false');more.addEventListener('click',()=>{const expanded=src.classList.toggle('expanded');more.textContent=expanded?'Weniger':'… +'+(m.sources.length-2);more.setAttribute('aria-expanded',String(expanded))});src.append(more)}
+   if(m.sources.length>2&&!settings.expandSources){const more=document.createElement('button');more.type='button';more.className='source-more';more.textContent='… +'+(m.sources.length-2);more.setAttribute('aria-expanded','false');more.addEventListener('click',()=>{const expanded=src.classList.toggle('expanded');more.textContent=expanded?'Weniger':'… +'+(m.sources.length-2);more.setAttribute('aria-expanded',String(expanded))});src.append(more)}
    wrap.append(src);
   }
-  if(m.role==='assistant'&&Number.isFinite(m.durationMs)){const timing=document.createElement('div');timing.className='response-time';timing.textContent='Antwortzeit · '+formatDuration(m.durationMs);wrap.append(timing)}
+  if(m.role==='assistant'&&settings.showResponseTime!==false&&Number.isFinite(m.durationMs)){const timing=document.createElement('div');timing.className='response-time';timing.textContent='Antwortzeit · '+formatDuration(m.durationMs);wrap.append(timing)}
+  if(settings.showTimestamps&&Number.isFinite(m.createdAt)){const stamp=document.createElement('div');stamp.className='message-time';stamp.textContent=new Date(m.createdAt).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});wrap.append(stamp)}
   row.append(wrap);messagesEl.append(row);
  }
- renderHistory();requestAnimationFrame(()=>{scrollEl.scrollTop=scrollEl.scrollHeight});
+ renderHistory();requestAnimationFrame(()=>{if(settings.autoScroll!==false)scrollEl.scrollTop=scrollEl.scrollHeight});
 }
 function renderAttachmentPreview(){
  attachmentPreview.innerHTML='';
@@ -79,9 +81,9 @@ function renderAttachmentPreview(){
  });
 }
 function setAttachmentError(message=''){attachmentError.textContent=message}
-function createChat(projectId=activeProjectId,focusInput=true){const existing=current();if(existing&&existing.messages.length===0&&(existing.projectId||null)===(projectId||null)){activeProjectId=projectId||null;render();if(focusInput&&innerWidth>720)input.focus();setDrawer(false);return existing}const id=makeId();const chat={id,title:'Neuer Chat',messages:[],updated:Date.now(),projectId:projectId||null};chats.push(chat);currentId=id;activeProjectId=projectId||null;persist();render();if(focusInput&&innerWidth>720)input.focus();setDrawer(false);return chat}
+function createChat(projectId=activeProjectId,focusInput=true){const existing=current();if(existing&&existing.messages.length===0&&(existing.projectId||null)===(projectId||null)){activeProjectId=projectId||null;render();if(focusInput&&settings.focusOnNewChat&&innerWidth>720)input.focus();setDrawer(false);return existing}const id=makeId();const chat={id,title:'Neuer Chat',messages:[],updated:Date.now(),projectId:projectId||null};chats.push(chat);currentId=id;activeProjectId=projectId||null;persist();render();if(focusInput&&innerWidth>720)input.focus();setDrawer(false);return chat}
 function openChat(id){currentId=id;activeProjectId=current()?.projectId||null;render();setDrawer(false)}
-function add(role,content,sources=[],attachments=[],durationMs=null){const c=current();if(!c)return;const message={role,content,sources,attachments};if(role==='assistant'&&Number.isFinite(durationMs))message.durationMs=durationMs;c.messages.push(message);c.updated=Date.now();if(role==='user'&&c.messages.filter(m=>m.role==='user').length===1)c.title=titleFrom(c.messages);persist();render()}
+function add(role,content,sources=[],attachments=[],durationMs=null){const c=current();if(!c)return;const message={role,content,sources,attachments,createdAt:Date.now()};if(role==='assistant'&&Number.isFinite(durationMs))message.durationMs=durationMs;c.messages.push(message);c.updated=Date.now();if(role==='user'&&c.messages.filter(m=>m.role==='user').length===1)c.title=titleFrom(c.messages);persist();render()}
 function formatDuration(ms){const seconds=Math.max(0,ms/1000);return seconds<10?seconds.toFixed(1).replace('.',',')+' s':Math.round(seconds)+' s'}
 async function check(){try{const r=await fetch('/api/status');const d=await r.json();status(!!d.configured,d.configured?'KI verbunden':'API-Schlüssel fehlt')}catch{status(false,'Server nicht erreichbar')}}
 function fileToBase64(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error('Datei konnte nicht gelesen werden.'));reader.onload=()=>{const value=String(reader.result||'');const comma=value.indexOf(',');if(comma<0)return reject(new Error('Dateiformat konnte nicht vorbereitet werden.'));resolve(value.slice(comma+1))};reader.readAsDataURL(blob)})}
@@ -387,9 +389,12 @@ $('#toolExport').addEventListener('click',()=>{
  const link=document.createElement('a');link.href=url;link.download=(chat.title||'LogicX-Chat').replace(/[^a-z0-9äöüß_-]+/gi,'-').slice(0,50)+'.txt';document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
 });
 function showSettings(){
- $('#displayName').value=settings.name||'Mein Account';$('#brightnessRange').value=settings.brightness??50;$('#fontScaleRange').value=settings.fontScale??50;$('#wallpaperChoice').value=settings.wallpaper||'nebula';
+ $('#displayName').value=settings.name||'Mein Account';$('#brightnessRange').value=settings.brightness??50;$('#fontScaleRange').value=settings.fontScale??50;
  $('#reduceMotion').checked=!!settings.reduceMotion;$('#compactMode').checked=!!settings.compactMode;$('#enterToSend').checked=settings.enterToSend!==false;$('#spaceBackground').checked=settings.spaceBackground!==false;$('#showHistory').checked=settings.showHistory!==false;
+ $('#showTimestamps').checked=!!settings.showTimestamps;$('#showResponseTime').checked=settings.showResponseTime!==false;$('#autoScroll').checked=settings.autoScroll!==false;$('#focusOnNewChat').checked=!!settings.focusOnNewChat;$('#expandSources').checked=!!settings.expandSources;
+ $('#relaxedReading').checked=!!settings.relaxedReading;$('#highContrast').checked=!!settings.highContrast;$('#largerControls').checked=!!settings.largerControls;
  $('#brightnessValue').textContent=($('#brightnessRange').value)+' %';$('#fontScaleValue').textContent=($('#fontScaleRange').value)+' %';
+ updateStorageUsage();
  document.querySelectorAll('.colorpick').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.color===(settings.color||'#48a9ff'))));
  document.querySelectorAll('.theme-choice').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.themeChoice===(settings.theme||'blue'))));
  $('#settingsBackdrop').classList.add('open');
@@ -414,7 +419,73 @@ $('#compactMode').addEventListener('change',event=>{settings.compactMode=event.t
 $('#enterToSend').addEventListener('change',event=>{settings.enterToSend=event.target.checked;saveSettings()});
 $('#spaceBackground').addEventListener('change',event=>{settings.spaceBackground=event.target.checked;applySettings();saveSettings()});
 $('#showHistory').addEventListener('change',event=>{settings.showHistory=event.target.checked;applySettings();saveSettings()});
-$('#wallpaperChoice').addEventListener('change',event=>{settings.wallpaper=event.target.value;applySettings();saveSettings()});
+const bindToggle=(id,key,refresh=applySettings)=>$('#'+id).addEventListener('change',event=>{settings[key]=event.target.checked;saveSettings();refresh()});
+bindToggle('showTimestamps','showTimestamps',render);
+bindToggle('showResponseTime','showResponseTime',render);
+bindToggle('autoScroll','autoScroll',render);
+bindToggle('focusOnNewChat','focusOnNewChat');
+bindToggle('expandSources','expandSources',render);
+bindToggle('relaxedReading','relaxedReading');
+bindToggle('highContrast','highContrast');
+bindToggle('largerControls','largerControls');
+
+function updateStorageUsage(){
+ let bytes=0;
+ for(const key of [STORE,SETTINGS,PROJECTS]){
+  try{const value=localStorage.getItem(key);if(value!==null)bytes+=new Blob([key,value]).size}catch{}
+ }
+ const pretty=bytes<1024?(bytes+' B'):bytes<1024*1024?((bytes/1024).toFixed(1)+' KB'):((bytes/(1024*1024)).toFixed(2)+' MB');
+ const size=$('#storageSize');if(size)size.textContent=pretty;
+ const fill=$('#storageMeterFill');if(fill)fill.style.width=Math.min(100,bytes/(5*1024*1024)*100)+'%';
+}
+function exportBackup(){
+ const backup={app:'LogicX',formatVersion:1,exportedAt:new Date().toISOString(),chats,projects};
+ const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),link=document.createElement('a');
+ link.href=url;link.download='logicx-backup-'+new Date().toISOString().slice(0,10)+'.json';
+ document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
+}
+function cleanBackupChat(chat){
+ if(!chat||typeof chat.id!=='string'||!Array.isArray(chat.messages))return null;
+ const messages=chat.messages.slice(0,5000).filter(m=>m&&['user','assistant'].includes(m.role)&&typeof m.content==='string').map(m=>({
+  role:m.role,content:m.content.slice(0,200000),
+  sources:Array.isArray(m.sources)?m.sources.slice(0,40).map(source=>({
+   title:String(source?.title||'').slice(0,300),domain:String(source?.domain||'').slice(0,200),
+   url:typeof source?.url==='string'&&/^https?:\/\//i.test(source.url)?source.url:''
+  })):[],
+  attachments:Array.isArray(m.attachments)?m.attachments.slice(0,24).map(file=>({name:String(file?.name||'Datei').slice(0,180),kind:String(file?.kind||'file').slice(0,24),size:Number(file?.size)||0})):[],
+  ...(Number.isFinite(m.createdAt)?{createdAt:m.createdAt}:{}),
+  ...(Number.isFinite(m.durationMs)?{durationMs:m.durationMs}:{})
+ }));
+ return {id:chat.id.slice(0,120),title:String(chat.title||'Importierter Chat').slice(0,100),messages,updated:Number.isFinite(chat.updated)?chat.updated:Date.now(),projectId:typeof chat.projectId==='string'?chat.projectId:null};
+}
+async function importBackup(file){
+ if(!file)return;
+ if(file.size>10*1024*1024)throw new Error('Das Backup ist größer als 10 MB.');
+ const data=JSON.parse(await file.text());
+ if(!data||data.app!=='LogicX'||!Array.isArray(data.chats)||!Array.isArray(data.projects))throw new Error('Diese Datei ist kein gültiges LogicX-Backup.');
+ const importedChats=data.chats.map(cleanBackupChat).filter(Boolean);
+ const importedProjects=data.projects.filter(p=>p&&typeof p.id==='string'&&typeof p.name==='string').map(p=>({id:p.id.slice(0,120),name:p.name.slice(0,80),chatIds:Array.isArray(p.chatIds)?p.chatIds.filter(id=>typeof id==='string').slice(0,500):[]}));
+ const chatIds=new Set(chats.map(c=>c.id)),projectIds=new Set(projects.map(p=>p.id));
+ const newChats=importedChats.filter(c=>!chatIds.has(c.id));
+ const newProjects=importedProjects.filter(p=>!projectIds.has(p.id));
+ chats.push(...newChats);projects.push(...newProjects);
+ persist();saveProjects();render();updateStorageUsage();
+ alert(newChats.length+' Chats und '+newProjects.length+' Projekte importiert. Bereits vorhandene Einträge wurden nicht überschrieben.');
+}
+$('#exportBackup').addEventListener('click',exportBackup);
+$('#importBackup').addEventListener('click',()=>$('#backupFile').click());
+$('#backupFile').addEventListener('change',async event=>{
+ const file=event.target.files?.[0];event.target.value='';
+ try{await importBackup(file)}catch(error){alert(error?.message||'Das Backup konnte nicht importiert werden.')}
+});
+$('#resetSettings').addEventListener('click',()=>{
+ if(!confirm('Alle Einstellungen auf die Standardwerte zurücksetzen? Chats und Projekte bleiben erhalten.'))return;
+ const keep={name:settings.name,wallpaper:settings.wallpaper};
+ settings={...DEFAULT_SETTINGS,...keep};
+ saveSettings();applySettings();showSettings();
+});
+
 $('#navCustomize').addEventListener('click',()=>{setDrawer(false);showSettings();document.querySelector('.settings-modal').scrollTo({top:document.querySelector('.settings-modal').scrollHeight,behavior:'smooth'})});
 $('#navPlanner').addEventListener('click',()=>{setDrawer(false);input.value='Hilf mir, einen übersichtlichen Plan mit Prioritäten, Zeitblöcken und Pausen zu erstellen: ';input.focus();input.dispatchEvent(new Event('input'))});
 $('#navCards').addEventListener('click',()=>{setDrawer(false);input.value='Erstelle eine kompakte, gut strukturierte Lern- oder Infokarte mit Titel, Stichpunkten, Merksatz und Beispiel zu: ';input.focus();input.dispatchEvent(new Event('input'))});
@@ -463,7 +534,7 @@ function applySettings(){
  document.documentElement.style.setProperty('--app-brightness',String(70+(settings.brightness??50)*0.6));
  document.documentElement.style.setProperty('--app-font-scale',String(0.8+(settings.fontScale??50)*0.004));
  const theme=['blue','light','graphite','ruby','violet','emerald','sunset','pink','babyblue','lavender','ice','midnight','sky','lilac'].includes(settings.theme)?settings.theme:'blue';
- document.body.dataset.theme=theme;document.body.dataset.wallpaper=settings.wallpaper||'nebula';document.body.classList.toggle('reduce-motion',!!settings.reduceMotion);document.body.classList.toggle('no-space',settings.spaceBackground===false);
+ document.body.dataset.theme=theme;document.body.dataset.wallpaper=settings.wallpaper||'nebula';document.body.classList.toggle('reduce-motion',!!settings.reduceMotion);document.body.classList.toggle('no-space',settings.spaceBackground===false);document.body.classList.toggle('relaxed-reading',!!settings.relaxedReading);document.body.classList.toggle('high-contrast',!!settings.highContrast);document.body.classList.toggle('larger-controls',!!settings.largerControls);
  document.querySelector('.shell').classList.toggle('compact',!!settings.compactMode);document.querySelector('.sidebar').classList.toggle('hide-history',settings.showHistory===false);
  document.querySelectorAll('.theme-choice').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.themeChoice===theme)));
  document.querySelectorAll('.colorpick').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.color===(settings.color||'#48a9ff'))));
