@@ -289,7 +289,7 @@ async function finishVoiceRecording(activeRecorder){
   const start=Number.isInteger(input.selectionStart)?input.selectionStart:input.value.length;
   const end=Number.isInteger(input.selectionEnd)?input.selectionEnd:start;
   const before=input.value.slice(0,start),after=input.value.slice(end);
-  const insertion=(before&&!/\\s$/.test(before)?' ':'')+transcript+(after&&!/^\\s/.test(after)?' ':'');
+  const insertion=(before&&!/\s$/.test(before)?' ':'')+transcript+(after&&!/^\s/.test(after)?' ':'');
   input.value=before+insertion+after;
   input.dispatchEvent(new Event('input',{bubbles:true}));
   const cursor=before.length+insertion.length;
