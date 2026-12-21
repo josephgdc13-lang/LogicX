@@ -6,7 +6,7 @@ const fileInput=$('#fileInput'),attachButton=$('#attachButton'),attachmentPrevie
 const STORE='logicx-conversations-v2',SETTINGS='logicx-settings-v1',PROJECTS='logicx-projects-v1';
 let chats=[];let projects=[];let currentId=null;let activeProjectId=null;let busy=false;let pendingAttachments=[];
 let settings={name:'Mein Account',color:'#48a9ff',theme:'blue',brightness:50,fontScale:50,reduceMotion:false,compactMode:false,enterToSend:true,spaceBackground:true,showHistory:true};
-let signedIn=localStorage.getItem('logicx-local-session')!=='signed-out';
+let signedIn=true;
 const MAX_IMAGES=20,MAX_DOCUMENTS=4,MAX_TOTAL_BYTES=6*1024*1024,MAX_IMAGE_BYTES=300*1024;
 try{chats=JSON.parse(localStorage.getItem(STORE)||'[]');if(!Array.isArray(chats))chats=[]}catch{chats=[]}
 try{settings={...settings,...JSON.parse(localStorage.getItem(SETTINGS)||'{}')};if(settings.brightness>100)settings.brightness=50;if(settings.fontScale>100)settings.fontScale=50}catch{}
@@ -149,8 +149,8 @@ fileInput.addEventListener('change',async()=>{
  renderAttachmentPreview();
 });
 async function submit(text){
- if(!signedIn){openAccount();return}
- let value=(text??input.value).trim();if(busy)return;
+ let value=(text??input.value).trim();
+ if(busy)return;
  if(!value&&!pendingAttachments.length)return;
  const attachmentsToSend=pendingAttachments.map(({previewUrl,...file})=>file);
  const attachmentMeta=attachmentsToSend.map(file=>({name:file.name,kind:file.kind,size:file.size}));
@@ -165,14 +165,32 @@ async function submit(text){
  const pulse=document.createElement('i');pulse.className='typing-pulse';
  const label=document.createElement('span');label.textContent='Denke nach';
  typing.append(pulse,label);messagesEl.append(typing);scrollEl.hidden=false;scrollEl.scrollTop=scrollEl.scrollHeight;
+ const controller=new AbortController();
+ const timeoutId=window.setTimeout(()=>controller.abort(),105000);
  try{
-  const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:current().messages.map(m=>({role:m.role,content:m.content})),attachments:attachmentsToSend})});
-  const data=await r.json();const duration=Math.round(performance.now()-started);typing.remove();
-  if(!r.ok)throw new Error(data.error||'Die Anfrage ist fehlgeschlagen.');
+  const response=await fetch('/api/chat',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({messages:current().messages.map(m=>({role:m.role,content:m.content})),attachments:attachmentsToSend}),
+   signal:controller.signal
+  });
+  const data=await response.json().catch(()=>({error:'Der Server hat keine gültige Antwort zurückgegeben (HTTP '+response.status+').'}));
+  const duration=Math.round(performance.now()-started);typing.remove();
+  if(!response.ok)throw new Error(data.error||'Die Anfrage ist fehlgeschlagen (HTTP '+response.status+').');
   if(typeof data.content!=='string'||!data.content.trim())throw new Error('LogicX hat eine leere Antwort erhalten. Bitte versuche es erneut.');
   add('assistant',data.content,Array.isArray(data.sources)?data.sources:[],[],duration);
- }catch(e){const duration=Math.round(performance.now()-started);typing.remove();add('assistant','Entschuldigung – '+(e.message||'Die Antwort konnte nicht geladen werden.'),[],[],duration)}
- finally{busy=false;send.disabled=false;attachButton.disabled=false;input.focus()}
+ }catch(error){
+  typing.remove();
+  const message=error?.name==='AbortError'
+   ? 'Die Anfrage hat zu lange gedauert. Der kostenlose Server wacht möglicherweise gerade auf. Bitte versuche es noch einmal.'
+   : error instanceof TypeError
+    ? 'LogicX konnte den Server nicht erreichen. Prüfe bitte die Internetverbindung und öffne die App erneut.'
+    : (error?.message||'Die Antwort konnte nicht geladen werden.');
+  add('assistant','Entschuldigung – '+message,[],[],Math.round(performance.now()-started));
+ }finally{
+  window.clearTimeout(timeoutId);
+  busy=false;send.disabled=false;attachButton.disabled=false;input.focus();
+ }
 }
 form.addEventListener('submit',e=>{e.preventDefault();submit()});
 
@@ -308,7 +326,7 @@ function showSettings(){
  $('#settingsBackdrop').classList.add('open');
 }
 function closeSettings(){$('#settingsBackdrop').classList.remove('open')}
-function openAccount(){if(!signedIn){$('#loginBackdrop').classList.add('open');$('#loginName').value=settings.name||'';return}$('#accountBackdrop').classList.add('open');$('#accountSessionNote').textContent='Angemeldet als '+(settings.name||'Mein Account')+' · nur lokal auf diesem Gerät.'}
+function openAccount(){$('#accountBackdrop').classList.add('open');$('#accountSessionNote').textContent='Dein lokales Profil auf diesem Gerät. Eine Anmeldung ist nicht erforderlich.'}
 $('#profileButton').addEventListener('click',openAccount);$('#profileButton').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openAccount()}});$('#closeSettings').addEventListener('click',closeSettings);$('#settingsBackdrop').addEventListener('click',e=>{if(e.target.id==='settingsBackdrop')closeSettings()});
 document.querySelectorAll('.colorpick').forEach(button=>button.addEventListener('click',()=>{
  settings.color=button.dataset.color;document.querySelectorAll('.colorpick').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));document.documentElement.style.setProperty('--blue',settings.color)
@@ -354,7 +372,7 @@ $('#saveProfileWindow').addEventListener('click',()=>{const name=$('#profileWind
 $('#savePreferences').addEventListener('click',()=>{settings.reduceMotion=$('#prefReduceMotion').checked;settings.compactMode=$('#prefCompactMode').checked;settings.enterToSend=$('#prefEnterToSend').checked;settings.spaceBackground=$('#prefSpaceBackground').checked;settings.showHistory=$('#prefShowHistory').checked;saveSettings();applySettings();closeWindow('preferencesBackdrop')});
 ['closeProfileWindow','cancelProfileWindow'].forEach(id=>$('#'+id).addEventListener('click',()=>closeWindow('profileBackdrop')));
 $('#closePreferences').addEventListener('click',()=>closeWindow('preferencesBackdrop'));$('#closeHelp').addEventListener('click',()=>closeWindow('helpBackdrop'));
-$('#signOutButton').addEventListener('click',()=>{signedIn=false;localStorage.setItem('logicx-local-session','signed-out');$('#accountBackdrop').classList.remove('open');applySettings();updateAuthUI()});
+$('#signOutButton').addEventListener('click',()=>$('#accountBackdrop').classList.remove('open'));
 $('#cancelLogin').addEventListener('click',()=>$('#loginBackdrop').classList.remove('open'));
 $('#confirmLogin').addEventListener('click',()=>{const name=$('#loginName').value.trim().slice(0,32);if(!name){$('#loginName').focus();return}settings.name=name;signedIn=true;localStorage.setItem('logicx-local-session','signed-in');saveSettings();applySettings();$('#loginBackdrop').classList.remove('open');updateAuthUI()});
 function updateAuthUI(){input.disabled=!signedIn;send.disabled=!signedIn||busy;attachButton.disabled=!signedIn||busy;input.placeholder=signedIn?'Schreibe eine Nachricht an LogicX…':'Melde dich lokal an, um LogicX zu nutzen.';if(!signedIn){pendingAttachments.forEach(f=>{if(f.previewUrl)URL.revokeObjectURL(f.previewUrl)});pendingAttachments=[];renderAttachmentPreview();setAttachmentError('Bitte melde dich an, um Bilder hochzuladen oder Fragen zu stellen.')}}
