@@ -42,7 +42,17 @@ function render(){
   if(m.sources?.length){
    const src=document.createElement('div');src.className='sources';
    const label=document.createElement('span');label.className='sources-label';label.textContent='Quellen';src.append(label);
-   m.sources.forEach(s=>{const a=document.createElement('a');a.className='source-link';a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=s.domain||s.title||s.url;a.title=s.title||s.url;src.append(a)});
+   m.sources.forEach(s=>{
+    if(s.url){
+     const a=document.createElement('a');a.className='source-link';a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';
+     a.textContent=s.domain||s.title||s.url;
+     a.title=[s.title,s.seen,s.provider].filter(Boolean).join(' · ');
+     a.setAttribute('aria-label','Quelle öffnen: '+(s.title||s.domain||s.url));
+     src.append(a);
+    }else{
+     const note=document.createElement('span');note.className='source-note';note.textContent=s.title||'Keine externen Quellen gefunden';src.append(note);
+    }
+   });
    if(m.sources.length>2){const more=document.createElement('button');more.type='button';more.className='source-more';more.textContent='… +'+(m.sources.length-2);more.setAttribute('aria-expanded','false');more.addEventListener('click',()=>{const expanded=src.classList.toggle('expanded');more.textContent=expanded?'Weniger':'… +'+(m.sources.length-2);more.setAttribute('aria-expanded',String(expanded))});src.append(more)}
    wrap.append(src);
   }
