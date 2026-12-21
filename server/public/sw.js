@@ -1,5 +1,5 @@
-const CACHE='logicx-shell-v46';
-const FILES=['/','/manifest.webmanifest','/icon.svg','/app.js?v=45'];
+const CACHE='logicx-shell-v47';
+const FILES=['/','/manifest.webmanifest','/icon.svg','/app.js?v=46'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  await Promise.all(FILES.map(async url=>{
