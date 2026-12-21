@@ -3,6 +3,7 @@ const sidebar=$('#sidebar'),drawerScrim=$('#drawerScrim');
 if(innerWidth<=720)sidebar.classList.add('collapsed');
 const form=$('#form'),input=$('#prompt'),send=$('#send'),messagesEl=$('#messages'),welcome=$('#welcome'),scrollEl=$('#messagesScroll'),statusEl=$('#status'),historyEl=$('#history');
 const fileInput=$('#fileInput'),attachButton=$('#attachButton'),attachmentPreview=$('#attachmentPreview'),attachmentError=$('#attachmentError');
+const addButton=$('#addButton'),addMenu=$('#composerAddMenu');
 const STORE='logicx-conversations-v2',SETTINGS='logicx-settings-v1',PROJECTS='logicx-projects-v1';
 let chats=[];let projects=[];let currentId=null;let activeProjectId=null;let busy=false;let pendingAttachments=[];
 let settings={name:'Mein Account',color:'#48a9ff',theme:'blue',brightness:50,fontScale:50,reduceMotion:false,compactMode:false,enterToSend:true,spaceBackground:true,showHistory:true};
@@ -202,6 +203,13 @@ document.querySelectorAll('.suggestions button').forEach(b=>b.addEventListener('
  if(b.dataset.action==='ideas'){$('#navIdeas').click();return}
  submit(b.dataset.prompt||b.textContent.trim());
 }));
+function closeComposerAddMenu(){addMenu.hidden=true;addButton.setAttribute('aria-expanded','false')}
+addButton.addEventListener('click',event=>{event.stopPropagation();const open=addMenu.hidden;addMenu.hidden=!open;addButton.setAttribute('aria-expanded',String(open))});
+$('#addUpload').addEventListener('click',()=>{closeComposerAddMenu();fileInput.click()});
+$('#addNewChat').addEventListener('click',()=>{closeComposerAddMenu();createChat()});
+attachButton.addEventListener('click',()=>fileInput.click());
+document.addEventListener('click',event=>{if(!addMenu.contains(event.target)&&event.target!==addButton)closeComposerAddMenu()});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeComposerAddMenu()});
 $('#newChat').addEventListener('click',createChat);
 function setDrawer(open){sidebar.classList.toggle('collapsed',!open);drawerScrim.classList.toggle('open',open&&innerWidth<=720)}
 $('#toggleSidebar').addEventListener('click',()=>setDrawer(sidebar.classList.contains('collapsed')));
@@ -351,14 +359,14 @@ $('#navPlanner').addEventListener('click',()=>{if(innerWidth<=720)setDrawer(fals
 $('#navCards').addEventListener('click',()=>{if(innerWidth<=720)setDrawer(false);input.value='Erstelle eine kompakte, gut strukturierte Lern- oder Infokarte mit Titel, Stichpunkten, Merksatz und Beispiel zu: ';input.focus();input.dispatchEvent(new Event('input'))});
 $('#saveSettings').addEventListener('click',()=>{settings.name=$('#displayName').value.trim().slice(0,32)||'Mein Account';saveSettings();applySettings();closeSettings()});
 $('#navMore').addEventListener('click',()=>{const menu=$('#moreMenu'),open=menu.hidden;menu.hidden=!open;$('#navMore').setAttribute('aria-expanded',String(open))});
-$('#sidebarSettings').addEventListener('click',openPreferencesWindow);
+$('#sidebarSettings').addEventListener('click',()=>{if(innerWidth<=720)setDrawer(false);showSettings()});
 $('#themeToggle').addEventListener('click',()=>{
  const shell=document.querySelector('.shell');
  const day=shell.classList.toggle('day-mode');
  $('#themeToggle').innerHTML=day?'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.2 14.2A8.4 8.4 0 0 1 9.8 3.8a8.6 8.6 0 1 0 10.4 10.4Z" fill="currentColor"/></svg>';
  $('#themeToggle').setAttribute('aria-label',day?'Dunkle Darstellung':'Helle Darstellung');
 });
-$('#navFocus').addEventListener('click',()=>{const enabled=document.body.classList.toggle('focus-mode');$('#navFocus').setAttribute('aria-pressed',String(enabled));$('#navFocus').innerHTML=enabled?'<span class="ico">◉</span>Fokusmodus beenden':'<span class="ico">◉</span>Fokusmodus';$('#moreMenu').hidden=true;$('#navMore').setAttribute('aria-expanded','false');if(innerWidth<=720)setDrawer(false)});
+$('#navFocus').addEventListener('click',()=>{const enabled=document.body.classList.toggle('focus-mode');$('#navFocus').setAttribute('aria-pressed',String(enabled));$('#navFocus .nav-caption').textContent=enabled?'Fokusmodus beenden':'Fokusmodus';$('#moreMenu').hidden=true;$('#navMore').setAttribute('aria-expanded','false');if(innerWidth<=720)setDrawer(false)});
 $('#navIdeas').addEventListener('click',()=>{if(!current())createChat();if(current()?.messages?.length)createChat();input.value='Hilf mir, Ideen zu sammeln und daraus einen konkreten, realistischen nächsten Schritt zu machen. Stelle bei Bedarf kurze Rückfragen und sortiere die Ideen anschließend nach Umsetzbarkeit: ';input.focus();$('#moreMenu').hidden=true;$('#navMore').setAttribute('aria-expanded','false');if(innerWidth<=720)setDrawer(false);input.dispatchEvent(new Event('input'))});
 $('#closeAccount').addEventListener('click',()=>$('#accountBackdrop').classList.remove('open'));$('#accountDone').addEventListener('click',()=>$('#accountBackdrop').classList.remove('open'));
 function openProfileWindow(){ $('#profileBackdrop').classList.add('open');$('#profileWindowName').value=settings.name||'Mein Account';$('#profileWindowAvatar').textContent=(settings.name||'L').slice(0,1).toUpperCase() }
@@ -372,7 +380,7 @@ $('#saveProfileWindow').addEventListener('click',()=>{const name=$('#profileWind
 $('#savePreferences').addEventListener('click',()=>{settings.reduceMotion=$('#prefReduceMotion').checked;settings.compactMode=$('#prefCompactMode').checked;settings.enterToSend=$('#prefEnterToSend').checked;settings.spaceBackground=$('#prefSpaceBackground').checked;settings.showHistory=$('#prefShowHistory').checked;saveSettings();applySettings();closeWindow('preferencesBackdrop')});
 ['closeProfileWindow','cancelProfileWindow'].forEach(id=>$('#'+id).addEventListener('click',()=>closeWindow('profileBackdrop')));
 $('#closePreferences').addEventListener('click',()=>closeWindow('preferencesBackdrop'));$('#closeHelp').addEventListener('click',()=>closeWindow('helpBackdrop'));
-function updateAuthUI(){input.disabled=busy;send.disabled=busy;attachButton.disabled=busy;input.placeholder='Schreibe eine Nachricht an LogicX…'}
+function updateAuthUI(){input.disabled=busy;send.disabled=busy;attachButton.disabled=busy;addButton.disabled=busy;input.placeholder='Stelle deine Frage...';if(busy){addMenu.hidden=true;addButton.setAttribute('aria-expanded','false')}}
 updateAuthUI();
 $('#clearHistory').addEventListener('click',()=>{
  if(!confirm('Möchtest du wirklich alle lokal gespeicherten Chats auf diesem Gerät löschen?'))return;
