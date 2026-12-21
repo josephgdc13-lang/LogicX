@@ -201,7 +201,9 @@ async function submit(text){
 form.addEventListener('submit',e=>{e.preventDefault();submit()});
 
 
+function resizePrompt(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,180)+'px';}
 input.addEventListener('input',resizePrompt);
+resizePrompt();
 function syncMobileVisualViewport(){
  if(innerWidth>720){
   document.documentElement.style.removeProperty('--logicx-viewport-height');
