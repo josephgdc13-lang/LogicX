@@ -77,7 +77,7 @@ function renderAttachmentPreview(){
  });
 }
 function setAttachmentError(message=''){attachmentError.textContent=message}
-function createChat(projectId=activeProjectId){const existing=current();if(existing&&existing.messages.length===0&&(existing.projectId||null)===(projectId||null)){activeProjectId=projectId||null;render();input.focus();if(innerWidth<=720)setDrawer(false);return existing}const id=makeId();const chat={id,title:'Neuer Chat',messages:[],updated:Date.now(),projectId:projectId||null};chats.push(chat);currentId=id;activeProjectId=projectId||null;persist();render();input.focus();if(innerWidth<=720)setDrawer(false);return chat}
+function createChat(projectId=activeProjectId,focusInput=true){const existing=current();if(existing&&existing.messages.length===0&&(existing.projectId||null)===(projectId||null)){activeProjectId=projectId||null;render();if(focusInput&&innerWidth>720)input.focus();if(innerWidth<=720)setDrawer(false);return existing}const id=makeId();const chat={id,title:'Neuer Chat',messages:[],updated:Date.now(),projectId:projectId||null};chats.push(chat);currentId=id;activeProjectId=projectId||null;persist();render();if(focusInput&&innerWidth>720)input.focus();if(innerWidth<=720)setDrawer(false);return chat}
 function openChat(id){currentId=id;activeProjectId=current()?.projectId||null;render();if(innerWidth<=720)setDrawer(false)}
 function add(role,content,sources=[],attachments=[],durationMs=null){const c=current();if(!c)return;const message={role,content,sources,attachments};if(role==='assistant'&&Number.isFinite(durationMs))message.durationMs=durationMs;c.messages.push(message);c.updated=Date.now();if(role==='user'&&c.messages.filter(m=>m.role==='user').length===1)c.title=titleFrom(c.messages);persist();render()}
 function formatDuration(ms){const seconds=Math.max(0,ms/1000);return seconds<10?seconds.toFixed(1).replace('.',',')+' s':Math.round(seconds)+' s'}
@@ -265,7 +265,7 @@ async function startVoiceRecording(){
  if(busy||voiceState!=='idle')return;
  speechBaseBefore=input.value.slice(0,Number.isInteger(input.selectionStart)?input.selectionStart:input.value.length);
  speechBaseAfter=input.value.slice(Number.isInteger(input.selectionEnd)?input.selectionEnd:speechBaseBefore.length);
- speechCommitted='';speechCurrent='';speechResultStart=0;voiceStopRequested=false;voiceError='';
+ speechCommitted='';speechCurrent='';speechProcessedResultIndex=0;speechPendingText=input.value;voiceStopRequested=false;voiceError='';
  voiceState='requesting';updateVoiceUI();setVoiceFeedback('Mikrofon wird geöffnet …');
  const SpeechRecognitionClass=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(SpeechRecognitionClass){
@@ -666,5 +666,5 @@ function applySettings(){
  document.querySelectorAll('.colorpick').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.color===(settings.color||'#48a9ff'))));
 }
 applySettings();
-if(chats.length){const lastChat=[...chats].sort((a,b)=>(b.updated||0)-(a.updated||0))[0];openChat(lastChat.id)}else{createChat()}
+if(chats.length){const lastChat=[...chats].sort((a,b)=>(b.updated||0)-(a.updated||0))[0];openChat(lastChat.id)}else{createChat(null,false)}
 check();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
