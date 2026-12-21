@@ -1429,6 +1429,50 @@ body[data-theme="light"] .reset-settings-button{color:#983b50;background:#fff0f2
 
 .sources.expanded{display:flex;flex-wrap:wrap;white-space:normal;overflow:visible;align-items:flex-start}
 .sources.expanded .source-link{max-width:100%;overflow-wrap:anywhere;white-space:normal}
+
+/* LogicX Studio: polish and interaction */
+.feature-grid{gap:12px}
+.feature-card{position:relative;min-height:118px;padding:15px 14px 14px 16px;border:1px solid #6f82b52a;border-radius:17px;background:linear-gradient(145deg,#172746a8,#0b142ca8);box-shadow:inset 0 1px 0 #ffffff0a,0 8px 24px #00000012;transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease;text-align:left;overflow:hidden}
+.feature-card:before{content:"";position:absolute;inset:auto -25% -75% 35%;height:100px;background:radial-gradient(ellipse,#6875ff20,transparent 70%);pointer-events:none}
+.feature-card:hover{transform:translateY(-3px);border-color:#8d9dff88;background:linear-gradient(145deg,#1d3155,#101a38);box-shadow:0 12px 30px #0003,0 0 26px #6289ff12}
+.feature-card:focus-visible,.message-actions button:focus-visible,.custom-template-grid button:focus-visible{outline:2px solid #89c9ff;outline-offset:3px}
+.feature-card .feature-icon{width:37px;height:37px;display:grid;place-items:center;border:1px solid #8e9dff30;border-radius:12px;background:linear-gradient(145deg,#5b70cb30,#9a5bdc24);color:#c3d6ff;font-size:19px;margin-bottom:12px}
+.feature-card strong{display:block;color:#f0f4ff;font-size:13px;font-weight:720;letter-spacing:.1px}
+.feature-card small{display:block;color:#9eb0cf;font-size:11px;line-height:1.45;margin-top:5px}
+.custom-template-section{margin-top:20px;padding:16px;border:1px solid #7086b52b;border-radius:17px;background:linear-gradient(145deg,#121f3a90,#0a142890)}
+.custom-template-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.custom-template-heading strong{display:block;color:var(--text);font-size:13px}
+.custom-template-heading small{display:block;color:var(--muted);font-size:11px;margin-top:4px;line-height:1.4}
+.custom-template-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.custom-template-card{min-width:0;padding:11px;border:1px solid #ffffff17;border-radius:12px;background:#ffffff08}
+.custom-template-card strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-size:12px}
+.custom-template-card p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted);font-size:10px;line-height:1.4;margin:5px 0 9px}
+.custom-template-actions{display:flex;gap:6px}
+.custom-template-actions button{flex:1;min-width:0;padding:7px 8px;border:1px solid #ffffff18;border-radius:8px;background:#ffffff0b;color:var(--text);font-size:10px}
+.custom-template-actions button:first-child{background:#5279d52b;border-color:#7899ff55}
+.message-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:11px;padding-top:8px;border-top:1px solid #ffffff10}
+.message-actions button{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border:1px solid #ffffff13;border-radius:9px;background:#ffffff07;color:var(--muted);font-size:10px;line-height:1}
+.message-actions button:hover,.message-actions button[aria-pressed="true"]{border-color:#82aaff70;background:#4b78c52a;color:#dceaff}
+.logicx-toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:3000;transform:translate(-50%,12px);max-width:calc(100vw - 32px);padding:11px 16px;border:1px solid #819cff66;border-radius:13px;background:#111d38ee;color:#eff4ff;font-size:12px;box-shadow:0 14px 44px #0008;backdrop-filter:blur(16px);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+.logicx-toast.visible{opacity:1;transform:translate(-50%,0)}
+.wordcount-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.wordcount-stats>div{padding:12px 8px;border:1px solid #ffffff15;border-radius:12px;background:#ffffff08;text-align:center}
+.wordcount-stats strong{display:block;color:var(--text);font-size:20px;font-variant-numeric:tabular-nums}
+.wordcount-stats small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.welcome-note{margin-top:18px;color:#8da0c0;font-size:11px;letter-spacing:.2px;text-align:center}
+body[data-theme="light"] .feature-card{background:linear-gradient(145deg,#fff,#edf3fb);border-color:#dbe4ef;box-shadow:0 8px 24px #30445a0c}
+body[data-theme="light"] .feature-card strong{color:#1d2939}
+body[data-theme="light"] .feature-card small{color:#65758a}
+body[data-theme="light"] .custom-template-section{background:linear-gradient(145deg,#f8fbff,#edf3fa);border-color:#dbe5f0}
+body[data-theme="light"] .custom-template-card{background:#fff;border-color:#dce5ef}
+body[data-theme="light"] .custom-template-actions button{background:#f2f6fb;border-color:#d5e0ec;color:#334155}
+body[data-theme="light"] .message-actions{border-color:#d8e1eb}
+body[data-theme="light"] .message-actions button{background:#f2f6fb;border-color:#d8e1eb;color:#516176}
+body[data-theme="light"] .logicx-toast{background:#fff;color:#1c2a3a;border-color:#cddced}
+body[data-theme="light"] .wordcount-stats>div{background:#f4f7fb;border-color:#d8e2ee}
+body[data-theme="light"] .wordcount-stats strong{color:#1b2939}
+@media(max-width:600px){.custom-template-heading{align-items:flex-start;flex-direction:column}.custom-template-grid{grid-template-columns:1fr}.wordcount-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.feature-card{min-height:104px}}
+@media(prefers-reduced-motion:reduce){.feature-card,.logicx-toast{transition:none!important}.feature-card:hover{transform:none}}
 </style>
 <script>
 (function(){
@@ -1533,7 +1577,11 @@ body[data-theme="light"] .reset-settings-button{color:#983b50;background:#fff0f2
    <button type="button" data-prompt="Suche die neuesten Nachrichten aus Deutschland und weltweit. Nenne die wichtigsten Themen mit Quellen."><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="2.7"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/></svg><span>Aktuelle Nachrichten<br>finden</span></button>
    <button type="button" data-action="ideas"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18h6M10 21h4M8.2 14.8A7 7 0 1 1 15.8 14.8c-1 .8-1.6 1.6-1.8 2.2h-4c-.2-.6-.8-1.4-1.8-2.2Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ideen sammeln</span></button>
    <button type="button" data-action="focus"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 1.5 2.9 6 6.6 1-4.8 4.7 1.1 6.6-5.8-3.1-5.8 3.1 1.1-6.6-4.8-4.7 6.6-1L12 1.5Z"/></svg><span>Fokusmodus<br>aktivieren</span></button>
+   <button type="button" data-prompt="Hilf mir, einen Codeausschnitt zu verstehen oder einen Programmierfehler systematisch zu finden: "><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-3-10-2 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Code &amp; Technik verstehen</span></button>
+   <button type="button" data-prompt="Hilf mir, einen Text klarer, natürlicher und fehlerfrei zu formulieren. Erkläre kurz die wichtigsten Verbesserungen: "><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19.5V21h1.5L19 7.5 16.5 5 4 17.5v2ZM15.5 6l2.5 2.5M4 4h8M4 8h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Texte verbessern</span></button>
+
   </div>
+  <div class="welcome-note">Dein persönlicher KI-Arbeitsbereich · mit praktischen Schnellfunktionen</div>
  </section>
   <div class="messages-scroll" id="messagesScroll" hidden><section class="messages" id="messages" aria-live="polite"></section></div>
  </div>
@@ -1614,10 +1662,44 @@ body[data-theme="light"] .reset-settings-button{color:#983b50;background:#fff0f2
 <button class="feature-card" data-tool-prompt="Erstelle einen übersichtlichen Wochenplan mit realistischen Zeitblöcken, Pausen und Prioritäten für folgendes Ziel: "><span class="feature-icon">◷</span><strong>Planer</strong><small>Aufgaben und Wochenabläufe strukturieren.</small></button>
 <button class="feature-card" data-tool-prompt="Erstelle eine übersichtliche Lern- oder Infokarte mit Titel, kurzen Stichpunkten, Merksatz und einem kleinen Beispiel zu: "><span class="feature-icon">▤</span><strong>Karten erstellen</strong><small>Wissen kompakt und visuell gliedern.</small></button>
 <button class="feature-card" data-tool-prompt="Hilf mir, eine übersichtliche Seitenleiste für meine App oder Website zu planen. Schlage eine klare Navigation mit sinnvollen Bereichen vor: "><span class="feature-icon">☷</span><strong>Navigation planen</strong><small>Eine klare Seitenstruktur entwerfen.</small></button>
-<button class="feature-card" data-tool-prompt="Erstelle eine klare Checkliste für folgendes Vorhaben, mit sinnvollen Prioritäten: "><span class="feature-icon">☑</span><strong>Checkliste</strong><small>Schritte und Aufgaben ordnen.</small></button><button class="feature-card" data-tool-prompt="Hilf mir, eine Entscheidung strukturiert zu treffen. Vergleiche Optionen anhand von Vorteilen, Nachteilen und offenen Fragen: "><span class="feature-icon">⚖</span><strong>Entscheidungshilfe</strong><small>Optionen nachvollziehbar vergleichen.</small></button><button class="feature-card" data-tool-prompt="Erstelle einen verständlichen Lernplan für dieses Thema mit Etappen und Wiederholungen: "><span class="feature-icon">▥</span><strong>Lernplan</strong><small>Lernen in überschaubare Etappen teilen.</small></button></div><p class="muted-note">Hinweis: Das sind eingebaute LogicX-Funktionen. Externe Dienste wie Google Drive oder andere Drittanbieter-Plugins sind nicht verbunden.</p></section></div>
+<button class="feature-card" data-tool-prompt="Erstelle eine klare Checkliste für folgendes Vorhaben, mit sinnvollen Prioritäten: "><span class="feature-icon">☑</span><strong>Checkliste</strong><small>Schritte und Aufgaben ordnen.</small></button><button class="feature-card" data-tool-prompt="Hilf mir, eine Entscheidung strukturiert zu treffen. Vergleiche Optionen anhand von Vorteilen, Nachteilen und offenen Fragen: "><span class="feature-icon">⚖</span><strong>Entscheidungshilfe</strong><small>Optionen nachvollziehbar vergleichen.</small></button><button class="feature-card" data-tool-prompt="Erstelle einen verständlichen Lernplan für dieses Thema mit Etappen und Wiederholungen: "><span class="feature-icon">▥</span><strong>Lernplan</strong><small>Lernen in überschaubare Etappen teilen.</small></button></div>
+<button class="feature-card" data-tool-prompt="Übersetze den folgenden Text. Erhalte Ton, Bedeutung und Formatierung. Nenne bei unklaren Formulierungen mögliche Alternativen: "><span class="feature-icon">文</span><strong>Übersetzer</strong><small>Natürlich übersetzen und Formulierungen vergleichen.</small></button>
+<button class="feature-card" data-tool-prompt="Erstelle ein Quiz mit 8 abwechslungsreichen Fragen zu diesem Thema. Beginne leicht und steigere die Schwierigkeit. Zeige die Lösungen erst am Ende: "><span class="feature-icon">?</span><strong>Quiz-Generator</strong><small>Wissen testen und direkt auswerten.</small></button>
+<button class="feature-card" data-tool-prompt="Erstelle zu diesem Thema Lernkarten im Frage-Antwort-Format. Jede Karte soll eine klare Frage und eine kurze, gut merkbare Antwort enthalten: "><span class="feature-icon">▣</span><strong>Lernkarten</strong><small>Frage-Antwort-Karten zum Wiederholen.</small></button>
+<button class="feature-card" data-tool-prompt="Erkläre den folgenden Code Schritt für Schritt. Beschreibe Zweck, wichtige Abschnitte und mögliche Fehler, ohne den Code unnötig zu verändern: "><span class="feature-icon">{ }</span><strong>Code verstehen</strong><small>Code erklären und Fehlerquellen finden.</small></button>
+<button class="feature-card" data-tool-prompt="Erstelle eine überzeugende Präsentationsstruktur mit Titel, rotem Faden, Folienüberschriften, Stichpunkten und einem kurzen Abschluss zu: "><span class="feature-icon">▥</span><strong>Präsentationsplan</strong><small>Folien und Vortragsstruktur vorbereiten.</small></button>
+<button class="feature-card" data-tool-prompt="Formuliere aus diesen Informationen eine höfliche, klare E-Mail mit Betreff. Passe die Sprache an die Situation an: "><span class="feature-icon">✉</span><strong>E-Mail-Assistent</strong><small>Nachrichten passend formulieren.</small></button>
+<button class="feature-card" data-tool-prompt="Vergleiche die folgenden Möglichkeiten übersichtlich in einer Tabelle. Nutze faire Kriterien, nenne Vor- und Nachteile und fasse die Unterschiede zusammen: "><span class="feature-icon">⇄</span><strong>Vergleichstabelle</strong><small>Optionen nach klaren Kriterien vergleichen.</small></button>
+<button class="feature-card" data-tool-prompt="Erkläre diese Mathematikaufgabe Schritt für Schritt. Zeige den Rechenweg, erkläre jeden Schritt und nenne am Ende eine kurze Probe: "><span class="feature-icon">∑</span><strong>Mathe-Coach</strong><small>Rechenwege verständlich nachvollziehen.</small></button>
+<button class="feature-card" data-tool-prompt="Prüfe die folgende Argumentation sachlich. Trenne Fakten von Meinungen, zeige mögliche Denkfehler und formuliere faire Gegenargumente: "><span class="feature-icon">⚖</span><strong>Argument-Check</strong><small>Gedanken klar und kritisch prüfen.</small></button>
+<button class="feature-card" data-tool-prompt="Fasse diese Besprechungsnotizen als Ergebnisprotokoll zusammen. Ordne Entscheidungen, offene Fragen, Aufgaben und nächste Schritte: "><span class="feature-icon">▤</span><strong>Notiz-Protokoll</strong><small>Notizen in klare nächste Schritte verwandeln.</small></button>
+<button class="feature-card" data-tool-prompt="Entwickle eine kreative Geschichte mit einer spannenden, altersgerechten Handlung, glaubwürdigen Figuren und einem überraschenden, passenden Ende. Ausgangsidee: "><span class="feature-icon">✧</span><strong>Story-Studio</strong><small>Geschichten und Figuren entwickeln.</small></button>
+<button class="feature-card" id="toolWordCount"><span class="feature-icon">Aa</span><strong>Wortzähler</strong><small>Wörter, Zeichen und Absätze direkt lokal zählen.</small></button>
+
+<div class="custom-template-section">
+ <div class="custom-template-heading"><div><strong>Eigene Prompt-Vorlagen</strong><small>Speichere wiederkehrende Anweisungen auf diesem Gerät.</small></div><button type="button" class="subtle-button" id="addPromptTemplate">＋ Vorlage erstellen</button></div>
+ <div class="custom-template-grid" id="customPromptGrid"></div>
+</div>
+<p class="muted-note">Hinweis: Das sind eingebaute LogicX-Funktionen. Externe Dienste wie Google Drive oder andere Drittanbieter-Plugins sind nicht verbunden.</p></section></div>
+
+<div class="modal-backdrop" id="wordCountBackdrop"><section class="modal small-modal wordcount-modal" role="dialog" aria-modal="true" aria-labelledby="wordCountTitle">
+ <div class="modal-head"><div><h2 id="wordCountTitle">Wortzähler</h2><p>Dein Text wird nur in diesem Browser ausgewertet.</p></div><button class="modal-x" type="button" id="closeWordCount" aria-label="Schließen">×</button></div>
+ <label for="wordCountInput">Text eingeben oder einfügen</label><textarea id="wordCountInput" rows="8" placeholder="Füge hier deinen Text ein …"></textarea>
+ <div class="wordcount-stats"><div><strong id="wordCountWords">0</strong><small>Wörter</small></div><div><strong id="wordCountChars">0</strong><small>Zeichen</small></div><div><strong id="wordCountNoSpaces">0</strong><small>Ohne Leerzeichen</small></div><div><strong id="wordCountParagraphs">0</strong><small>Absätze</small></div></div>
+ <p class="muted-note" id="wordCountReading">Geschätzte Lesezeit: 0 Min.</p>
+ <div class="modal-actions"><button type="button" id="wordCountToChat" class="primary">Mit LogicX besprechen</button></div>
+</section></div>
+<div class="modal-backdrop" id="templateBackdrop"><section class="modal small-modal" role="dialog" aria-modal="true" aria-labelledby="templateTitle">
+ <div class="modal-head"><div><h2 id="templateTitle">Prompt-Vorlage erstellen</h2><p>Speichere eine Anweisung für spätere Chats.</p></div><button class="modal-x" type="button" id="closeTemplate" aria-label="Schließen">×</button></div>
+ <label for="templateName">Name der Vorlage</label><input id="templateName" maxlength="36" placeholder="z. B. Wochenplanung">
+ <label for="templatePrompt">Anweisung</label><textarea id="templatePrompt" rows="5" maxlength="3000" placeholder="z. B. Erstelle einen realistischen Wochenplan mit Pausen für: "></textarea>
+ <p class="muted-note">Deine Vorlagen bleiben lokal auf diesem Gerät gespeichert.</p>
+ <div class="modal-actions"><button type="button" id="saveTemplate" class="primary">Vorlage speichern</button></div>
+</section></div>
 <div class="modal-backdrop" id="projectsBackdrop"><section class="modal projects-modal" role="dialog" aria-modal="true" aria-labelledby="projectsTitle"><div class="modal-head"><div><h2 id="projectsTitle">Projekte</h2><p>Ordne zusammengehörige Chats in eigenen Arbeitsbereichen.</p></div><button class="modal-x" type="button" id="closeProjects" aria-label="Schließen">×</button></div>
 <div id="projectsOverview"><div class="project-create"><input id="projectNameInput" maxlength="48" placeholder="Neues Projekt, z. B. Business-Idee"><button class="primary" type="button" id="createProjectButton">＋ Erstellen</button></div><div class="project-list" id="projectsList"></div></div>
-<div id="projectDetail" hidden><div class="project-detail-head"><button type="button" class="subtle-button" id="projectBack">← Alle Projekte</button><div class="project-detail-actions"><button type="button" class="subtle-button" id="renameProject">Umbenennen</button><button type="button" class="subtle-button danger-button" id="deleteProject">Löschen</button></div></div><h3 id="projectDetailTitle"></h3><p class="project-subtitle">Eigene Unterhaltungen in diesem Projekt</p><div class="modal-actions project-newchat"><button type="button" id="projectNewChat" class="primary">＋ Neuer Chat in diesem Projekt</button></div><div class="project-list" id="projectChatList"></div></div></section></div><script src="/app.js?v=44" defer></script></body></html>
+<div id="projectDetail" hidden><div class="project-detail-head"><button type="button" class="subtle-button" id="projectBack">← Alle Projekte</button><div class="project-detail-actions"><button type="button" class="subtle-button" id="renameProject">Umbenennen</button><button type="button" class="subtle-button danger-button" id="deleteProject">Löschen</button></div></div><h3 id="projectDetailTitle"></h3><p class="project-subtitle">Eigene Unterhaltungen in diesem Projekt</p><div class="modal-actions project-newchat"><button type="button" id="projectNewChat" class="primary">＋ Neuer Chat in diesem Projekt</button></div><div class="project-list" id="projectChatList"></div></div></section></div><div id="logicxToast" class="logicx-toast" role="status" aria-live="polite" hidden></div>
+<script src="/app.js?v=45" defer></script></body></html>
 
 
 
