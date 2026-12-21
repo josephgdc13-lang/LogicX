@@ -1,5 +1,7 @@
 const $=s=>document.querySelector(s);
 const sidebar=$('#sidebar'),drawerScrim=$('#drawerScrim'),sidebarRail=$('#sidebarRail');
+const moreMenu=$('#moreMenu');
+document.body.appendChild(moreMenu);
 if(innerWidth<=720)sidebar.classList.add('collapsed');
 const form=$('#form'),input=$('#prompt'),send=$('#send'),messagesEl=$('#messages'),welcome=$('#welcome'),scrollEl=$('#messagesScroll'),statusEl=$('#status'),historyEl=$('#history');
 const fileInput=$('#fileInput'),attachButton=$('#attachButton'),attachmentPreview=$('#attachmentPreview'),attachmentError=$('#attachmentError');
@@ -248,6 +250,7 @@ function setDrawer(open){
  sidebarRail.title=open?'Seitenleiste schließen':'Seitenleiste öffnen';
  const toggle=$('#toggleSidebar');
  if(toggle)toggle.setAttribute('aria-expanded',String(open));
+ if(!open){moreMenu.hidden=true;moreMenu.style.top='';moreMenu.style.left='';$('#navMore').setAttribute('aria-expanded','false')}
 }
 setDrawer(!sidebar.classList.contains('collapsed'));
 sidebarRail.addEventListener('click',()=>setDrawer(sidebar.classList.contains('collapsed')));
@@ -262,8 +265,8 @@ let drawerGesture=null;
 document.addEventListener('touchstart',e=>{
  if(e.touches.length!==1)return;
  const t=e.touches[0],closed=sidebar.classList.contains('collapsed'),rect=sidebar.getBoundingClientRect();
- const inRail=t.clientX<=36;
- const onPanel=!closed&&t.clientX>=30&&t.clientX<=rect.right+10;
+ const inRail=t.clientX<=48;
+ const onPanel=!closed&&t.clientX>=42&&t.clientX<=rect.right+10;
  if((closed&&inRail)||onPanel){
   drawerGesture={x:t.clientX,y:t.clientY,closed,width:Math.max(120,Math.round(rect.width||143))};
  }
@@ -416,7 +419,17 @@ $('#navCustomize').addEventListener('click',()=>{setDrawer(false);showSettings()
 $('#navPlanner').addEventListener('click',()=>{setDrawer(false);input.value='Hilf mir, einen übersichtlichen Plan mit Prioritäten, Zeitblöcken und Pausen zu erstellen: ';input.focus();input.dispatchEvent(new Event('input'))});
 $('#navCards').addEventListener('click',()=>{setDrawer(false);input.value='Erstelle eine kompakte, gut strukturierte Lern- oder Infokarte mit Titel, Stichpunkten, Merksatz und Beispiel zu: ';input.focus();input.dispatchEvent(new Event('input'))});
 $('#saveSettings').addEventListener('click',()=>{settings.name=$('#displayName').value.trim().slice(0,32)||'Mein Account';saveSettings();applySettings();closeSettings()});
-$('#navMore').addEventListener('click',()=>{const menu=$('#moreMenu'),open=menu.hidden;menu.hidden=!open;$('#navMore').setAttribute('aria-expanded',String(open));if(open)menu.scrollIntoView({block:'nearest',behavior:'smooth'})});
+$('#navMore').addEventListener('click',()=>{
+ const open=moreMenu.hidden;
+ if(open){
+  const trigger=$('#navMore').getBoundingClientRect();
+  const maxTop=Math.max(12,innerHeight-Math.min(520,innerHeight-24)-12);
+  moreMenu.style.top=Math.round(Math.max(12,Math.min(trigger.top-6,maxTop)))+'px';
+  moreMenu.style.left=Math.round(sidebar.getBoundingClientRect().right+10)+'px';
+ }else{moreMenu.style.top='';moreMenu.style.left=''}
+ moreMenu.hidden=!open;
+ $('#navMore').setAttribute('aria-expanded',String(open));
+});
 $('#sidebarSettings').addEventListener('click',()=>{setDrawer(false);showSettings()});
 $('#themeToggle').addEventListener('click',()=>{
  const shell=document.querySelector('.shell');
