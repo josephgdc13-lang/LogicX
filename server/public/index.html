@@ -1402,6 +1402,61 @@ body:has(#welcome:not([hidden])) .main{height:100dvh!important;overflow:hidden!i
  }
  #moreMenu button{min-height:68px!important;padding:9px!important;font-size:11px!important}
 }
+
+/* LogicX Wallpaper refresh: alle Motive im aktuellen Cosmic-Look */
+body[data-wallpaper="nebula"]{
+ --lx-wall-base:#030511;
+ --lx-wall-a:rgba(78,66,170,.34);
+ --lx-wall-b:rgba(27,113,194,.28);
+ --lx-wall-c:rgba(102,54,164,.18);
+ --lx-wall-filter:saturate(1.04);
+ --lx-wall-svg-opacity:.96;
+}
+body[data-wallpaper="aurora"]{
+ --lx-wall-base:#03131b;
+ --lx-wall-a:rgba(18,151,145,.31);
+ --lx-wall-b:rgba(52,103,185,.27);
+ --lx-wall-c:rgba(74,73,170,.20);
+ --lx-wall-filter:hue-rotate(-65deg) saturate(1.16);
+ --lx-wall-svg-opacity:.92;
+}
+body[data-wallpaper="galaxy"]{
+ --lx-wall-base:#100719;
+ --lx-wall-a:rgba(126,49,157,.32);
+ --lx-wall-b:rgba(49,62,157,.28);
+ --lx-wall-c:rgba(169,45,119,.20);
+ --lx-wall-filter:hue-rotate(24deg) saturate(1.18);
+ --lx-wall-svg-opacity:.96;
+}
+body[data-wallpaper="stars"]{
+ --lx-wall-base:#030b18;
+ --lx-wall-a:rgba(34,92,151,.29);
+ --lx-wall-b:rgba(85,65,154,.23);
+ --lx-wall-c:rgba(18,114,151,.15);
+ --lx-wall-filter:hue-rotate(-18deg) saturate(.94);
+ --lx-wall-svg-opacity:.82;
+}
+body[data-wallpaper="minimal"]{
+ --lx-wall-base:#050b18;
+ --lx-wall-a:rgba(29,66,108,.20);
+ --lx-wall-b:rgba(51,58,115,.14);
+ --lx-wall-c:rgba(23,87,113,.10);
+ --lx-wall-filter:brightness(.76) saturate(.62);
+ --lx-wall-svg-opacity:.48;
+}
+.landing-effects{
+ background:
+  radial-gradient(ellipse at 42% 16%,var(--lx-wall-a),transparent 58%),
+  radial-gradient(ellipse at 84% 73%,var(--lx-wall-b),transparent 48%),
+  radial-gradient(ellipse at 15% 86%,var(--lx-wall-c),transparent 43%),
+  linear-gradient(112deg,var(--lx-wall-base) 0%,#080719 47%,#040c1f 100%)!important;
+}
+.landing-effects svg{
+ filter:var(--lx-wall-filter,none);
+ opacity:var(--lx-wall-svg-opacity,.95)!important;
+}
+body[data-wallpaper="stars"]:after{opacity:.52}
+body[data-wallpaper="minimal"]:after{opacity:.16}
 </style>
 <script>
 (function(){
@@ -1556,7 +1611,7 @@ body:has(#welcome:not([hidden])) .main{height:100dvh!important;overflow:hidden!i
 <button class="feature-card" data-tool-prompt="Erstelle eine klare Checkliste für folgendes Vorhaben, mit sinnvollen Prioritäten: "><span class="feature-icon">☑</span><strong>Checkliste</strong><small>Schritte und Aufgaben ordnen.</small></button><button class="feature-card" data-tool-prompt="Hilf mir, eine Entscheidung strukturiert zu treffen. Vergleiche Optionen anhand von Vorteilen, Nachteilen und offenen Fragen: "><span class="feature-icon">⚖</span><strong>Entscheidungshilfe</strong><small>Optionen nachvollziehbar vergleichen.</small></button><button class="feature-card" data-tool-prompt="Erstelle einen verständlichen Lernplan für dieses Thema mit Etappen und Wiederholungen: "><span class="feature-icon">▥</span><strong>Lernplan</strong><small>Lernen in überschaubare Etappen teilen.</small></button></div><p class="muted-note">Hinweis: Das sind eingebaute LogicX-Funktionen. Externe Dienste wie Google Drive oder andere Drittanbieter-Plugins sind nicht verbunden.</p></section></div>
 <div class="modal-backdrop" id="projectsBackdrop"><section class="modal projects-modal" role="dialog" aria-modal="true" aria-labelledby="projectsTitle"><div class="modal-head"><div><h2 id="projectsTitle">Projekte</h2><p>Ordne zusammengehörige Chats in eigenen Arbeitsbereichen.</p></div><button class="modal-x" type="button" id="closeProjects" aria-label="Schließen">×</button></div>
 <div id="projectsOverview"><div class="project-create"><input id="projectNameInput" maxlength="48" placeholder="Neues Projekt, z. B. Business-Idee"><button class="primary" type="button" id="createProjectButton">＋ Erstellen</button></div><div class="project-list" id="projectsList"></div></div>
-<div id="projectDetail" hidden><div class="project-detail-head"><button type="button" class="subtle-button" id="projectBack">← Alle Projekte</button><div class="project-detail-actions"><button type="button" class="subtle-button" id="renameProject">Umbenennen</button><button type="button" class="subtle-button danger-button" id="deleteProject">Löschen</button></div></div><h3 id="projectDetailTitle"></h3><p class="project-subtitle">Eigene Unterhaltungen in diesem Projekt</p><div class="modal-actions project-newchat"><button type="button" id="projectNewChat" class="primary">＋ Neuer Chat in diesem Projekt</button></div><div class="project-list" id="projectChatList"></div></div></section></div><script src="/app.js?v=39" defer></script></body></html>
+<div id="projectDetail" hidden><div class="project-detail-head"><button type="button" class="subtle-button" id="projectBack">← Alle Projekte</button><div class="project-detail-actions"><button type="button" class="subtle-button" id="renameProject">Umbenennen</button><button type="button" class="subtle-button danger-button" id="deleteProject">Löschen</button></div></div><h3 id="projectDetailTitle"></h3><p class="project-subtitle">Eigene Unterhaltungen in diesem Projekt</p><div class="modal-actions project-newchat"><button type="button" id="projectNewChat" class="primary">＋ Neuer Chat in diesem Projekt</button></div><div class="project-list" id="projectChatList"></div></div></section></div><script src="/app.js?v=40" defer></script></body></html>
 
 
 
