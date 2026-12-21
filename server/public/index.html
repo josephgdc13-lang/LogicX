@@ -566,6 +566,87 @@ body[data-theme="light"][data-wallpaper] {background:linear-gradient(145deg,#f7f
 .orb svg{width:100%;height:100%;overflow:visible;animation:logicxMarkFloat 5s ease-in-out infinite}
 @keyframes logicxMarkFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.025)}}
 @media(prefers-reduced-motion:reduce){.orb svg{animation:none}}
+
+/* LogicX-Chatansicht: gleiche Seitenleiste, Farbwelt und Eingabe wie die Startseite */
+.shell:has(#welcome[hidden]) .sidebar{position:relative;z-index:5;width:143px;flex:0 0 143px;padding:17px 14px 28px;background:rgba(5,7,23,.94);border-right:1px solid #ffffff05;box-shadow:8px 0 38px #0002}
+.shell:has(#welcome[hidden]) .sidebar.collapsed{width:0;flex-basis:0;padding:0;border:0}
+.shell:has(#welcome[hidden]) .brand{height:128px;flex:0 0 128px;justify-content:center;align-items:flex-start;padding:20px 24px;font-size:0}
+.shell:has(#welcome[hidden]) .brand .logo{width:64px;height:64px;flex:0 0 64px;border:0;background:transparent!important;box-shadow:none;border-radius:0;overflow:visible}
+.shell:has(#welcome[hidden]) .brand .logo:after{display:none}
+.shell:has(#welcome[hidden]) .brand .logo svg{width:64px;height:64px;filter:drop-shadow(0 0 8px #826bff99)}
+.shell:has(#welcome[hidden]) .newchat{width:114px;height:74px;min-height:74px;flex:0 0 74px;margin:4px 0 16px;padding:8px 6px;display:flex;align-items:center;justify-content:center;border:1px solid #5b4bb0;background:linear-gradient(135deg,#251a50,#111a3d);border-radius:16px;box-shadow:inset 0 0 22px #8664ff18,0 0 24px #754cff17;color:#e5e3ff;font-size:13px;font-weight:550;text-align:center}
+.shell:has(#welcome[hidden]) .nav{gap:7px;overflow:visible}
+.shell:has(#welcome[hidden]) .nav>button{width:114px;height:76px;padding:9px 5px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;background:transparent;border:1px solid transparent;border-radius:15px;color:#c7c8e8;font-size:12px;font-weight:450;text-align:center}
+.shell:has(#welcome[hidden]) .nav>button .ico{width:26px;height:26px;display:grid;place-items:center;font-size:19px}
+.shell:has(#welcome[hidden]) .nav>button .ico svg{width:23px;height:23px;stroke:currentColor;stroke-width:1.55}
+.shell:has(#welcome[hidden]) #navMore .more-chevron{display:none}
+.shell:has(#welcome[hidden]) .nav-label,.shell:has(#welcome[hidden]) #history{display:none!important}
+.shell:has(#welcome[hidden]) .more-menu{position:absolute;left:124px;top:270px;z-index:15;min-width:220px;max-height:min(65vh,560px);overflow-y:auto;padding:8px;background:#0b1027;border:1px solid #53458b;border-radius:14px;box-shadow:0 14px 45px #0009}
+.shell:has(#welcome[hidden]) .more-menu[hidden]{display:none}
+.shell:has(#welcome[hidden]) .more-menu button{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;width:100%;height:auto;min-height:40px;padding:10px 12px;font-size:13px}
+.shell:has(#welcome[hidden]) .side-bottom{margin-top:auto;border:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.shell:has(#welcome[hidden]) .side-action{width:114px;min-height:74px;border:0;border-radius:14px;background:transparent;color:#c7c8e8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:12px system-ui,sans-serif}
+.shell:has(#welcome[hidden]) .side-action svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.6}
+.shell:has(#welcome[hidden]) .side-action .profile-text,.shell:has(#welcome[hidden]) .side-action #userAvatar{display:none!important}
+.shell:has(#welcome[hidden]) .main{height:100dvh;overflow:hidden;position:relative;background:transparent}
+.shell:has(#welcome[hidden]) .landing-effects{display:block;position:absolute;inset:0;z-index:0;opacity:.63}
+.shell:has(#welcome[hidden]) .topbar{position:relative;z-index:2;height:56px;flex:0 0 56px;padding:0 100px 0 18px;background:rgba(5,7,23,.26);border-bottom:1px solid #ffffff0b;backdrop-filter:blur(12px)}
+.shell:has(#welcome[hidden]) .topbar .iconbtn{width:36px;height:36px}
+.shell:has(#welcome[hidden]) .topbar .status{display:none}
+.shell:has(#welcome[hidden]) .top-title{color:#d8d6ed;font-size:13px;font-weight:550;opacity:.86}
+.shell:has(#welcome[hidden]) .chat-area{position:relative;z-index:1;flex:1;min-height:0;overflow:hidden;background:transparent}
+.shell:has(#welcome[hidden]) .messages-scroll{padding:26px clamp(18px,4vw,58px) 140px;scrollbar-color:#514b83 transparent}
+.shell:has(#welcome[hidden]) .messages{width:100%;max-width:1120px;gap:24px}
+.shell:has(#welcome[hidden]) .msg{width:100%;max-width:100%;gap:13px}
+.shell:has(#welcome[hidden]) .msg.assistant{align-items:flex-start}
+.shell:has(#welcome[hidden]) .avatar-ai{width:34px;height:34px;flex:0 0 34px;border-radius:12px;background:linear-gradient(145deg,#9b72ff,#377edb);box-shadow:0 0 18px #8b62ff33}
+.shell:has(#welcome[hidden]) .msg.assistant .bubble{flex:1;min-width:0;max-width:none;padding:2px 6px;background:transparent;border:0;border-radius:0;box-shadow:none;color:#f0effc;line-height:1.75;font-size:15px}
+.shell:has(#welcome[hidden]) .msg.user .bubble{max-width:min(760px,88%);padding:13px 17px;border-radius:22px 22px 6px 22px;background:linear-gradient(120deg,#171a3beF,#17254aef);border:1px solid #7964c45c;box-shadow:0 8px 28px #0002;color:#f4f2ff;line-height:1.6}
+.shell:has(#welcome[hidden]) .sources{border-top:1px solid #8a7acf35;color:#aba7c7}
+.shell:has(#welcome[hidden]) .sources a{color:#a7dfff}
+.shell:has(#welcome[hidden]) .typing{width:auto;margin:8px 0 0 46px;padding:3px 4px;border:0;background:transparent;color:#bab6d8}
+.shell:has(#welcome[hidden]) .composer-zone{position:absolute;z-index:6;left:42px;right:35px;bottom:34px;padding:0;background:transparent}
+.shell:has(#welcome[hidden]) .composer-inner{width:100%;max-width:none;margin:0}
+.shell:has(#welcome[hidden]) .composer{height:72px;min-height:72px;padding:8px 17px 8px 19px;gap:18px;align-items:center;border:1px solid #7465bd;border-radius:42px;background:linear-gradient(110deg,#101024f0,#0a1028f2);box-shadow:0 0 0 1px #a29aff22,0 10px 36px #0006,0 0 22px #5335b52a}
+.shell:has(#welcome[hidden]) .composer:focus-within{border-color:#a48dff;box-shadow:0 0 0 2px #8a71ff35,0 10px 36px #0006}
+.shell:has(#welcome[hidden]) .attach-btn{width:52px;height:52px;flex:0 0 52px;border:0;border-radius:50%;background:#1b1b38;color:#c8b7ff;font-size:29px;font-weight:300;line-height:1}
+.shell:has(#welcome[hidden]) .composer textarea{height:50px;min-height:50px;max-height:120px;padding:13px 0 8px;background:transparent;font-size:17px;color:#f4f3ff}
+.shell:has(#welcome[hidden]) .composer textarea::placeholder{color:#9292ad;opacity:1}
+.shell:has(#welcome[hidden]) .send{width:52px;height:52px;flex:0 0 52px;border:0;border-radius:50%;background:linear-gradient(145deg,#a18aff,#6039c3);box-shadow:0 0 18px #956cff35;display:grid;place-items:center}
+.shell:has(#welcome[hidden]) .send svg{width:27px;height:27px}
+.shell:has(#welcome[hidden]) .hint{display:none}
+.shell:has(#welcome[hidden]) .theme-toggle{display:grid;top:12px;right:20px}
+.shell:has(#welcome[hidden]) .landing-effects{pointer-events:none}
+@media(max-width:900px){
+ .shell:has(#welcome[hidden]) .sidebar{width:112px;flex-basis:112px;padding:12px 7px 18px}
+ .shell:has(#welcome[hidden]) .brand{height:112px;flex-basis:112px;padding:17px 18px}
+ .shell:has(#welcome[hidden]) .brand .logo{width:54px;height:54px;flex-basis:54px}
+ .shell:has(#welcome[hidden]) .brand .logo svg{width:54px;height:54px}
+ .shell:has(#welcome[hidden]) .newchat,.shell:has(#welcome[hidden]) .nav>button,.shell:has(#welcome[hidden]) .side-action{width:96px}
+ .shell:has(#welcome[hidden]) .messages-scroll{padding-left:22px;padding-right:22px}
+ .shell:has(#welcome[hidden]) .composer-zone{left:24px;right:24px;bottom:24px}
+}
+@media(max-width:620px){
+ .shell:has(#welcome[hidden]) .sidebar{width:76px;flex-basis:76px;padding:8px 4px 12px}
+ .shell:has(#welcome[hidden]) .sidebar.collapsed{width:0;flex-basis:0;padding:0;border:0}
+ .shell:has(#welcome[hidden]) .brand{height:84px;flex-basis:84px;padding:12px}
+ .shell:has(#welcome[hidden]) .brand .logo{width:50px;height:50px;flex-basis:50px}
+ .shell:has(#welcome[hidden]) .brand .logo svg{width:50px;height:50px}
+ .shell:has(#welcome[hidden]) .newchat,.shell:has(#welcome[hidden]) .nav>button,.shell:has(#welcome[hidden]) .side-action{width:66px;font-size:9px;min-height:62px;height:62px}
+ .shell:has(#welcome[hidden]) .nav>button .ico svg,.shell:has(#welcome[hidden]) .side-action svg{width:20px;height:20px}
+ .shell:has(#welcome[hidden]) .more-menu{left:70px;top:245px;max-width:calc(100vw - 90px)}
+ .shell:has(#welcome[hidden]) .topbar{height:48px;flex-basis:48px;padding-left:9px}
+ .shell:has(#welcome[hidden]) .topbar .iconbtn{width:31px;height:31px}
+ .shell:has(#welcome[hidden]) .messages-scroll{padding:14px 12px 112px}
+ .shell:has(#welcome[hidden]) .messages{gap:17px}
+ .shell:has(#welcome[hidden]) .msg.assistant .bubble{padding:1px 0;font-size:14px;line-height:1.68}
+ .shell:has(#welcome[hidden]) .msg.user .bubble{max-width:90%;padding:11px 13px}
+ .shell:has(#welcome[hidden]) .composer-zone{left:10px;right:10px;bottom:12px}
+ .shell:has(#welcome[hidden]) .composer{height:58px;min-height:58px;padding:5px 8px;gap:8px}
+ .shell:has(#welcome[hidden]) .attach-btn,.shell:has(#welcome[hidden]) .send{width:42px;height:42px;flex-basis:42px}
+ .shell:has(#welcome[hidden]) .composer textarea{height:42px;min-height:42px;font-size:13px;padding:10px 0}
+ .shell:has(#welcome[hidden]) .theme-toggle{top:7px;right:12px;width:40px;height:36px}
+}
 </style>
 
 
