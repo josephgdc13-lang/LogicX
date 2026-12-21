@@ -8,7 +8,7 @@ const micButton=$('#micButton'),voiceFeedback=$('#voiceFeedback');
 const STORE='logicx-conversations-v2',SETTINGS='logicx-settings-v1',PROJECTS='logicx-projects-v1';
 let chats=[];let projects=[];let currentId=null;let activeProjectId=null;let busy=false;let pendingAttachments=[];
 let voiceState='idle',recorder=null,recorderStream=null,recorderChunks=[],recordingTimer=null,voiceStatusTimer=null,voiceError='';
-let speechRecognition=null,voiceStopResolver=null,voiceStopTimer=null,speechBaseBefore='',speechBaseAfter='',speechCommitted='',speechCurrent='',speechResultStart=0,voiceStopRequested=false;
+let speechRecognition=null,voiceStopResolver=null,voiceStopTimer=null,speechBaseBefore='',speechBaseAfter='',speechCommitted='',speechCurrent='',speechProcessedResultIndex=0,voiceStopRequested=false,speechPaintFrame=0,speechPendingText='',lastVoiceResizeAt=0;
 let settings={name:'Mein Account',color:'#48a9ff',theme:'blue',brightness:50,fontScale:50,reduceMotion:false,compactMode:false,enterToSend:true,spaceBackground:true,showHistory:true};
 const signedIn=true;
 const MAX_IMAGES=20,MAX_DOCUMENTS=4,MAX_TOTAL_BYTES=6*1024*1024,MAX_IMAGE_BYTES=300*1024;
@@ -217,13 +217,29 @@ function releaseVoiceStream(){
  if(recordingTimer){window.clearTimeout(recordingTimer);recordingTimer=null}
  if(recorderStream){recorderStream.getTracks().forEach(track=>track.stop());recorderStream=null}
 }
+function resizePrompt(){
+ input.style.height='auto';
+ input.style.height=Math.min(input.scrollHeight,160)+'px';
+}
+function flushVoiceTextUI(){
+ if(speechPaintFrame){cancelAnimationFrame(speechPaintFrame);speechPaintFrame=0}
+ const next=speechPendingText;
+ if(input.value===next)return;
+ input.value=next;
+ const now=Date.now();
+ if(now-lastVoiceResizeAt>220){resizePrompt();lastVoiceResizeAt=now}
+ if(document.activeElement===input){
+  const cursor=Math.max(speechBaseBefore.length,next.length-speechBaseAfter.length);
+  input.setSelectionRange(cursor,cursor);
+ }
+}
 function setVoiceText(text){
- const cursor=speechBaseBefore.length+text.length;
- input.value=speechBaseBefore+text+speechBaseAfter;
- input.dispatchEvent(new Event('input',{bubbles:true}));
- input.setSelectionRange(cursor,cursor);
+ speechPendingText=speechBaseBefore+text+speechBaseAfter;
+ if(speechPaintFrame)return;
+ speechPaintFrame=requestAnimationFrame(flushVoiceTextUI);
 }
 function completeVoiceStop(success=true,message=''){
+ flushVoiceTextUI();
  if(voiceStopTimer){window.clearTimeout(voiceStopTimer);voiceStopTimer=null}
  if(recordingTimer){window.clearTimeout(recordingTimer);recordingTimer=null}
  voiceState='idle';voiceStopRequested=false;
@@ -257,20 +273,40 @@ async function startVoiceRecording(){
    const recognition=new SpeechRecognitionClass();
    speechRecognition=recognition;
    recognition.lang='de-DE';recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=1;
+   // Nutze lokale Erkennung, wenn das deutsche Diktat-Sprachpaket bereits bereitsteht.
+   if(typeof SpeechRecognitionClass.available==='function'&&'processLocally' in recognition){
+    try{
+     const availability=await Promise.race([
+      SpeechRecognitionClass.available({langs:['de-DE'],processLocally:true,quality:'dictation'}),
+      new Promise(resolve=>window.setTimeout(()=>resolve('check-timeout'),250))
+     ]);
+     recognition.processLocally=availability==='available';
+    }catch{recognition.processLocally=false}
+   }
+   speechProcessedResultIndex=0;speechCurrent='';
    recognition.onstart=()=>{
     if(voiceState==='requesting')voiceState='recording';
+    speechProcessedResultIndex=0;speechCurrent='';
     updateVoiceUI();
-    setVoiceFeedback('Sprich einfach los – dein Text erscheint live. Senden beendet das Diktat.');
+    setVoiceFeedback(recognition.processLocally
+     ?'Schnelle lokale Erkennung aktiv · Sprich einfach los. Senden beendet das Diktat.'
+     :'Sprich einfach los – dein Text erscheint live. Senden beendet das Diktat.');
    };
    recognition.onresult=event=>{
-    let finalText='',interimText='';
-    const firstResult=event.results.length<speechResultStart?0:speechResultStart;
+    let interimText='';
+    const firstResult=Math.max(event.resultIndex||0,speechProcessedResultIndex);
     for(let i=firstResult;i<event.results.length;i++){
-     const result=event.results[i],part=result?.[0]?.transcript||'';
-     if(result.isFinal)finalText+=part;else interimText+=part;
+     const result=event.results[i],part=String(result?.[0]?.transcript||'').trim();
+     if(!part)continue;
+     if(result.isFinal){
+      speechCommitted+=(speechCommitted&&!/\\s$/.test(speechCommitted)?' ':'')+part;
+      speechProcessedResultIndex=i+1;
+     }else{
+      interimText=part;
+     }
     }
-    speechCurrent=finalText+interimText;
-    setVoiceText(speechCommitted+speechCurrent);
+    speechCurrent=interimText;
+    setVoiceText(speechCommitted+(speechCurrent?(speechCommitted?' ':'')+speechCurrent:''));
    };
    recognition.onerror=event=>{
     if(event.error==='no-speech'||event.error==='aborted')return;
@@ -288,9 +324,11 @@ async function startVoiceRecording(){
      completeVoiceStop(success,voiceError||'Diktat beendet. Du kannst den Text vor dem Senden bearbeiten.');
      return;
     }
-    speechCommitted+=speechCurrent;
-    speechCurrent='';
-    speechResultStart=recognition.results?.length||0;
+    if(speechCurrent){
+     speechCommitted+=(speechCommitted&&!/\\s$/.test(speechCommitted)?' ':'')+speechCurrent;
+     speechCurrent='';
+    }
+    flushVoiceTextUI();
     window.setTimeout(()=>{
      if(voiceState!=='recording'||voiceStopRequested)return;
      try{recognition.start()}catch{
@@ -406,7 +444,7 @@ updateVoiceUI();
 form.addEventListener('submit',e=>{e.preventDefault();void handleComposerSubmit()});
 
 
-input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,160)+'px'});
+input.addEventListener('input',resizePrompt);
 function syncMobileVisualViewport(){
  if(innerWidth>720){
   document.documentElement.style.removeProperty('--logicx-viewport-height');
