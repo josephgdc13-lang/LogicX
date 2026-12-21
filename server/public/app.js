@@ -6,7 +6,7 @@ const fileInput=$('#fileInput'),attachButton=$('#attachButton'),attachmentPrevie
 const STORE='logicx-conversations-v2',SETTINGS='logicx-settings-v1',PROJECTS='logicx-projects-v1';
 let chats=[];let projects=[];let currentId=null;let activeProjectId=null;let busy=false;let pendingAttachments=[];
 let settings={name:'Mein Account',color:'#48a9ff',theme:'blue',brightness:50,fontScale:50,reduceMotion:false,compactMode:false,enterToSend:true,spaceBackground:true,showHistory:true};
-let signedIn=true;
+const signedIn=true;
 const MAX_IMAGES=20,MAX_DOCUMENTS=4,MAX_TOTAL_BYTES=6*1024*1024,MAX_IMAGE_BYTES=300*1024;
 try{chats=JSON.parse(localStorage.getItem(STORE)||'[]');if(!Array.isArray(chats))chats=[]}catch{chats=[]}
 try{settings={...settings,...JSON.parse(localStorage.getItem(SETTINGS)||'{}')};if(settings.brightness>100)settings.brightness=50;if(settings.fontScale>100)settings.fontScale=50}catch{}
@@ -125,7 +125,7 @@ async function prepareFile(file){
  }
  throw new Error('Unterstützt werden Bilder (JPG, PNG, WebP), PDF sowie TXT, CSV, MD und JSON.');
 }
-attachButton.addEventListener('click',()=>{if(!signedIn){openAccount();return}fileInput.click()});
+attachButton.addEventListener('click',()=>fileInput.click());
 fileInput.addEventListener('change',async()=>{
  setAttachmentError('');
  const incoming=Array.from(fileInput.files||[]);fileInput.value='';
@@ -372,7 +372,7 @@ $('#saveProfileWindow').addEventListener('click',()=>{const name=$('#profileWind
 $('#savePreferences').addEventListener('click',()=>{settings.reduceMotion=$('#prefReduceMotion').checked;settings.compactMode=$('#prefCompactMode').checked;settings.enterToSend=$('#prefEnterToSend').checked;settings.spaceBackground=$('#prefSpaceBackground').checked;settings.showHistory=$('#prefShowHistory').checked;saveSettings();applySettings();closeWindow('preferencesBackdrop')});
 ['closeProfileWindow','cancelProfileWindow'].forEach(id=>$('#'+id).addEventListener('click',()=>closeWindow('profileBackdrop')));
 $('#closePreferences').addEventListener('click',()=>closeWindow('preferencesBackdrop'));$('#closeHelp').addEventListener('click',()=>closeWindow('helpBackdrop'));
-function updateAuthUI(){input.disabled=!signedIn;send.disabled=!signedIn||busy;attachButton.disabled=!signedIn||busy;input.placeholder=signedIn?'Schreibe eine Nachricht an LogicX…':'Melde dich lokal an, um LogicX zu nutzen.';if(!signedIn){pendingAttachments.forEach(f=>{if(f.previewUrl)URL.revokeObjectURL(f.previewUrl)});pendingAttachments=[];renderAttachmentPreview();setAttachmentError('Bitte melde dich an, um Bilder hochzuladen oder Fragen zu stellen.')}}
+function updateAuthUI(){input.disabled=busy;send.disabled=busy;attachButton.disabled=busy;input.placeholder='Schreibe eine Nachricht an LogicX…'}
 updateAuthUI();
 $('#clearHistory').addEventListener('click',()=>{
  if(!confirm('Möchtest du wirklich alle lokal gespeicherten Chats auf diesem Gerät löschen?'))return;
