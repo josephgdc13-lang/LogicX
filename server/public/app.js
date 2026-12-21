@@ -167,7 +167,7 @@ async function submit(text){
  const label=document.createElement('span');label.textContent='Denke nach';
  typing.append(pulse,label);messagesEl.append(typing);scrollEl.hidden=false;scrollEl.scrollTop=scrollEl.scrollHeight;
  const controller=new AbortController();
- const timeoutId=window.setTimeout(()=>controller.abort(),105000);
+ const timeoutId=window.setTimeout(()=>controller.abort(),120000);
  try{
   const response=await fetch('/api/chat',{
    method:'POST',
@@ -207,7 +207,7 @@ function closeComposerAddMenu(){addMenu.hidden=true;addButton.setAttribute('aria
 addButton.addEventListener('click',event=>{event.stopPropagation();const open=addMenu.hidden;addMenu.hidden=!open;addButton.setAttribute('aria-expanded',String(open))});
 $('#addUpload').addEventListener('click',()=>{closeComposerAddMenu();fileInput.click()});
 $('#addNewChat').addEventListener('click',()=>{closeComposerAddMenu();createChat()});
-attachButton.addEventListener('click',()=>fileInput.click());
+
 document.addEventListener('click',event=>{if(!addMenu.contains(event.target)&&event.target!==addButton)closeComposerAddMenu()});
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeComposerAddMenu()});
 $('#newChat').addEventListener('click',createChat);
