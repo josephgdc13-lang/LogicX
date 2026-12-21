@@ -194,7 +194,7 @@ async function submit(text){
   add('assistant','Entschuldigung – '+message,[],[],Math.round(performance.now()-started));
  }finally{
   window.clearTimeout(timeoutId);
-  busy=false;send.disabled=false;attachButton.disabled=false;updateVoiceUI();input.focus();
+  busy=false;send.disabled=false;attachButton.disabled=false;updateVoiceUI();if(innerWidth>720)input.focus();
  }
 }
 
@@ -221,7 +221,6 @@ function setVoiceText(text){
  const cursor=speechBaseBefore.length+text.length;
  input.value=speechBaseBefore+text+speechBaseAfter;
  input.dispatchEvent(new Event('input',{bubbles:true}));
- input.focus({preventScroll:true});
  input.setSelectionRange(cursor,cursor);
 }
 function completeVoiceStop(success=true,message=''){
@@ -244,7 +243,7 @@ function appendVoiceText(transcript){
  input.value=before+insertion+after;
  input.dispatchEvent(new Event('input',{bubbles:true}));
  const cursor=before.length+insertion.length;
- input.focus({preventScroll:true});input.setSelectionRange(cursor,cursor);
+ input.setSelectionRange(cursor,cursor);
 }
 async function startVoiceRecording(){
  if(busy||voiceState!=='idle')return;
@@ -404,6 +403,26 @@ form.addEventListener('submit',e=>{e.preventDefault();void handleComposerSubmit(
 
 
 input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,160)+'px'});
+function syncMobileVisualViewport(){
+ if(innerWidth>720){
+  document.documentElement.style.removeProperty('--logicx-viewport-height');
+  document.documentElement.style.removeProperty('--logicx-viewport-top');
+  return;
+ }
+ const viewport=window.visualViewport;
+ const height=viewport?viewport.height:window.innerHeight;
+ const top=viewport?viewport.offsetTop:0;
+ document.documentElement.style.setProperty('--logicx-viewport-height',Math.max(240,Math.round(height))+'px');
+ document.documentElement.style.setProperty('--logicx-viewport-top',Math.max(0,Math.round(top))+'px');
+}
+syncMobileVisualViewport();
+window.addEventListener('resize',syncMobileVisualViewport,{passive:true});
+window.addEventListener('orientationchange',syncMobileVisualViewport,{passive:true});
+if(window.visualViewport){
+ window.visualViewport.addEventListener('resize',syncMobileVisualViewport,{passive:true});
+ window.visualViewport.addEventListener('scroll',syncMobileVisualViewport,{passive:true});
+}
+
 input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&settings.enterToSend!==false){e.preventDefault();void handleComposerSubmit()}});
 document.querySelectorAll('.suggestions button').forEach(b=>b.addEventListener('click',()=>{
  if(b.dataset.action==='focus'){$('#navFocus').click();return}
