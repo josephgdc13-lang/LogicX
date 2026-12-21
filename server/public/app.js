@@ -17,6 +17,7 @@ const signedIn=true;
 const MAX_IMAGES=20,MAX_DOCUMENTS=4,MAX_TOTAL_BYTES=6*1024*1024,MAX_IMAGE_BYTES=300*1024;
 try{chats=JSON.parse(localStorage.getItem(STORE)||'[]');if(!Array.isArray(chats))chats=[]}catch{chats=[]}
 try{settings={...settings,...JSON.parse(localStorage.getItem(SETTINGS)||'{}')};if(settings.brightness>100)settings.brightness=50;if(settings.fontScale>100)settings.fontScale=50}catch{}
+if(Object.prototype.hasOwnProperty.call(settings,'wallpaper')){delete settings.wallpaper;try{localStorage.setItem(SETTINGS,JSON.stringify(settings))}catch{}}
 try{projects=JSON.parse(localStorage.getItem(PROJECTS)||'[]');if(!Array.isArray(projects))projects=[]}catch{}
 function persist(){try{localStorage.setItem(STORE,JSON.stringify(chats))}catch{}try{updateStorageUsage()}catch{}}
 function saveSettings(){try{localStorage.setItem(SETTINGS,JSON.stringify(settings))}catch{}try{updateStorageUsage()}catch{}}
@@ -481,7 +482,7 @@ $('#backupFile').addEventListener('change',async event=>{
 });
 $('#resetSettings').addEventListener('click',()=>{
  if(!confirm('Alle Einstellungen auf die Standardwerte zurücksetzen? Chats und Projekte bleiben erhalten.'))return;
- const keep={name:settings.name,wallpaper:settings.wallpaper};
+ const keep={name:settings.name};
  settings={...DEFAULT_SETTINGS,...keep};
  saveSettings();applySettings();showSettings();
 });
@@ -534,7 +535,7 @@ function applySettings(){
  document.documentElement.style.setProperty('--app-brightness',String(70+(settings.brightness??50)*0.6));
  document.documentElement.style.setProperty('--app-font-scale',String(0.8+(settings.fontScale??50)*0.004));
  const theme=['blue','light','graphite','ruby','violet','emerald','sunset','pink','babyblue','lavender','ice','midnight','sky','lilac'].includes(settings.theme)?settings.theme:'blue';
- document.body.dataset.theme=theme;document.body.dataset.wallpaper=settings.wallpaper||'nebula';document.body.classList.toggle('reduce-motion',!!settings.reduceMotion);document.body.classList.toggle('no-space',settings.spaceBackground===false);document.body.classList.toggle('relaxed-reading',!!settings.relaxedReading);document.body.classList.toggle('high-contrast',!!settings.highContrast);document.body.classList.toggle('larger-controls',!!settings.largerControls);
+ document.body.dataset.theme=theme;document.body.classList.toggle('reduce-motion',!!settings.reduceMotion);document.body.classList.toggle('no-space',settings.spaceBackground===false);document.body.classList.toggle('relaxed-reading',!!settings.relaxedReading);document.body.classList.toggle('high-contrast',!!settings.highContrast);document.body.classList.toggle('larger-controls',!!settings.largerControls);
  document.querySelector('.shell').classList.toggle('compact',!!settings.compactMode);document.querySelector('.sidebar').classList.toggle('hide-history',settings.showHistory===false);
  document.querySelectorAll('.theme-choice').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.themeChoice===theme)));
  document.querySelectorAll('.colorpick').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.color===(settings.color||'#48a9ff'))));
