@@ -317,7 +317,21 @@ body[data-wallpaper="galaxy"]{background:radial-gradient(ellipse at 48% 45%,#6e3
 body[data-wallpaper="stars"]{background:radial-gradient(ellipse at 20% 20%,#284b7a44,transparent 40%),radial-gradient(ellipse at 80% 80%,#5a4a8d33,transparent 40%),#050a18}
 body[data-wallpaper="minimal"]{background:linear-gradient(145deg,#08172b,#0c1024 55%,#11182b)}\nbody[data-wallpaper="deep-space"]{background:radial-gradient(ellipse at 18% 20%,#193b70 0%,transparent 34%),radial-gradient(ellipse at 80% 75%,#30205e 0%,transparent 38%),linear-gradient(145deg,#020817,#07152e 55%,#030714)}\nbody[data-wallpaper="blue-nebula"]{background:radial-gradient(ellipse at 28% 22%,#2778bd88,transparent 38%),radial-gradient(ellipse at 76% 66%,#3159b788,transparent 40%),linear-gradient(145deg,#041127,#071a3a 55%,#090b22)}\nbody[data-wallpaper="moonlight"]{background:radial-gradient(circle at 76% 18%,#9bbbe955,transparent 22%),radial-gradient(ellipse at 20% 80%,#314d7c66,transparent 42%),linear-gradient(145deg,#081426,#101d36 60%,#050b19)}\nbody[data-wallpaper="blue-stars"]{background-image:radial-gradient(1px 1px at 12% 18%,#d7edff 98%,transparent),radial-gradient(2px 2px at 68% 32%,#8bcaff 98%,transparent),radial-gradient(1px 1px at 84% 78%,#fff 98%,transparent),radial-gradient(ellipse at 50% 50%,#123b6c,#050b1b 72%)}\nbody[data-wallpaper="violet-clouds"]{background:radial-gradient(ellipse at 22% 30%,#6645a888,transparent 40%),radial-gradient(ellipse at 80% 70%,#254b9b99,transparent 42%),linear-gradient(145deg,#09091f,#11143a 60%,#07091a)}
 body[data-theme="light"][data-wallpaper] {background:linear-gradient(145deg,#f7f9fc,#e8eef8)}
- .avatar-user svg{width:85%;height:85%;filter:drop-shadow(0 0 8px #4baaffaa)}.profile-preview{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--line);border-radius:16px;margin:12px 0 18px}.profile-preview-avatar{width:58px;height:58px;display:grid;place-items:center;border-radius:17px;background:radial-gradient(circle at 30% 25%,#235f9b,#081326 70%);font-weight:800;font-size:23px;color:#bfe7ff;box-shadow:0 0 24px #328bff44}.profile-preview small{display:block;color:var(--muted);margin-top:4px}.help-list p{padding:10px 0;border-bottom:1px solid var(--line);line-height:1.5}.small-modal{max-width:480px}\n</style></head>
+ .avatar-user svg{width:85%;height:85%;filter:drop-shadow(0 0 8px #4baaffaa)}.profile-preview{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--line);border-radius:16px;margin:12px 0 18px}.profile-preview-avatar{width:58px;height:58px;display:grid;place-items:center;border-radius:17px;background:radial-gradient(circle at 30% 25%,#235f9b,#081326 70%);font-weight:800;font-size:23px;color:#bfe7ff;box-shadow:0 0 24px #328bff44}.profile-preview small{display:block;color:var(--muted);margin-top:4px}.help-list p{padding:10px 0;border-bottom:1px solid var(--line);line-height:1.5}.small-modal{max-width:480px}\n
+/* Breiter Antwortbereich im ChatGPT-Stil; Eingabe bleibt bewusst unverändert */
+.messages-scroll{padding:24px clamp(18px,3vw,48px) 20px}
+.messages{width:100%;max-width:1320px}
+.msg.assistant{width:100%;max-width:100%}
+.msg.assistant .bubble{flex:1;min-width:0;max-width:none;padding:2px 6px;background:transparent;border:0;border-radius:0;box-shadow:none;line-height:1.72;font-size:15px}
+.msg.user .bubble{max-width:min(760px,88%)}
+.messages .typing{width:100%;max-width:1320px;margin:0 auto;padding:2px 4px}
+.sources .source-note{display:inline-flex;align-items:center;flex:0 0 auto;padding:5px 9px;border:1px solid #6d6270;border-radius:999px;background:#282234;color:#d9c8dc}
+@media(max-width:720px){
+ .messages-scroll{padding:16px 13px 14px}
+ .msg.assistant .bubble{padding:1px 0;font-size:14px;line-height:1.68}
+ .msg.user .bubble{max-width:88%}
+}
+</style></head>
 <body><div class="shell">
 <div class="drawer-scrim" id="drawerScrim"></div>
 <aside class="sidebar" id="sidebar">
