@@ -20,6 +20,15 @@ app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(cors({ origin: process.env.CORS_ORIGIN || '*', methods: ['GET', 'POST'], allowedHeaders: ['Content-Type'] }));
 app.use(express.json({ limit: '10mb' }));
+app.use((req, res, next) => {
+  if (req.method === 'POST' && req.path === '/api/chat') {
+    const startedAt = Date.now();
+    res.once('finish', () => {
+      console.info('[logicx-chat]', 'status=' + res.statusCode, 'durationMs=' + (Date.now() - startedAt));
+    });
+  }
+  next();
+});
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 app.use(express.static(publicDir));
@@ -374,7 +383,7 @@ app.post('/api/chat', rateLimit, async (req, res) => {
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      console.error('Gemini API returned HTTP', response.status);
+      console.error('[logicx-gemini] provider_http_status=' + response.status);
       if (response.status === 429) return res.status(429).json({ error: 'Das kostenlose Gemini-Nutzungslimit wurde erreicht.' });
       if (response.status === 401 || response.status === 403) return res.status(502).json({ error: 'Der Gemini-Schlüssel oder die Freigabe wurde vom Anbieter nicht akzeptiert.' });
       return res.status(502).json({ error: 'Der KI-Anbieter konnte gerade nicht antworten.' });
@@ -386,7 +395,7 @@ app.post('/api/chat', rateLimit, async (req, res) => {
     const sources = liveArticles.length ? liveArticles.map(article => ({ title: article.title, url: article.url, domain: article.domain, seen: article.publishedAt, provider: article.provider })) : (liveSearchRequested ? [{ title: 'Keine passenden externen Live-Quellen gefunden', url: null, domain: 'Keine Live-Quellen', seen: '', provider: liveSearchFailed ? 'Suchdienste nicht erreichbar' : 'Keine Treffer' }] : []);
     return res.json({ content: answer, model, webSearch: liveSearchRequested, sources });
   } catch (error) {
-    console.error('Gemini request failed:', error.message);
+    console.error('[logicx-gemini] request_failed:', error.name || 'Error', error.message || 'unknown');
     return res.status(502).json({ error: 'LogicX konnte den KI-Dienst nicht erreichen. Bitte versuche es später erneut.' });
   }
 });
