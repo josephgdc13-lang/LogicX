@@ -204,44 +204,7 @@ app.get('/api/status', (_req, res) => {
 });
 
 app.get('/privacy', (_req, res) => {
-  res.type('html').send(`<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Datenschutzhinweise – LogicX</title><style>body{font:16px/1.65 system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;background:#07142e;color:#edf6ff}h1,h2{color:#8de5ff}</style><h1>Datenschutzhinweise – LogicX</h1><p><strong>Entwurf – vor Veröffentlichung vervollständigen und rechtlich prüfen.</strong></p><h2>Verantwortlicher</h2><p>[Name/Firma und Anschrift ergänzen] · [Kontakt-E-Mail ergänzen]</p><h2>Chat-Inhalte</h2><p>Unterhaltungen werden lokal auf dem Gerät gespeichert. Beim Senden werden der zur Antwort nötige Gesprächsverlauf und ausgewählte Anhänge an diesen LogicX-Server übertragen und zur Antwort an Google Gemini weitergegeben. LogicX speichert Chat-Inhalte und Datei-Anhänge nicht dauerhaft in einer Chat-Datenbank. Dateianhänge werden nur für die jeweilige Anfrage verarbeitet. Google verarbeitet Anfragen nach den Bedingungen des verwendeten Gemini-Dienstes. Wenn dein Browser Live-Spracherkennung unterstützt, wird deine Sprache während des Sprechens durch die Spracherkennung des Browsers verarbeitet und als Text in das Eingabefeld übertragen. Unterstützt der Browser dies nicht, kann LogicX ersatzweise eine Audioaufnahme von bis zu 60 Sekunden über den LogicX-Server an Google Gemini zur Transkription senden. LogicX speichert Audioaufnahmen nicht dauerhaft.</p><h2>Technische Daten</h2><p>Der Server verarbeitet IP-Adressen kurzzeitig zur Missbrauchs- und Ratenbegrenzung. Der Hostinganbieter kann eigene technische Protokolle führen; hierzu sind Anbieterangaben und Aufbewahrungsfristen zu ergänzen.</p><h2>API-Schlüssel</h2><p>Der Betreiber hinterlegt den Gemini-API-Schlüssel als geheime Servervariable. Er wird nicht an die App ausgeliefert.</p><h2>Aktuelle Suche</h2><p>Bei Fragen mit erkennbarem aktuellem Bezug werden aus der letzten Frage wenige Suchbegriffe an die kostenlose GDELT Context-Suche übermittelt. GDELT liefert aktuelle Nachrichten-Auszüge, Titel und Quelllinks aus beobachteten Medien. Es werden nicht alle Webseiten erfasst. Suchbegriffe können dabei an GDELT übertragen werden.</p><h2>Aktualität</h2><p>Bei als aktuell erkannten Fragen kann eine begrenzte Live-Nachrichtensuche über GDELT erfolgen. Sie deckt nicht das gesamte Internet ab; Ergebnisse können unvollständig oder verspätet sein.</p><h2>Rechte</h2><p>Vor Veröffentlichung Angaben zu Datenschutzrechten, Beschwerdestelle und Kontakt ergänzen. Diese Vorlage ist keine Rechtsberatung.</p></html>`);
-});
-
-app.post('/api/transcribe', rateLimit, async (req, res) => {
-  const audio = req.body?.audio;
-  const mimeType = String(req.body?.mimeType || '').split(';')[0];
-  const allowed = ['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg', 'audio/wav'];
-  if (typeof audio !== 'string' || !audio.length || audio.length > 11_200_000 || !allowed.includes(mimeType) || !/^[A-Za-z0-9+/]+={0,2}$/.test(audio)) {
-    return res.status(400).json({ error: 'Audioformat nicht unterstützt oder Aufnahme zu groß.' });
-  }
-  if (!apiKey) return res.status(503).json({ error: 'Spracherkennung ist noch nicht eingerichtet.' });
-  if (!reserveDailyRequest()) return res.status(429).json({ error: 'Das tägliche LogicX-Limit ist erreicht. Bitte versuche es morgen erneut.' });
-  const bytes = Buffer.from(audio, 'base64');
-  if (!bytes.length || bytes.length > 8 * 1024 * 1024 || bytes.toString('base64').replace(/=+$/, '') !== audio.replace(/=+$/, '')) {
-    return res.status(413).json({ error: 'Die Audioaufnahme ist zu groß.' });
-  }
-  try {
-    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify({ contents: [{ parts: [
-        { text: 'Transkribiere die folgende deutsche Audioaufnahme wortgetreu in normalen Text. Gib ausschließlich den erkannten gesprochenen Text aus. Keine Einleitung, keine Erklärung und keine Zusammenfassung.' },
-        { inline_data: { mime_type: mimeType, data: audio } }
-      ] }], generationConfig: { temperature: 0 } }),
-      signal: AbortSignal.timeout(60_000)
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      console.error('Gemini transcription returned HTTP', response.status);
-      return res.status(502).json({ error: 'Die Audio-Umwandlung ist beim KI-Anbieter fehlgeschlagen.' });
-    }
-    const text = (data.candidates?.[0]?.content?.parts || []).map(part => part.text || '').join('').trim();
-    if (!text) return res.status(422).json({ error: 'Keine verständliche Sprache erkannt.' });
-    return res.json({ text });
-  } catch (error) {
-    console.error('Gemini transcription failed:', error.message);
-    return res.status(502).json({ error: 'Die Audio-Umwandlung konnte den KI-Dienst nicht erreichen.' });
-  }
+  res.type('html').send(`<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Datenschutzhinweise – LogicX</title><style>body{font:16px/1.65 system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;background:#07142e;color:#edf6ff}h1,h2{color:#8de5ff}</style><h1>Datenschutzhinweise – LogicX</h1><p><strong>Entwurf – vor Veröffentlichung vervollständigen und rechtlich prüfen.</strong></p><h2>Verantwortlicher</h2><p>[Name/Firma und Anschrift ergänzen] · [Kontakt-E-Mail ergänzen]</p><h2>Chat-Inhalte</h2><p>Unterhaltungen werden lokal auf dem Gerät gespeichert. Beim Senden werden der zur Antwort nötige Gesprächsverlauf und ausgewählte Anhänge an diesen LogicX-Server übertragen und zur Antwort an Google Gemini weitergegeben. LogicX speichert Chat-Inhalte und Datei-Anhänge nicht dauerhaft in einer Chat-Datenbank. Dateianhänge werden nur für die jeweilige Anfrage verarbeitet. Google verarbeitet Anfragen nach den Bedingungen des verwendeten Gemini-Dienstes.</p><h2>Technische Daten</h2><p>Der Server verarbeitet IP-Adressen kurzzeitig zur Missbrauchs- und Ratenbegrenzung. Der Hostinganbieter kann eigene technische Protokolle führen; hierzu sind Anbieterangaben und Aufbewahrungsfristen zu ergänzen.</p><h2>API-Schlüssel</h2><p>Der Betreiber hinterlegt den Gemini-API-Schlüssel als geheime Servervariable. Er wird nicht an die App ausgeliefert.</p><h2>Aktuelle Suche</h2><p>Bei Fragen mit erkennbarem aktuellem Bezug werden aus der letzten Frage wenige Suchbegriffe an die kostenlose GDELT Context-Suche übermittelt. GDELT liefert aktuelle Nachrichten-Auszüge, Titel und Quelllinks aus beobachteten Medien. Es werden nicht alle Webseiten erfasst. Suchbegriffe können dabei an GDELT übertragen werden.</p><h2>Aktualität</h2><p>Bei als aktuell erkannten Fragen kann eine begrenzte Live-Nachrichtensuche über GDELT erfolgen. Sie deckt nicht das gesamte Internet ab; Ergebnisse können unvollständig oder verspätet sein.</p><h2>Rechte</h2><p>Vor Veröffentlichung Angaben zu Datenschutzrechten, Beschwerdestelle und Kontakt ergänzen. Diese Vorlage ist keine Rechtsberatung.</p></html>`);
 });
 
 app.post('/api/chat', rateLimit, async (req, res) => {
