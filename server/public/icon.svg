@@ -1,19 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<defs>
- <linearGradient id="bg" x1="30" y1="0" x2="480" y2="512" gradientUnits="userSpaceOnUse"><stop stop-color="#08091d"/><stop offset=".55" stop-color="#0b0b27"/><stop offset="1" stop-color="#04142b"/></linearGradient>
- <linearGradient id="purple" x1="110" y1="20" x2="300" y2="360" gradientUnits="userSpaceOnUse"><stop stop-color="#f3b4ff"/><stop offset=".48" stop-color="#a064ff"/><stop offset="1" stop-color="#635dff"/></linearGradient>
- <linearGradient id="blue" x1="430" y1="55" x2="115" y2="440" gradientUnits="userSpaceOnUse"><stop stop-color="#a9fbff"/><stop offset=".4" stop-color="#54d4ff"/><stop offset=".8" stop-color="#5a7eff"/><stop offset="1" stop-color="#b66dff"/></linearGradient>
- <linearGradient id="orbit" x1="45" y1="385" x2="475" y2="100" gradientUnits="userSpaceOnUse"><stop stop-color="#a85aff"/><stop offset=".48" stop-color="#656cff"/><stop offset="1" stop-color="#20d9ff"/></linearGradient>
- <filter id="glow" x="0" y="0" width="512" height="512" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-</defs>
-<rect width="512" height="512" rx="112" fill="url(#bg)"/>
-<ellipse cx="256" cy="256" rx="231" ry="84" transform="rotate(-28 256 256)" fill="none" stroke="url(#orbit)" stroke-width="8" opacity=".96" filter="url(#glow)"/>
-<g transform="translate(-10 55) scale(1.08)" filter="url(#glow)">
- <path d="M112 31 250 114 231 130 114 64Z" fill="url(#purple)" stroke="#eac4ff" stroke-width="2.2" stroke-opacity=".82"/>
- <path d="M114 101 149 120 149 210 114 243Z" fill="url(#purple)" stroke="#d8b5ff" stroke-width="2.2" stroke-opacity=".76"/>
- <path d="M160 255 355 84 355 145 160 289Z" fill="url(#blue)" stroke="#baf4ff" stroke-width="2.2" stroke-opacity=".82"/>
- <path d="M291 181 322 159 378 204 378 253Z" fill="url(#purple)" stroke="#ddbaff" stroke-width="2.2" stroke-opacity=".72"/>
- <path d="M160 278 267 215 378 283 378 336 267 267 160 336Z" fill="url(#blue)" stroke="#b8d7ff" stroke-width="2.2" stroke-opacity=".75"/>
-</g>
-<circle cx="452" cy="79" r="5" fill="#ffffff" filter="url(#glow)"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0b1431"/>
+  <g transform="translate(-15 22) scale(1.3)" stroke-linejoin="round">
+    <path d="M112 31 250 114 231 130 114 64Z" fill="#b18cff"/>
+    <path d="M114 101 149 120 149 210 114 243Z" fill="#9875ff"/>
+    <path d="M160 255 355 84 355 145 160 289Z" fill="#75ddff"/>
+    <path d="M291 181 322 159 378 204 378 253Z" fill="#a27cff"/>
+    <path d="M160 278 267 215 378 283 378 336 267 267 160 336Z" fill="#4fc9ff"/>
+  </g>
 </svg>
