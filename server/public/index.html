@@ -1601,6 +1601,37 @@ body[data-theme="light"] .wordcount-stats strong{color:#1b2939}
  .sidebar,.drawer-scrim{transition:none!important}
 }
 
+
+/* LogicX v56 – mobiles Begrüßungszeichen optisch zentrieren und SVG-Filter-Artefakte entfernen. */
+@media(max-width:720px){
+ .shell:has(#welcome:not([hidden])) #welcome .orb{
+  align-self:center!important;
+  display:block!important;
+  position:relative!important;
+  left:auto!important;right:auto!important;
+  margin-left:auto!important;margin-right:auto!important;
+  background:transparent!important;
+  border:0!important;border-radius:0!important;
+  box-shadow:none!important;filter:none!important;
+  transform:none!important;
+  overflow:visible!important;
+ }
+ .shell:has(#welcome:not([hidden])) #welcome .orbital-mark{
+  left:50%!important;top:50%!important;
+  transform:translate(-50%,-50%)!important;
+  filter:none!important;
+ }
+ .shell:has(#welcome:not([hidden])) #welcome .orbital-mark g,
+ .shell:has(#welcome:not([hidden])) #welcome .orbital-mark path,
+ .shell:has(#welcome:not([hidden])) #welcome .orbital-ring,
+ .shell:has(#welcome:not([hidden])) #welcome .orbital-ring ellipse{
+  filter:none!important;
+ }
+ .shell:has(#welcome:not([hidden])) #welcome .orbital-mark{
+  shape-rendering:geometricPrecision!important;
+ }
+}
+
 /* LogicX v55 – Desktop-Leiste exakt auf die 114px-Navigationskacheln abgestimmt. */
 @media(min-width:721px){
  :root{--logicx-sidebar-width:143px!important}
@@ -1704,7 +1735,7 @@ body[data-theme="light"] .wordcount-stats strong{color:#1b2939}
     <defs><linearGradient id="orbitLine" x1="40" y1="350" x2="605" y2="30" gradientUnits="userSpaceOnUse"><stop stop-color="#a95aff"/><stop offset=".48" stop-color="#6b6cff"/><stop offset="1" stop-color="#20cfff"/></linearGradient><filter id="orbitGlow" x="0" y="0" width="640" height="420" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
     <ellipse cx="320" cy="210" rx="286" ry="104" transform="rotate(-28 320 210)" stroke="url(#orbitLine)" stroke-width="5.5" stroke-linecap="round" filter="url(#orbitGlow)"/>
    </svg>
-   <svg class="orbital-mark" viewBox="0 0 400 350" fill="none" aria-hidden="true">
+   <svg class="orbital-mark" viewBox="45 0 400 350" fill="none" aria-hidden="true">
     <defs><linearGradient id="markPurple" x1="20" y1="8" x2="280" y2="275" gradientUnits="userSpaceOnUse"><stop stop-color="#f4b4ff"/><stop offset=".4" stop-color="#a060ff"/><stop offset="1" stop-color="#615bff"/></linearGradient><linearGradient id="markBlue" x1="355" y1="12" x2="95" y2="310" gradientUnits="userSpaceOnUse"><stop stop-color="#a5faff"/><stop offset=".42" stop-color="#4ccfff"/><stop offset=".78" stop-color="#617bff"/><stop offset="1" stop-color="#b46eff"/></linearGradient><filter id="markGlow" x="-25" y="-25" width="450" height="370" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
     <g filter="url(#markGlow)">
      <path d="M112 31 250 114 231 130 114 64Z" fill="url(#markPurple)" stroke="#eac4ff" stroke-width="2.2" stroke-opacity=".82"/>
