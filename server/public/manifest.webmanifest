@@ -9,13 +9,13 @@
   "theme_color": "#07152f",
   "icons": [
     {
-      "src": "/icon.svg?v=56",
+      "src": "/icon.svg?v=57",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "/apple-touch-icon-v55.png?v=56",
+      "src": "/apple-touch-icon-v55.png?v=57",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"

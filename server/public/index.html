@@ -2,7 +2,7 @@
 <html lang="de"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07152f"><meta name="description" content="LogicX – dein KI-Assistent.">
-<link rel="manifest" href="/manifest.webmanifest?v=55"><link rel="icon" href="/icon.svg?v=55" type="image/svg+xml"><link rel="icon" href="/apple-touch-icon-v55.png?v=55" type="image/png" sizes="180x180"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-v55.png?v=55">
+<link rel="manifest" href="/manifest.webmanifest?v=57"><link rel="icon" href="/icon.svg?v=57" type="image/svg+xml"><link rel="icon" href="/apple-touch-icon-v55.png?v=57" type="image/png" sizes="180x180"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-v55.png?v=57">
 <title>LogicX – KI-Assistent</title>
 <style>
 :root{color-scheme:dark;--bg:#050d20;--panel:#0a1831;--panel2:#102447;--line:#203c66;--text:#edf5ff;--muted:#91a9ca;--blue:#48a9ff;--cyan:#62e1f4;--purple:#8d78ff;--pink:#d16cff}
@@ -1648,7 +1648,38 @@ body[data-theme="light"] .wordcount-stats strong{color:#1b2939}
  .sidebar .nav button{min-width:0}
  .sidebar .nav .nav-caption{min-width:0;overflow-wrap:anywhere;white-space:normal}
 }
-</style>
+
+/* LogicX v57 – modern studio polish, keeping the established layout. */
+:root{--lx-glow:rgba(93,143,255,.16)}
+body{background:radial-gradient(ellipse at 50% -18%,rgba(55,112,188,.30),transparent 47%),radial-gradient(ellipse at 100% 80%,rgba(111,76,197,.16),transparent 32%),radial-gradient(ellipse at 0% 100%,rgba(19,157,184,.11),transparent 34%),#050d20}
+.sidebar{background:linear-gradient(180deg,rgba(8,19,42,.98),rgba(7,15,34,.97));border-right:1px solid rgba(151,185,238,.13)}
+.topbar{background:rgba(6,16,36,.78);border-bottom:1px solid rgba(151,185,238,.12)}
+.composer{border-color:rgba(117,165,228,.32);background:linear-gradient(145deg,rgba(13,31,61,.96),rgba(9,24,49,.97));box-shadow:0 16px 48px rgba(0,0,0,.26),0 0 34px var(--lx-glow)}
+.composer:focus-within{border-color:rgba(105,190,255,.72);box-shadow:0 0 0 3px rgba(73,158,255,.12),0 16px 48px rgba(0,0,0,.26)}
+.send{background:linear-gradient(135deg,#53c8ff 0%,#6577ff 55%,#9a70f7 100%);box-shadow:0 5px 18px rgba(85,139,255,.24)}
+.bubble{border-color:rgba(123,158,211,.23);background:linear-gradient(145deg,rgba(17,39,75,.94),rgba(12,30,61,.96))}
+.msg.assistant .bubble{box-shadow:0 9px 28px rgba(0,0,0,.12)}
+.feature-card{position:relative;overflow:hidden;border:1px solid rgba(130,163,219,.18)!important;background:linear-gradient(145deg,rgba(20,40,75,.88),rgba(11,25,51,.93))!important;box-shadow:0 7px 22px rgba(0,0,0,.13);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.feature-card:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(120deg,rgba(98,174,255,.10),transparent 55%,rgba(154,111,255,.08));transition:opacity .18s ease}
+.feature-card:hover{transform:translateY(-2px);border-color:rgba(114,185,255,.52)!important;box-shadow:0 12px 28px rgba(0,0,0,.24),0 0 20px rgba(78,133,255,.10)}
+.feature-card:hover:before{opacity:1}
+.feature-icon{background:linear-gradient(145deg,rgba(82,166,255,.19),rgba(137,103,255,.18));border:1px solid rgba(147,179,255,.16);color:#9bdcff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.modal{background:linear-gradient(145deg,rgba(13,29,57,.98),rgba(8,19,41,.99));border-color:rgba(127,166,226,.25);box-shadow:0 28px 90px rgba(0,0,0,.60),0 0 34px rgba(75,125,225,.09)}
+.modal input,.modal textarea,.modal select{border-color:rgba(116,155,214,.30);background:rgba(5,16,35,.88)}
+.modal input:focus,.modal textarea:focus,.modal select:focus{outline:none;border-color:#64bbff;box-shadow:0 0 0 3px rgba(75,163,255,.12)}
+.modal-actions .primary{background:linear-gradient(135deg,#388fdf,#665fdf 55%,#9668e8);box-shadow:0 6px 20px rgba(92,112,232,.20)}
+.message-actions button{border:1px solid rgba(128,160,211,.17);background:rgba(255,255,255,.035);border-radius:9px;padding:6px 9px;transition:background .16s ease,border-color .16s ease}
+.message-actions button:hover{background:rgba(84,150,235,.12);border-color:rgba(119,180,255,.35)}
+.create-pdf-modal{width:min(560px,100%)}
+.create-pdf-modal textarea{resize:vertical;min-height:110px}
+.create-pdf-modal .modal-actions .primary{min-width:150px}
+#generatePdfButton:disabled{opacity:.6;cursor:progress}
+body[data-theme="light"] .feature-card{background:linear-gradient(145deg,#fff,#f2f6fc)!important;border-color:#dbe4f1!important}
+body[data-theme="light"] .modal{background:linear-gradient(145deg,#fff,#f3f6fb);border-color:#d6e0ed}
+@media(max-width:720px){.feature-card{min-height:104px}}
+@media(prefers-reduced-motion:reduce){.feature-card,.feature-card:before,.message-actions button{transition:none!important}.feature-card:hover{transform:none}}
+
+</style></style>
 <script>
 (function(){
  let finished=false;
@@ -1848,7 +1879,7 @@ body[data-theme="light"] .wordcount-stats strong{color:#1b2939}
 <button class="feature-card" data-tool-prompt="Erkläre diese Mathematikaufgabe Schritt für Schritt. Zeige den Rechenweg, erkläre jeden Schritt und nenne am Ende eine kurze Probe: "><span class="feature-icon">∑</span><strong>Mathe-Coach</strong><small>Rechenwege verständlich nachvollziehen.</small></button>
 <button class="feature-card" data-tool-prompt="Prüfe die folgende Argumentation sachlich. Trenne Fakten von Meinungen, zeige mögliche Denkfehler und formuliere faire Gegenargumente: "><span class="feature-icon">⚖</span><strong>Argument-Check</strong><small>Gedanken klar und kritisch prüfen.</small></button>
 <button class="feature-card" data-tool-prompt="Fasse diese Besprechungsnotizen als Ergebnisprotokoll zusammen. Ordne Entscheidungen, offene Fragen, Aufgaben und nächste Schritte: "><span class="feature-icon">▤</span><strong>Notiz-Protokoll</strong><small>Notizen in klare nächste Schritte verwandeln.</small></button>
-<button class="feature-card" data-tool-prompt="Erstelle ein professionell strukturiertes Dokument mit Titel, klaren Überschriften, verständlichen Abschnitten, passenden Stichpunkten und einem kurzen Fazit. Thema und gewünschter Inhalt: "><span class="feature-icon">▤</span><strong>PDF erstellen</strong><small>Dokumente entwerfen und sauber als PDF ausgeben.</small></button>
+<button class="feature-card" id="toolCreatePdf"><span class="feature-icon">▤</span><strong>PDF direkt erstellen</strong><small>Thema eingeben und ein fertiges PDF mit Kapiteln und Quellen herunterladen.</small></button>
 <button class="feature-card" data-tool-prompt="Entwickle eine kreative Geschichte mit einer spannenden, altersgerechten Handlung, glaubwürdigen Figuren und einem überraschenden, passenden Ende. Ausgangsidee: "><span class="feature-icon">✧</span><strong>Story-Studio</strong><small>Geschichten und Figuren entwickeln.</small></button>
 <button class="feature-card" id="toolWordCount"><span class="feature-icon">Aa</span><strong>Wortzähler</strong><small>Wörter, Zeichen und Absätze direkt lokal zählen.</small></button></div>
 
@@ -1858,7 +1889,14 @@ body[data-theme="light"] .wordcount-stats strong{color:#1b2939}
 </div>
 <p class="muted-note">Hinweis: Das sind eingebaute LogicX-Funktionen. Externe Dienste wie Google Drive oder andere Drittanbieter-Plugins sind nicht verbunden.</p></section></div>
 
-<div class="modal-backdrop" id="wordCountBackdrop"><section class="modal small-modal wordcount-modal" role="dialog" aria-modal="true" aria-labelledby="wordCountTitle">
+<div class="modal-backdrop" id="createPdfBackdrop"><section class="modal small-modal create-pdf-modal" role="dialog" aria-modal="true" aria-labelledby="createPdfTitle">
+ <div class="modal-head"><div><h2 id="createPdfTitle">PDF aus einem Thema erstellen</h2><p>LogicX recherchiert passende Quellen und erstellt ein fertig formatiertes Dokument.</p></div><button class="modal-x" type="button" id="closeCreatePdf" aria-label="Schließen">×</button></div>
+ <label for="createPdfTopic">Dein Thema oder Auftrag</label><textarea id="createPdfTopic" rows="4" maxlength="500" placeholder="z. B. Erstelle ein verständliches Lernskript über erneuerbare Energien mit Beispielen und einem Fazit."></textarea>
+ <label for="createPdfType">Dokumenttyp</label><select id="createPdfType"><option>Professioneller Überblick</option><option>Lernskript</option><option>Fachbericht</option><option>Anleitung</option><option>Projektkonzept</option></select>
+ <p class="muted-note">Das PDF wird direkt erstellt und heruntergeladen. Quellen werden angefügt, sofern passende Treffer verfügbar sind. Der Inhalt wird nicht dauerhaft auf LogicX gespeichert.</p>
+ <div class="modal-actions"><button type="button" id="cancelCreatePdf" class="subtle-button">Abbrechen</button><button type="button" id="generatePdfButton" class="primary">✦ PDF erstellen</button></div>
+</section></div>
+<div class="modal-backdrop" id="wordCountBackdrop"><div class="modal-backdrop" id="wordCountBackdrop"><section class="modal small-modal wordcount-modal" role="dialog" aria-modal="true" aria-labelledby="wordCountTitle">
  <div class="modal-head"><div><h2 id="wordCountTitle">Wortzähler</h2><p>Dein Text wird nur in diesem Browser ausgewertet.</p></div><button class="modal-x" type="button" id="closeWordCount" aria-label="Schließen">×</button></div>
  <label for="wordCountInput">Text eingeben oder einfügen</label><textarea id="wordCountInput" rows="8" placeholder="Füge hier deinen Text ein …"></textarea>
  <div class="wordcount-stats"><div><strong id="wordCountWords">0</strong><small>Wörter</small></div><div><strong id="wordCountChars">0</strong><small>Zeichen</small></div><div><strong id="wordCountNoSpaces">0</strong><small>Ohne Leerzeichen</small></div><div><strong id="wordCountParagraphs">0</strong><small>Absätze</small></div></div>
@@ -1875,7 +1913,7 @@ body[data-theme="light"] .wordcount-stats strong{color:#1b2939}
 <div class="modal-backdrop" id="projectsBackdrop"><section class="modal projects-modal" role="dialog" aria-modal="true" aria-labelledby="projectsTitle"><div class="modal-head"><div><h2 id="projectsTitle">Projekte</h2><p>Ordne zusammengehörige Chats in eigenen Arbeitsbereichen.</p></div><button class="modal-x" type="button" id="closeProjects" aria-label="Schließen">×</button></div>
 <div id="projectsOverview"><div class="project-create"><input id="projectNameInput" maxlength="48" placeholder="Neues Projekt, z. B. Business-Idee"><button class="primary" type="button" id="createProjectButton">＋ Erstellen</button></div><div class="project-list" id="projectsList"></div></div>
 <div id="projectDetail" hidden><div class="project-detail-head"><button type="button" class="subtle-button" id="projectBack">← Alle Projekte</button><div class="project-detail-actions"><button type="button" class="subtle-button" id="renameProject">Umbenennen</button><button type="button" class="subtle-button danger-button" id="deleteProject">Löschen</button></div></div><h3 id="projectDetailTitle"></h3><p class="project-subtitle">Eigene Unterhaltungen in diesem Projekt</p><div class="modal-actions project-newchat"><button type="button" id="projectNewChat" class="primary">＋ Neuer Chat in diesem Projekt</button></div><div class="project-list" id="projectChatList"></div></div></section></div><div id="logicxToast" class="logicx-toast" role="status" aria-live="polite" hidden></div>
-<script src="/app.js?v=53" defer></script></body></html>
+<script src="/app.js?v=57" defer></script></body></html>
 
 
 

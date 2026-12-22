@@ -92,7 +92,53 @@ function openPdfForMessage(message){
  popup.document.close();
 }
 function formatMessageForDownload(message){return (message.role==='user'?'## Du':'## LogicX')+'\n\n'+String(message.content||'')}
-function renderPromptTemplates(){
+
+function openCreatePdf(){
+ $('#createPdfTopic').value='';
+ $('#createPdfType').value='Professioneller Überblick';
+ $('#createPdfBackdrop').classList.add('open');
+ if(innerWidth>720)$('#createPdfTopic').focus();
+}
+function closeCreatePdf(){
+ $('#createPdfBackdrop').classList.remove('open');
+}
+async function generateTopicPdf(){
+ const topic=$('#createPdfTopic').value.trim();
+ const docType=$('#createPdfType').value;
+ const button=$('#generatePdfButton');
+ if(!topic){showToast('Bitte gib zuerst ein Thema ein.');$('#createPdfTopic').focus();return}
+ if(topic.length>500){showToast('Das Thema ist zu lang.');return}
+ button.disabled=true;button.textContent='Erstelle dein PDF …';
+ const controller=new AbortController();
+ const timeout=window.setTimeout(()=>controller.abort(),150000);
+ const started=performance.now();
+ try{
+  const response=await fetch('/api/create-pdf',{
+   method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({topic,docType}),signal:controller.signal
+  });
+  if(!response.ok){
+   const data=await response.json().catch(()=>({}));
+   throw new Error(data.error||'PDF-Erstellung fehlgeschlagen (HTTP '+response.status+').');
+  }
+  const blob=await response.blob();
+  if(blob.type!=='application/pdf')throw new Error('Der Server hat keine gültige PDF-Datei zurückgegeben.');
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');link.href=url;link.download='logicx-dokument.pdf';link.style.display='none';
+  document.body.append(link);link.click();link.remove();window.setTimeout(()=>URL.revokeObjectURL(url),30000);
+  const sourceCount=Number(response.headers.get('X-LogicX-Source-Count')||0);
+  closeCreatePdf();
+  if(!currentId)createChat(activeProjectId);
+  add('user','Erstelle ein '+docType+' als PDF zum Thema: '+topic,[],[]);
+  add('assistant','Dein PDF wurde erstellt und heruntergeladen. Es enthält ein strukturiertes Dokument mit Kapiteln, Beispielen und Fazit'+(sourceCount?' sowie '+sourceCount+' recherchierten Quellen':'')+'. Die Datei wird nicht dauerhaft auf LogicX gespeichert.',[],[],Math.round(performance.now()-started));
+  showToast('PDF wurde erstellt und heruntergeladen.');
+ }catch(error){
+  const message=error?.name==='AbortError'?'Die PDF-Erstellung hat zu lange gedauert. Bitte versuche es erneut.':(error?.message||'Die PDF-Datei konnte nicht erstellt werden.');
+  showToast(message);
+ }finally{window.clearTimeout(timeout);button.disabled=false;button.textContent='✦ PDF erstellen'}
+}
+
+function renderPromptTemplates(){function renderPromptTemplates(){
  const grid=$('#customPromptGrid');if(!grid)return;grid.innerHTML='';
  if(!promptTemplates.length){const empty=document.createElement('p');empty.className='muted-note';empty.textContent='Noch keine eigenen Vorlagen. Erstelle eine Vorlage für wiederkehrende Aufgaben.';grid.append(empty);return}
  promptTemplates.forEach((template,index)=>{
@@ -158,7 +204,7 @@ function render(){
   if(m.role==='assistant'){
    const actions=document.createElement('div');actions.className='message-actions';
    const copy=document.createElement('button');copy.type='button';copy.textContent='▣ Kopieren';copy.addEventListener('click',()=>copyText(m.content,'Antwort kopiert.'));
-   const pdf=document.createElement('button');pdf.type='button';pdf.textContent='▧ PDF erstellen';pdf.title='PDF-Dokument erstellen und im Druckdialog als PDF speichern';pdf.addEventListener('click',()=>openPdfForMessage(m));
+   const pdf=document.createElement('button');pdf.type='button';pdf.textContent='▧ PDF drucken';pdf.title='Diese Antwort über den Druckdialog als PDF speichern';pdf.addEventListener('click',()=>openPdfForMessage(m));
    const follow=document.createElement('button');follow.type='button';follow.textContent='↗ Weiterfragen';follow.addEventListener('click',()=>{setComposerDraft('Führe deine letzte Antwort bitte weiter aus. Gib mir zusätzliche Beispiele und erkläre, was ich als Nächstes tun kann.');showToast('Folgefrage vorbereitet.')});
    const simplify=document.createElement('button');simplify.type='button';simplify.textContent='✦ Einfacher';simplify.addEventListener('click',()=>{setComposerDraft('Erkläre deine letzte Antwort bitte noch einfacher, mit kurzen Schritten und einem leicht verständlichen Beispiel.');showToast('Einfachere Erklärung vorbereitet.')});
    const voteUp=document.createElement('button');voteUp.type='button';voteUp.textContent='👍';voteUp.title='Antwort hilfreich';voteUp.setAttribute('aria-label','Antwort hilfreich');voteUp.setAttribute('aria-pressed',String(m.feedback==='up'));
@@ -481,7 +527,13 @@ $('#libraryBackdrop').addEventListener('click',event=>{if(event.target.id==='lib
 $('#librarySearch').addEventListener('input',event=>renderLibrary(event.target.value));
 $('#libraryNewChat').addEventListener('click',()=>{closeLibrary();createChat()});
 $('#navImages').addEventListener('click',()=>{closeDrawerForNavigation();fileInput.click()});
-function openPlugins(){renderPromptTemplates();closeDrawerForNavigation();$('#pluginsBackdrop').classList.add('open')}
+$('#toolCreatePdf').addEventListener('click',()=>{closePlugins();openCreatePdf()});
+$('#closeCreatePdf').addEventListener('click',closeCreatePdf);
+$('#cancelCreatePdf').addEventListener('click',closeCreatePdf);
+$('#createPdfBackdrop').addEventListener('click',event=>{if(event.target.id==='createPdfBackdrop')closeCreatePdf()});
+$('#generatePdfButton').addEventListener('click',generateTopicPdf);
+$('#createPdfTopic').addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key==='Enter')generateTopicPdf()});
+function openPlugins(){renderPromptTemplates();closeDrawerForNavigation();$('#pluginsBackdrop').classList.add('open')}function openPlugins(){renderPromptTemplates();closeDrawerForNavigation();$('#pluginsBackdrop').classList.add('open')}
 function closePlugins(){$('#pluginsBackdrop').classList.remove('open')}
 $('#navPlugins').addEventListener('click',openPlugins);
 $('#closePlugins').addEventListener('click',closePlugins);
