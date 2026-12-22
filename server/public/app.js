@@ -191,8 +191,8 @@ function renderAttachmentPreview(){
  });
 }
 function setAttachmentError(message=''){attachmentError.textContent=message}
-function createChat(projectId=activeProjectId,focusInput=true){const existing=current();if(existing&&existing.messages.length===0&&(existing.projectId||null)===(projectId||null)){activeProjectId=projectId||null;render();if(focusInput&&settings.focusOnNewChat&&innerWidth>720)input.focus();setDrawer(false);return existing}const id=makeId();const chat={id,title:'Neuer Chat',messages:[],updated:Date.now(),projectId:projectId||null};chats.push(chat);currentId=id;activeProjectId=projectId||null;persist();render();if(focusInput&&innerWidth>720)input.focus();setDrawer(false);return chat}
-function openChat(id){currentId=id;activeProjectId=current()?.projectId||null;render();setDrawer(false)}
+function createChat(projectId=activeProjectId,focusInput=true){const existing=current();if(existing&&existing.messages.length===0&&(existing.projectId||null)===(projectId||null)){activeProjectId=projectId||null;render();if(focusInput&&settings.focusOnNewChat&&innerWidth>720)input.focus();closeDrawerForNavigation();return existing}const id=makeId();const chat={id,title:'Neuer Chat',messages:[],updated:Date.now(),projectId:projectId||null};chats.push(chat);currentId=id;activeProjectId=projectId||null;persist();render();if(focusInput&&innerWidth>720)input.focus();closeDrawerForNavigation();return chat}
+function openChat(id){currentId=id;activeProjectId=current()?.projectId||null;render();closeDrawerForNavigation()}
 function add(role,content,sources=[],attachments=[],durationMs=null,searches=[]){const c=current();if(!c)return;const message={role,content,sources,searches,attachments,createdAt:Date.now()};if(role==='assistant'&&Number.isFinite(durationMs))message.durationMs=durationMs;c.messages.push(message);c.updated=Date.now();if(role==='user'&&c.messages.filter(m=>m.role==='user').length===1)c.title=titleFrom(c.messages);persist();render()}
 function formatDuration(ms){const seconds=Math.max(0,ms/1000);return seconds<10?seconds.toFixed(1).replace('.',',')+' s':Math.round(seconds)+' s'}
 async function check(){try{const r=await fetch('/api/status');const d=await r.json();status(!!d.configured,d.configured?'KI verbunden':'API-Schlüssel fehlt')}catch{status(false,'Server nicht erreichbar')}}
@@ -365,12 +365,13 @@ function setDrawer(open){
  document.querySelector('.shell').classList.toggle('drawer-open',open);
  drawerScrim.classList.toggle('open',open);
  const toggle=$('#toggleSidebar');
- if(toggle)toggle.setAttribute('aria-expanded',String(open));
+ if(toggle){toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Seitenleiste schließen':'Seitenleiste öffnen');toggle.title=open?'Seitenleiste schließen':'Seitenleiste öffnen'}
  if(!open){moreMenu.hidden=true;moreMenu.style.top='';moreMenu.style.left='';$('#navMore').setAttribute('aria-expanded','false')}
 }
 setDrawer(!sidebar.classList.contains('collapsed'));
+function closeDrawerForNavigation(){if(innerWidth<=720)setDrawer(false)}
 $('#toggleSidebar').addEventListener('click',()=>setDrawer(sidebar.classList.contains('collapsed')));
-drawerScrim.addEventListener('click',()=>setDrawer(false));
+drawerScrim.addEventListener('click',()=>closeDrawerForNavigation());
 let lastMobileMode=innerWidth<=720;
 window.addEventListener('resize',()=>{
  const mobileMode=innerWidth<=720;
@@ -411,7 +412,7 @@ document.addEventListener('touchend',finishDrawerGesture,{passive:true});
 document.addEventListener('touchcancel',()=>{
  sidebar.style.transform='';drawerScrim.style.opacity='';drawerScrim.style.pointerEvents='';drawerGesture=null;
 },{passive:true});
-document.addEventListener('keydown',event=>{if(event.key==='Escape'&&innerWidth<=720&&!sidebar.classList.contains('collapsed'))setDrawer(false)});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&innerWidth<=720&&!sidebar.classList.contains('collapsed'))closeDrawerForNavigation()});
 function renderLibrary(filter=''){
  const list=$('#libraryList');list.innerHTML='';
  const query=filter.trim().toLocaleLowerCase('de');
@@ -429,7 +430,7 @@ function renderLibrary(filter=''){
   button.append(title,meta);button.addEventListener('click',()=>{closeLibrary();openChat(chat.id)});list.append(button);
  });
 }
-function openLibrary(){renderLibrary($('#librarySearch').value);$('#libraryBackdrop').classList.add('open');setDrawer(false);$('#librarySearch').focus()}
+function openLibrary(){renderLibrary($('#librarySearch').value);$('#libraryBackdrop').classList.add('open');closeDrawerForNavigation();$('#librarySearch').focus()}
 function closeLibrary(){$('#libraryBackdrop').classList.remove('open')}
 function renderProjects(){
  const list=$('#projectsList');list.innerHTML='';
@@ -454,7 +455,7 @@ function showProject(projectId){
  if(!items.length){const empty=document.createElement('div');empty.className='project-empty';empty.textContent='Hier ist noch kein Chat. Starte den ersten Chat in diesem Projekt.';list.append(empty)}
  items.forEach(chat=>{const button=document.createElement('button');button.type='button';button.className='project-chat';const title=document.createElement('span');title.textContent=chat.title||'Neuer Chat';const meta=document.createElement('small');meta.textContent=(chat.messages?.length||0)+' Nachrichten';button.append(title,meta);button.addEventListener('click',()=>{closeProjects();openChat(chat.id)});list.append(button)});
 }
-function openProjects(){setDrawer(false);activeProjectId=null;$('#projectsOverview').hidden=false;$('#projectDetail').hidden=true;$('#projectNameInput').value='';renderProjects();$('#projectsBackdrop').classList.add('open')}
+function openProjects(){closeDrawerForNavigation();activeProjectId=null;$('#projectsOverview').hidden=false;$('#projectDetail').hidden=true;$('#projectNameInput').value='';renderProjects();$('#projectsBackdrop').classList.add('open')}
 function closeProjects(){$('#projectsBackdrop').classList.remove('open')}
 $('#navProjects').addEventListener('click',openProjects);
 $('#closeProjects').addEventListener('click',closeProjects);
@@ -479,8 +480,8 @@ $('#closeLibrary').addEventListener('click',closeLibrary);
 $('#libraryBackdrop').addEventListener('click',event=>{if(event.target.id==='libraryBackdrop')closeLibrary()});
 $('#librarySearch').addEventListener('input',event=>renderLibrary(event.target.value));
 $('#libraryNewChat').addEventListener('click',()=>{closeLibrary();createChat()});
-$('#navImages').addEventListener('click',()=>{setDrawer(false);fileInput.click()});
-function openPlugins(){renderPromptTemplates();setDrawer(false);$('#pluginsBackdrop').classList.add('open')}
+$('#navImages').addEventListener('click',()=>{closeDrawerForNavigation();fileInput.click()});
+function openPlugins(){renderPromptTemplates();closeDrawerForNavigation();$('#pluginsBackdrop').classList.add('open')}
 function closePlugins(){$('#pluginsBackdrop').classList.remove('open')}
 $('#navPlugins').addEventListener('click',openPlugins);
 $('#closePlugins').addEventListener('click',closePlugins);
@@ -627,9 +628,9 @@ $('#resetSettings').addEventListener('click',()=>{
  saveSettings();applySettings();showSettings();
 });
 
-$('#navCustomize').addEventListener('click',()=>{setDrawer(false);showSettings();document.querySelector('.settings-modal').scrollTo({top:document.querySelector('.settings-modal').scrollHeight,behavior:'smooth'})});
-$('#navPlanner').addEventListener('click',()=>{setDrawer(false);input.value='Hilf mir, einen übersichtlichen Plan mit Prioritäten, Zeitblöcken und Pausen zu erstellen: ';input.focus();input.dispatchEvent(new Event('input'))});
-$('#navCards').addEventListener('click',()=>{setDrawer(false);input.value='Erstelle eine kompakte, gut strukturierte Lern- oder Infokarte mit Titel, Stichpunkten, Merksatz und Beispiel zu: ';input.focus();input.dispatchEvent(new Event('input'))});
+$('#navCustomize').addEventListener('click',()=>{closeDrawerForNavigation();showSettings();document.querySelector('.settings-modal').scrollTo({top:document.querySelector('.settings-modal').scrollHeight,behavior:'smooth'})});
+$('#navPlanner').addEventListener('click',()=>{closeDrawerForNavigation();input.value='Hilf mir, einen übersichtlichen Plan mit Prioritäten, Zeitblöcken und Pausen zu erstellen: ';input.focus();input.dispatchEvent(new Event('input'))});
+$('#navCards').addEventListener('click',()=>{closeDrawerForNavigation();input.value='Erstelle eine kompakte, gut strukturierte Lern- oder Infokarte mit Titel, Stichpunkten, Merksatz und Beispiel zu: ';input.focus();input.dispatchEvent(new Event('input'))});
 $('#saveSettings').addEventListener('click',()=>{settings.name=$('#displayName').value.trim().slice(0,32)||'Mein Account';saveSettings();applySettings();closeSettings()});
 $('#navMore').addEventListener('click',()=>{
  const open=moreMenu.hidden;
@@ -650,15 +651,15 @@ $('#navMore').addEventListener('click',()=>{
  moreMenu.hidden=!open;
  $('#navMore').setAttribute('aria-expanded',String(open));
 });
-$('#sidebarSettings').addEventListener('click',()=>{setDrawer(false);showSettings()});
+$('#sidebarSettings').addEventListener('click',()=>{closeDrawerForNavigation();showSettings()});
 $('#themeToggle').addEventListener('click',()=>{
  const shell=document.querySelector('.shell');
  const day=shell.classList.toggle('day-mode');
  $('#themeToggle').innerHTML=day?'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.2 14.2A8.4 8.4 0 0 1 9.8 3.8a8.6 8.6 0 1 0 10.4 10.4Z" fill="currentColor"/></svg>';
  $('#themeToggle').setAttribute('aria-label',day?'Dunkle Darstellung':'Helle Darstellung');
 });
-$('#navFocus').addEventListener('click',()=>{const enabled=document.body.classList.toggle('focus-mode');$('#navFocus').setAttribute('aria-pressed',String(enabled));$('#navFocus .nav-caption').textContent=enabled?'Fokusmodus beenden':'Fokusmodus';$('#moreMenu').hidden=true;$('#navMore').setAttribute('aria-expanded','false');setDrawer(false)});
-$('#navIdeas').addEventListener('click',()=>{if(!current())createChat();if(current()?.messages?.length)createChat();input.value='Hilf mir, Ideen zu sammeln und daraus einen konkreten, realistischen nächsten Schritt zu machen. Stelle bei Bedarf kurze Rückfragen und sortiere die Ideen anschließend nach Umsetzbarkeit: ';input.focus();$('#moreMenu').hidden=true;$('#navMore').setAttribute('aria-expanded','false');setDrawer(false);input.dispatchEvent(new Event('input'))});
+$('#navFocus').addEventListener('click',()=>{const enabled=document.body.classList.toggle('focus-mode');$('#navFocus').setAttribute('aria-pressed',String(enabled));$('#navFocus .nav-caption').textContent=enabled?'Fokusmodus beenden':'Fokusmodus';$('#moreMenu').hidden=true;$('#navMore').setAttribute('aria-expanded','false');closeDrawerForNavigation()});
+$('#navIdeas').addEventListener('click',()=>{if(!current())createChat();if(current()?.messages?.length)createChat();input.value='Hilf mir, Ideen zu sammeln und daraus einen konkreten, realistischen nächsten Schritt zu machen. Stelle bei Bedarf kurze Rückfragen und sortiere die Ideen anschließend nach Umsetzbarkeit: ';input.focus();$('#moreMenu').hidden=true;$('#navMore').setAttribute('aria-expanded','false');closeDrawerForNavigation();input.dispatchEvent(new Event('input'))});
 $('#closeAccount').addEventListener('click',()=>$('#accountBackdrop').classList.remove('open'));$('#accountDone').addEventListener('click',()=>$('#accountBackdrop').classList.remove('open'));
 function openProfileWindow(){ $('#profileBackdrop').classList.add('open');$('#profileWindowName').value=settings.name||'Mein Account';$('#profileWindowAvatar').textContent=(settings.name||'L').slice(0,1).toUpperCase() }
 function openPreferencesWindow(){ $('#preferencesBackdrop').classList.add('open');$('#prefReduceMotion').checked=!!settings.reduceMotion;$('#prefCompactMode').checked=!!settings.compactMode;$('#prefEnterToSend').checked=settings.enterToSend!==false;$('#prefSpaceBackground').checked=settings.spaceBackground!==false;$('#prefShowHistory').checked=settings.showHistory!==false }
