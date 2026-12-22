@@ -198,7 +198,7 @@ function rankLiveArticles(articles, query, preferFresh = false) {
   return result.length ? result : scored.slice(0,8).map(item=>item.article);
 }
 
-async function requestLiveSources(query, originalText) {async function requestLiveSources(query, originalText) {
+async function requestLiveSources(query, originalText) {
   const cacheKey = query.toLocaleLowerCase('de') + '|' + originalText.slice(0, 100).toLocaleLowerCase('de');
   const cached = liveSearchCache.get(cacheKey);
   if (cached && Date.now() - cached.at < 120_000) return { articles: cached.articles, failed: false, searches: cached.searches || [] };
@@ -674,4 +674,4 @@ app.post('/api/create-pdf', rateLimit, async (req, res) => {
 });
 
 app.listen(port, '0.0.0.0', () => console.log(`LogicX API listening on port ${port}`));
-app.listen(port, '0.0.0.0', () => console.log(`LogicX API listening on port ${port}`));
+
