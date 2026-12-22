@@ -1,7 +1,18 @@
 const $=s=>document.querySelector(s);
 const sidebar=$('#sidebar'),drawerScrim=$('#drawerScrim');
 const moreMenu=$('#moreMenu');
-document.body.appendChild(moreMenu);
+function syncMoreMenuPlacement(){
+ const nav=sidebar.querySelector('.nav');
+ if(innerWidth<=720){
+  if(nav&&moreMenu.parentElement!==nav)nav.appendChild(moreMenu);
+  moreMenu.dataset.layout='mobile';
+  moreMenu.style.top='';moreMenu.style.left='';
+ }else{
+  if(moreMenu.parentElement!==document.body)document.body.appendChild(moreMenu);
+  moreMenu.dataset.layout='desktop';
+ }
+}
+syncMoreMenuPlacement();
 if(innerWidth<=720)sidebar.classList.add('collapsed');
 const form=$('#form'),input=$('#prompt'),send=$('#send'),messagesEl=$('#messages'),welcome=$('#welcome'),scrollEl=$('#messagesScroll'),statusEl=$('#status'),historyEl=$('#history');
 const fileInput=$('#fileInput'),attachButton=$('#attachButton'),attachmentPreview=$('#attachmentPreview'),attachmentError=$('#attachmentError');
@@ -364,6 +375,7 @@ let lastMobileMode=innerWidth<=720;
 window.addEventListener('resize',()=>{
  const mobileMode=innerWidth<=720;
  if(mobileMode!==lastMobileMode){setDrawer(!mobileMode);lastMobileMode=mobileMode}
+ syncMoreMenuPlacement();
 });
 let drawerGesture=null;
 document.addEventListener('touchstart',e=>{
@@ -621,11 +633,19 @@ $('#navCards').addEventListener('click',()=>{setDrawer(false);input.value='Erste
 $('#saveSettings').addEventListener('click',()=>{settings.name=$('#displayName').value.trim().slice(0,32)||'Mein Account';saveSettings();applySettings();closeSettings()});
 $('#navMore').addEventListener('click',()=>{
  const open=moreMenu.hidden;
+ if(innerWidth<=720){
+  moreMenu.style.top='';moreMenu.style.left='';
+  moreMenu.hidden=!open;
+  $('#navMore').setAttribute('aria-expanded',String(open));
+  if(open)requestAnimationFrame(()=>moreMenu.scrollIntoView({block:'nearest',behavior:settings.reduceMotion?'auto':'smooth'}));
+  return;
+ }
  if(open){
   const trigger=$('#navMore').getBoundingClientRect();
   const maxTop=Math.max(12,innerHeight-Math.min(520,innerHeight-24)-12);
   moreMenu.style.top=Math.round(Math.max(12,Math.min(trigger.top-6,maxTop)))+'px';
-  moreMenu.style.left=Math.round(sidebar.getBoundingClientRect().right+10)+'px';
+  const left=sidebar.classList.contains('collapsed')?12:Math.round(sidebar.getBoundingClientRect().right+12);
+  moreMenu.style.left=left+'px';
  }else{moreMenu.style.top='';moreMenu.style.left=''}
  moreMenu.hidden=!open;
  $('#navMore').setAttribute('aria-expanded',String(open));
