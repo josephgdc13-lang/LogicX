@@ -138,7 +138,7 @@ async function generateTopicPdf(){
  }finally{window.clearTimeout(timeout);button.disabled=false;button.textContent='✦ PDF erstellen'}
 }
 
-function renderPromptTemplates(){function renderPromptTemplates(){
+function renderPromptTemplates(){
  const grid=$('#customPromptGrid');if(!grid)return;grid.innerHTML='';
  if(!promptTemplates.length){const empty=document.createElement('p');empty.className='muted-note';empty.textContent='Noch keine eigenen Vorlagen. Erstelle eine Vorlage für wiederkehrende Aufgaben.';grid.append(empty);return}
  promptTemplates.forEach((template,index)=>{
@@ -533,7 +533,7 @@ $('#cancelCreatePdf').addEventListener('click',closeCreatePdf);
 $('#createPdfBackdrop').addEventListener('click',event=>{if(event.target.id==='createPdfBackdrop')closeCreatePdf()});
 $('#generatePdfButton').addEventListener('click',generateTopicPdf);
 $('#createPdfTopic').addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key==='Enter')generateTopicPdf()});
-function openPlugins(){renderPromptTemplates();closeDrawerForNavigation();$('#pluginsBackdrop').classList.add('open')}function openPlugins(){renderPromptTemplates();closeDrawerForNavigation();$('#pluginsBackdrop').classList.add('open')}
+function openPlugins(){renderPromptTemplates();closeDrawerForNavigation();$('#pluginsBackdrop').classList.add('open')}
 function closePlugins(){$('#pluginsBackdrop').classList.remove('open')}
 $('#navPlugins').addEventListener('click',openPlugins);
 $('#closePlugins').addEventListener('click',closePlugins);
