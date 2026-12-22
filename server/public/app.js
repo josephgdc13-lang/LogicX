@@ -369,7 +369,7 @@ function setDrawer(open){
  if(!open){moreMenu.hidden=true;moreMenu.style.top='';moreMenu.style.left='';$('#navMore').setAttribute('aria-expanded','false')}
 }
 setDrawer(!sidebar.classList.contains('collapsed'));
-function closeDrawerForNavigation(){if(innerWidth<=720)setDrawer(false)}
+function closeDrawerForNavigation(){moreMenu.hidden=true;moreMenu.style.top='';moreMenu.style.left='';$('#navMore').setAttribute('aria-expanded','false');if(innerWidth<=720)setDrawer(false)}
 $('#toggleSidebar').addEventListener('click',()=>setDrawer(sidebar.classList.contains('collapsed')));
 drawerScrim.addEventListener('click',()=>closeDrawerForNavigation());
 let lastMobileMode=innerWidth<=720;
