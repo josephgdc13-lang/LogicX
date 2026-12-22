@@ -72,7 +72,7 @@ function shouldSearchSources(text) {
   if (wantsLiveSources(value)) return true;
   if (value.length < 90 && /^(hallo|hi|hey|guten morgen|guten tag|guten abend|danke|dankeschön|tschüss|ciao|alles klar|okay|ok)[!.?\s]*$/i.test(value)) return false;
   if (/^(schreib|verfasse|formuliere|übersetze|korrigiere|überarbeite|dichte|mach mir einen text|erstelle ein gedicht|erfinde|brainstorme)\b/i.test(value)) return false;
-  return /\?|\b(was ist|was bedeutet|wer ist|wie funktioniert|wie geht|warum|wieso|weshalb|wann|wo liegt|wo befindet|welche[nrs]?|erklär(?:e|en)?|erläutere|recherchier|recherchiere|suche nach|finde heraus|vergleiche|unterschied zwischen|fakten zu|fakten über|informationen zu|infos? über|geschichte (?:von|des|der)|erzähl(?:e)? mir|überblick über|hintergrund zu|nenn mir|nenne mir|gib mir (?:fakten|infos|informationen)|definition von|stand der|aktueller stand)\b/i.test(value);
+  return /\?|\b(quelle[n]?|quellenangaben|beleg(?:e|en)?|zitiere|zitieren|im internet|online recherch|such(?:e)? online|mit quellen|quellen zu|was ist|was bedeutet|wer ist|wie funktioniert|wie geht|warum|wieso|weshalb|wann|wo liegt|wo befindet|welche[nrs]?|erklär(?:e|en)?|erläutere|recherchier|recherchiere|suche nach|finde heraus|vergleiche|unterschied zwischen|fakten zu|fakten über|informationen zu|infos? über|geschichte (?:von|des|der)|erzähl(?:e)? mir|überblick über|hintergrund zu|nenn mir|nenne mir|gib mir (?:fakten|infos|informationen)|definition von|stand der|aktueller stand)\b/i.test(value);
 }
 function makeLiveSearchQuery(text) {
   const tokens = (String(text).toLocaleLowerCase('de').match(/[\p{L}\p{N}][\p{L}\p{N}-]{2,}/gu) || [])
