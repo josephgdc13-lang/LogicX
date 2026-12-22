@@ -745,3 +745,68 @@ applySettings();
 if(chats.length){const lastChat=[...chats].sort((a,b)=>(b.updated||0)-(a.updated||0))[0];openChat(lastChat.id)}else{createChat(null,false)}
 check();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 window.__logicxBootReady?.();
+
+/* Installierbare LogicX-Web-App (PWA) */
+(()=>{
+ const sidebarBottom=document.querySelector('.side-bottom');
+ if(!sidebarBottom)return;
+ const installButton=document.createElement('button');
+ installButton.className='side-action';
+ installButton.id='installAppButton';
+ installButton.type='button';
+ installButton.setAttribute('aria-label','LogicX als App installieren');
+ installButton.innerHTML='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>App installieren</span>';
+ const settingsButton=document.getElementById('sidebarSettings');
+ sidebarBottom.insertBefore(installButton,settingsButton||sidebarBottom.firstChild);
+
+ const backdrop=document.createElement('div');
+ backdrop.className='modal-backdrop';
+ backdrop.id='installAppBackdrop';
+ backdrop.innerHTML='<section class="modal small-modal" role="dialog" aria-modal="true" aria-labelledby="installAppTitle"><div class="modal-head"><div><h2 id="installAppTitle">LogicX installieren</h2><p>Füge LogicX als App zu deinem Gerät hinzu.</p></div><button class="modal-x" id="closeInstallApp" type="button" aria-label="Schließen">×</button></div><p class="muted-note" id="installAppInstructions"></p><div class="modal-actions"><button type="button" class="primary" id="doneInstallApp">Okay</button></div></section>';
+ document.body.append(backdrop);
+ const closeInstructions=()=>backdrop.classList.remove('open');
+ document.getElementById('closeInstallApp').addEventListener('click',closeInstructions);
+ document.getElementById('doneInstallApp').addEventListener('click',closeInstructions);
+ backdrop.addEventListener('click',event=>{if(event.target===backdrop)closeInstructions()});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape')closeInstructions()});
+
+ let deferredInstallPrompt=null;
+ const isInstalled=()=>Boolean(window.matchMedia?.('(display-mode: standalone)').matches||navigator.standalone===true);
+ const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const syncInstallButton=()=>{installButton.hidden=isInstalled()};
+ syncInstallButton();
+ window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();
+  deferredInstallPrompt=event;
+  syncInstallButton();
+ });
+ window.addEventListener('appinstalled',()=>{
+  deferredInstallPrompt=null;
+  installButton.hidden=true;
+  showToast('LogicX wurde als App installiert.');
+ });
+ window.matchMedia?.('(display-mode: standalone)').addEventListener?.('change',syncInstallButton);
+ installButton.addEventListener('click',async()=>{
+  closeDrawerForNavigation();
+  if(deferredInstallPrompt){
+   const promptEvent=deferredInstallPrompt;
+   deferredInstallPrompt=null;
+   try{
+    await promptEvent.prompt();
+    const choice=await promptEvent.userChoice;
+    if(choice?.outcome==='accepted'){
+     installButton.hidden=true;
+     showToast('LogicX wurde installiert.');
+    }else{
+     showToast('Installation wurde nicht abgeschlossen.');
+    }
+    return;
+   }catch{}
+  }
+  const instructions=document.getElementById('installAppInstructions');
+  instructions.textContent=isIOS()
+   ?'Auf iPhone oder iPad: Öffne LogicX in Safari, tippe auf „Teilen“ und wähle anschließend „Zum Home-Bildschirm“.'
+   :'Öffne das Browser-Menü (⋮ oder „Teilen“) und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.';
+  backdrop.classList.add('open');
+ });
+})();
