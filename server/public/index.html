@@ -2,7 +2,7 @@
 <html lang="de"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07152f"><meta name="description" content="LogicX – dein KI-Assistent.">
-<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon.svg">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/icon-192.png">
 <title>LogicX – KI-Assistent</title>
 <style>
 :root{color-scheme:dark;--bg:#050d20;--panel:#0a1831;--panel2:#102447;--line:#203c66;--text:#edf5ff;--muted:#91a9ca;--blue:#48a9ff;--cyan:#62e1f4;--purple:#8d78ff;--pink:#d16cff}
@@ -1600,6 +1600,16 @@ body[data-theme="light"] .wordcount-stats strong{color:#1b2939}
 @media(prefers-reduced-motion:reduce){
  .sidebar,.drawer-scrim{transition:none!important}
 }
+
+/* LogicX v53 – etwas kompaktere Desktop-Seitenleiste ohne abgeschnittene Beschriftungen. */
+@media(min-width:721px){
+ :root{--logicx-sidebar-width:248px!important}
+ .sidebar:not(.collapsed){width:248px!important;flex-basis:248px!important}
+ .sidebar .profile-text{min-width:0;max-width:calc(100% - 44px)}
+ .sidebar .profile-name,.sidebar .profile-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .sidebar .nav button{min-width:0}
+ .sidebar .nav .nav-caption{min-width:0;overflow:hidden;text-overflow:ellipsis}
+}
 </style>
 <script>
 (function(){
@@ -1800,7 +1810,7 @@ body[data-theme="light"] .wordcount-stats strong{color:#1b2939}
 <button class="feature-card" data-tool-prompt="Erkläre diese Mathematikaufgabe Schritt für Schritt. Zeige den Rechenweg, erkläre jeden Schritt und nenne am Ende eine kurze Probe: "><span class="feature-icon">∑</span><strong>Mathe-Coach</strong><small>Rechenwege verständlich nachvollziehen.</small></button>
 <button class="feature-card" data-tool-prompt="Prüfe die folgende Argumentation sachlich. Trenne Fakten von Meinungen, zeige mögliche Denkfehler und formuliere faire Gegenargumente: "><span class="feature-icon">⚖</span><strong>Argument-Check</strong><small>Gedanken klar und kritisch prüfen.</small></button>
 <button class="feature-card" data-tool-prompt="Fasse diese Besprechungsnotizen als Ergebnisprotokoll zusammen. Ordne Entscheidungen, offene Fragen, Aufgaben und nächste Schritte: "><span class="feature-icon">▤</span><strong>Notiz-Protokoll</strong><small>Notizen in klare nächste Schritte verwandeln.</small></button>
-<button class="feature-card" data-tool-prompt="Erstelle ein professionell strukturiertes Dokument mit Titel, klaren Überschriften, verständlichen Abschnitten, passenden Stichpunkten und einem kurzen Fazit. Thema und gewünschter Inhalt: "><span class="feature-icon">▤</span><strong>PDF-Dokument</strong><small>Dokumente entwerfen und anschließend als PDF speichern.</small></button>
+<button class="feature-card" data-tool-prompt="Erstelle ein professionell strukturiertes Dokument mit Titel, klaren Überschriften, verständlichen Abschnitten, passenden Stichpunkten und einem kurzen Fazit. Thema und gewünschter Inhalt: "><span class="feature-icon">▤</span><strong>PDF erstellen</strong><small>Dokumente entwerfen und sauber als PDF ausgeben.</small></button>
 <button class="feature-card" data-tool-prompt="Entwickle eine kreative Geschichte mit einer spannenden, altersgerechten Handlung, glaubwürdigen Figuren und einem überraschenden, passenden Ende. Ausgangsidee: "><span class="feature-icon">✧</span><strong>Story-Studio</strong><small>Geschichten und Figuren entwickeln.</small></button>
 <button class="feature-card" id="toolWordCount"><span class="feature-icon">Aa</span><strong>Wortzähler</strong><small>Wörter, Zeichen und Absätze direkt lokal zählen.</small></button></div>
 
@@ -1827,7 +1837,7 @@ body[data-theme="light"] .wordcount-stats strong{color:#1b2939}
 <div class="modal-backdrop" id="projectsBackdrop"><section class="modal projects-modal" role="dialog" aria-modal="true" aria-labelledby="projectsTitle"><div class="modal-head"><div><h2 id="projectsTitle">Projekte</h2><p>Ordne zusammengehörige Chats in eigenen Arbeitsbereichen.</p></div><button class="modal-x" type="button" id="closeProjects" aria-label="Schließen">×</button></div>
 <div id="projectsOverview"><div class="project-create"><input id="projectNameInput" maxlength="48" placeholder="Neues Projekt, z. B. Business-Idee"><button class="primary" type="button" id="createProjectButton">＋ Erstellen</button></div><div class="project-list" id="projectsList"></div></div>
 <div id="projectDetail" hidden><div class="project-detail-head"><button type="button" class="subtle-button" id="projectBack">← Alle Projekte</button><div class="project-detail-actions"><button type="button" class="subtle-button" id="renameProject">Umbenennen</button><button type="button" class="subtle-button danger-button" id="deleteProject">Löschen</button></div></div><h3 id="projectDetailTitle"></h3><p class="project-subtitle">Eigene Unterhaltungen in diesem Projekt</p><div class="modal-actions project-newchat"><button type="button" id="projectNewChat" class="primary">＋ Neuer Chat in diesem Projekt</button></div><div class="project-list" id="projectChatList"></div></div></section></div><div id="logicxToast" class="logicx-toast" role="status" aria-live="polite" hidden></div>
-<script src="/app.js?v=52" defer></script></body></html>
+<script src="/app.js?v=53" defer></script></body></html>
 
 
 

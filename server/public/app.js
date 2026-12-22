@@ -158,7 +158,7 @@ function render(){
   if(m.role==='assistant'){
    const actions=document.createElement('div');actions.className='message-actions';
    const copy=document.createElement('button');copy.type='button';copy.textContent='▣ Kopieren';copy.addEventListener('click',()=>copyText(m.content,'Antwort kopiert.'));
-   const pdf=document.createElement('button');pdf.type='button';pdf.textContent='▧ PDF speichern';pdf.addEventListener('click',()=>openPdfForMessage(m));
+   const pdf=document.createElement('button');pdf.type='button';pdf.textContent='▧ PDF erstellen';pdf.title='PDF-Dokument erstellen und im Druckdialog als PDF speichern';pdf.addEventListener('click',()=>openPdfForMessage(m));
    const follow=document.createElement('button');follow.type='button';follow.textContent='↗ Weiterfragen';follow.addEventListener('click',()=>{setComposerDraft('Führe deine letzte Antwort bitte weiter aus. Gib mir zusätzliche Beispiele und erkläre, was ich als Nächstes tun kann.');showToast('Folgefrage vorbereitet.')});
    const simplify=document.createElement('button');simplify.type='button';simplify.textContent='✦ Einfacher';simplify.addEventListener('click',()=>{setComposerDraft('Erkläre deine letzte Antwort bitte noch einfacher, mit kurzen Schritten und einem leicht verständlichen Beispiel.');showToast('Einfachere Erklärung vorbereitet.')});
    const voteUp=document.createElement('button');voteUp.type='button';voteUp.textContent='👍';voteUp.title='Antwort hilfreich';voteUp.setAttribute('aria-label','Antwort hilfreich');voteUp.setAttribute('aria-pressed',String(m.feedback==='up'));

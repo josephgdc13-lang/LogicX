@@ -8,7 +8,7 @@
 </defs>
 <rect width="512" height="512" rx="112" fill="url(#bg)"/>
 <ellipse cx="256" cy="256" rx="231" ry="84" transform="rotate(-28 256 256)" fill="none" stroke="url(#orbit)" stroke-width="8" opacity=".96" filter="url(#glow)"/>
-<g transform="translate(89 66) scale(1.25)" filter="url(#glow)">
+<g transform="translate(-10 55) scale(1.08)" filter="url(#glow)">
  <path d="M112 31 250 114 231 130 114 64Z" fill="url(#purple)" stroke="#eac4ff" stroke-width="2.2" stroke-opacity=".82"/>
  <path d="M114 101 149 120 149 210 114 243Z" fill="url(#purple)" stroke="#d8b5ff" stroke-width="2.2" stroke-opacity=".76"/>
  <path d="M160 255 355 84 355 145 160 289Z" fill="url(#blue)" stroke="#baf4ff" stroke-width="2.2" stroke-opacity=".82"/>
