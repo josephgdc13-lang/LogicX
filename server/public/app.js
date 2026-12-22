@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s);
-const sidebar=$('#sidebar'),drawerScrim=$('#drawerScrim'),sidebarRail=$('#sidebarRail');
+const sidebar=$('#sidebar'),drawerScrim=$('#drawerScrim');
 const moreMenu=$('#moreMenu');
 document.body.appendChild(moreMenu);
 if(innerWidth<=720)sidebar.classList.add('collapsed');
@@ -47,6 +47,39 @@ async function copyText(text,label='Text kopiert'){
 function setComposerDraft(text){
  input.value=String(text||'');resizePrompt();input.focus();input.setSelectionRange(input.value.length,input.value.length);
 }
+function escapePdfHtml(value){
+ return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function pdfContentHtml(value){
+ const lines=String(value||'').replace(/\r/g,'').split('\n');let output='',inCode=false,code=[];
+ const inline=line=>escapePdfHtml(line).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(new RegExp('\x60([^\x60]+)\x60','g'),'<code>$1</code>');
+ const flushCode=()=>{if(code.length){output+='<pre>'+escapePdfHtml(code.join('\n'))+'</pre>';code=[]}};
+ for(const line of lines){
+  if(line.trim().startsWith('\x60\x60\x60')){if(inCode){flushCode();inCode=false}else{inCode=true;code=[]}continue}
+  if(inCode){code.push(line);continue}
+  const text=line.trim();
+  if(!text){output+='<div class="space"></div>';continue}
+  if(/^###\s/.test(text)){output+='<h3>'+inline(text.replace(/^###\s*/,''))+'</h3>';continue}
+  if(/^##\s/.test(text)){output+='<h2>'+inline(text.replace(/^##\s*/,''))+'</h2>';continue}
+  if(/^#\s/.test(text)){output+='<h1>'+inline(text.replace(/^#\s*/,''))+'</h1>';continue}
+  if(/^[-*]\s/.test(text)){output+='<p class="bullet">• '+inline(text.replace(/^[-*]\s*/,''))+'</p>';continue}
+  if(/^\d+[.)]\s/.test(text)){output+='<p class="bullet">'+inline(text)+'</p>';continue}
+  if(/^>\s?/.test(text)){output+='<blockquote>'+inline(text.replace(/^>\s?/,''))+'</blockquote>';continue}
+  output+='<p>'+inline(text)+'</p>';
+ }
+ if(inCode)flushCode();
+ return output;
+}
+function openPdfForMessage(message){
+ const popup=window.open('','_blank');
+ if(!popup){showToast('Der Browser hat das PDF-Fenster blockiert. Erlaube Pop-ups für LogicX.');return}
+ const sourceList=(message.sources||[]).filter(source=>source.url).map(source=>'<li><a href="'+escapePdfHtml(source.url)+'">'+escapePdfHtml(source.title||source.domain||source.url)+'</a></li>').join('');
+ const searchList=(message.searches||[]).map(search=>'<li>'+escapePdfHtml(search.name)+' – '+escapePdfHtml(search.status)+(Number.isFinite(search.count)?' ('+search.count+' Treffer)':'')+'</li>').join('');
+ const sourceHtml=sourceList||searchList?'<section class="sources"><h2>Quellen und Recherche</h2>'+(searchList?'<h3>Abgefragte Suchdienste</h3><ul>'+searchList+'</ul>':'')+(sourceList?'<h3>Gefundene Quellen</h3><ul>'+sourceList+'</ul>':'')+'</section>':'';
+ popup.document.open();
+ popup.document.write('<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LogicX – Dokument</title><style>@page{size:A4;margin:20mm}*{box-sizing:border-box}body{font:11.5pt/1.58 Arial,Helvetica,sans-serif;color:#172033;max-width:760px;margin:0 auto;padding:24px}header{border-bottom:2px solid #5366cf;padding-bottom:12px;margin-bottom:24px}header small{color:#5d6b83;letter-spacing:.08em;text-transform:uppercase}h1{font-size:22pt;line-height:1.2;margin:8px 0}h2{font-size:16pt;margin:26px 0 8px}h3{font-size:12pt;margin:20px 0 6px}p{margin:0 0 10px}p.bullet{padding-left:12px}blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid #6474ce;background:#f3f5fb}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f4f8;border:1px solid #e1e6ef;border-radius:6px;padding:12px;font:9pt/1.5 monospace}code{background:#f1f3f8;padding:1px 3px;border-radius:3px}.space{height:5px}.sources{border-top:1px solid #d8deea;margin-top:30px;padding-top:10px;font-size:9pt;overflow-wrap:anywhere}.sources h2{font-size:13pt}.sources ul{padding-left:20px}.sources a{color:#334fc1}footer{margin-top:30px;padding-top:8px;border-top:1px solid #e1e5ed;color:#6b7483;font-size:8pt}@media print{body{padding:0}}</style></head><body><header><small>LogicX · Dokument</small><h1>'+escapePdfHtml(current()?.title||'Antwort')+'</h1><div>'+new Date().toLocaleDateString('de-DE')+'</div></header><main>'+pdfContentHtml(message.content)+'</main>'+sourceHtml+'<footer>Erstellt mit LogicX · Im Druckdialog „Als PDF speichern“ auswählen.</footer><script>window.addEventListener("load",()=>setTimeout(()=>window.print(),350));</script></body></html>');
+ popup.document.close();
+}
 function formatMessageForDownload(message){return (message.role==='user'?'## Du':'## LogicX')+'\n\n'+String(message.content||'')}
 function renderPromptTemplates(){
  const grid=$('#customPromptGrid');if(!grid)return;grid.innerHTML='';
@@ -86,10 +119,15 @@ function render(){
   b.textContent=String(m.content||'').replace(/^([ \\t]*)\\*([ \\t]+)/gm,'$1- ').replace(/^([ \\t]*)(?:\\(\\d+\\)|\\d+[.)])([ \\t]+)/gm,'$1- ');
   wrap.append(b);
   if(m.attachments?.length){const files=document.createElement('div');files.className='msg-files';m.attachments.forEach(file=>{const chip=document.createElement('span');chip.className='msg-file';chip.textContent=iconForKind(file.kind)+'  '+file.name;files.append(chip)});wrap.append(files)}
-  if(m.sources?.length){
+  if(m.searches?.length||m.sources?.length){
    const src=document.createElement('div');src.className='sources';if(settings.expandSources)src.classList.add('expanded');
-   const label=document.createElement('span');label.className='sources-label';label.textContent='Quellen';src.append(label);
-   m.sources.forEach(s=>{
+   const label=document.createElement('span');label.className='sources-label';label.textContent=m.searches?.length?'Quellen & Suchdienste':'Quellen';src.append(label);
+   (m.searches||[]).forEach(search=>{
+    const provider=document.createElement('span');provider.className='source-provider';
+    provider.textContent=String(search.name||'Suchdienst')+' · '+String(search.status||'Status unbekannt')+(Number.isFinite(search.count)?' · '+search.count+' Treffer':'');
+    provider.title=provider.textContent;src.append(provider);
+   });
+   (m.sources||[]).forEach(s=>{
     if(s.url){
      const a=document.createElement('a');a.className='source-link';a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';
      a.textContent=s.domain||s.title||s.url;
@@ -100,7 +138,7 @@ function render(){
      const note=document.createElement('span');note.className='source-note';note.textContent=s.title||'Keine externen Quellen gefunden';src.append(note);
     }
    });
-   if(m.sources.length>2&&!settings.expandSources){const more=document.createElement('button');more.type='button';more.className='source-more';more.textContent='… +'+(m.sources.length-2);more.setAttribute('aria-expanded','false');more.addEventListener('click',()=>{const expanded=src.classList.toggle('expanded');more.textContent=expanded?'Weniger':'… +'+(m.sources.length-2);more.setAttribute('aria-expanded',String(expanded))});src.append(more)}
+   if((m.sources||[]).length>2&&!settings.expandSources){const more=document.createElement('button');more.type='button';more.className='source-more';more.textContent='Alle '+m.sources.length+' Quellen';more.setAttribute('aria-expanded','false');more.addEventListener('click',()=>{const expanded=src.classList.toggle('expanded');more.textContent=expanded?'Weniger':'Alle '+m.sources.length+' Quellen';more.setAttribute('aria-expanded',String(expanded))});src.append(more)}
    wrap.append(src);
   }
   if(m.role==='assistant'&&settings.showResponseTime!==false&&Number.isFinite(m.durationMs)){const timing=document.createElement('div');timing.className='response-time';timing.textContent='Antwortzeit · '+formatDuration(m.durationMs);wrap.append(timing)}
@@ -109,13 +147,14 @@ function render(){
   if(m.role==='assistant'){
    const actions=document.createElement('div');actions.className='message-actions';
    const copy=document.createElement('button');copy.type='button';copy.textContent='▣ Kopieren';copy.addEventListener('click',()=>copyText(m.content,'Antwort kopiert.'));
+   const pdf=document.createElement('button');pdf.type='button';pdf.textContent='▧ PDF speichern';pdf.addEventListener('click',()=>openPdfForMessage(m));
    const follow=document.createElement('button');follow.type='button';follow.textContent='↗ Weiterfragen';follow.addEventListener('click',()=>{setComposerDraft('Führe deine letzte Antwort bitte weiter aus. Gib mir zusätzliche Beispiele und erkläre, was ich als Nächstes tun kann.');showToast('Folgefrage vorbereitet.')});
    const simplify=document.createElement('button');simplify.type='button';simplify.textContent='✦ Einfacher';simplify.addEventListener('click',()=>{setComposerDraft('Erkläre deine letzte Antwort bitte noch einfacher, mit kurzen Schritten und einem leicht verständlichen Beispiel.');showToast('Einfachere Erklärung vorbereitet.')});
    const voteUp=document.createElement('button');voteUp.type='button';voteUp.textContent='👍';voteUp.title='Antwort hilfreich';voteUp.setAttribute('aria-label','Antwort hilfreich');voteUp.setAttribute('aria-pressed',String(m.feedback==='up'));
    const voteDown=document.createElement('button');voteDown.type='button';voteDown.textContent='👎';voteDown.title='Antwort nicht hilfreich';voteDown.setAttribute('aria-label','Antwort nicht hilfreich');voteDown.setAttribute('aria-pressed',String(m.feedback==='down'));
    const vote=value=>{m.feedback=m.feedback===value?null:value;persist();render();showToast(m.feedback==='up'?'Danke für dein Feedback!':m.feedback==='down'?'Feedback gespeichert.':'Feedback zurückgenommen.')};
    voteUp.addEventListener('click',()=>vote('up'));voteDown.addEventListener('click',()=>vote('down'));
-   actions.append(copy,follow,simplify,voteUp,voteDown);wrap.append(actions);
+   actions.append(copy,pdf,follow,simplify,voteUp,voteDown);wrap.append(actions);
   }
   row.append(wrap);messagesEl.append(row);
  }
@@ -143,7 +182,7 @@ function renderAttachmentPreview(){
 function setAttachmentError(message=''){attachmentError.textContent=message}
 function createChat(projectId=activeProjectId,focusInput=true){const existing=current();if(existing&&existing.messages.length===0&&(existing.projectId||null)===(projectId||null)){activeProjectId=projectId||null;render();if(focusInput&&settings.focusOnNewChat&&innerWidth>720)input.focus();setDrawer(false);return existing}const id=makeId();const chat={id,title:'Neuer Chat',messages:[],updated:Date.now(),projectId:projectId||null};chats.push(chat);currentId=id;activeProjectId=projectId||null;persist();render();if(focusInput&&innerWidth>720)input.focus();setDrawer(false);return chat}
 function openChat(id){currentId=id;activeProjectId=current()?.projectId||null;render();setDrawer(false)}
-function add(role,content,sources=[],attachments=[],durationMs=null){const c=current();if(!c)return;const message={role,content,sources,attachments,createdAt:Date.now()};if(role==='assistant'&&Number.isFinite(durationMs))message.durationMs=durationMs;c.messages.push(message);c.updated=Date.now();if(role==='user'&&c.messages.filter(m=>m.role==='user').length===1)c.title=titleFrom(c.messages);persist();render()}
+function add(role,content,sources=[],attachments=[],durationMs=null,searches=[]){const c=current();if(!c)return;const message={role,content,sources,searches,attachments,createdAt:Date.now()};if(role==='assistant'&&Number.isFinite(durationMs))message.durationMs=durationMs;c.messages.push(message);c.updated=Date.now();if(role==='user'&&c.messages.filter(m=>m.role==='user').length===1)c.title=titleFrom(c.messages);persist();render()}
 function formatDuration(ms){const seconds=Math.max(0,ms/1000);return seconds<10?seconds.toFixed(1).replace('.',',')+' s':Math.round(seconds)+' s'}
 async function check(){try{const r=await fetch('/api/status');const d=await r.json();status(!!d.configured,d.configured?'KI verbunden':'API-Schlüssel fehlt')}catch{status(false,'Server nicht erreichbar')}}
 function fileToBase64(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error('Datei konnte nicht gelesen werden.'));reader.onload=()=>{const value=String(reader.result||'');const comma=value.indexOf(',');if(comma<0)return reject(new Error('Dateiformat konnte nicht vorbereitet werden.'));resolve(value.slice(comma+1))};reader.readAsDataURL(blob)})}
@@ -247,7 +286,7 @@ async function submit(text){
   const duration=Math.round(performance.now()-started);typing.remove();
   if(!response.ok)throw new Error(data.error||'Die Anfrage ist fehlgeschlagen (HTTP '+response.status+').');
   if(typeof data.content!=='string'||!data.content.trim())throw new Error('LogicX hat eine leere Antwort erhalten. Bitte versuche es erneut.');
-  add('assistant',data.content,Array.isArray(data.sources)?data.sources:[],[],duration);
+  add('assistant',data.content,Array.isArray(data.sources)?data.sources:[],[],duration,Array.isArray(data.searches)?data.searches:[]);
  }catch(error){
   typing.remove();
   const message=error?.name==='AbortError'
@@ -314,15 +353,11 @@ function setDrawer(open){
  sidebar.classList.toggle('collapsed',!open);
  document.querySelector('.shell').classList.toggle('drawer-open',open);
  drawerScrim.classList.toggle('open',open);
- sidebarRail.setAttribute('aria-expanded',String(open));
- sidebarRail.setAttribute('aria-label',open?'Seitenleiste schließen':'Seitenleiste öffnen');
- sidebarRail.title=open?'Seitenleiste schließen':'Seitenleiste öffnen';
  const toggle=$('#toggleSidebar');
  if(toggle)toggle.setAttribute('aria-expanded',String(open));
  if(!open){moreMenu.hidden=true;moreMenu.style.top='';moreMenu.style.left='';$('#navMore').setAttribute('aria-expanded','false')}
 }
 setDrawer(!sidebar.classList.contains('collapsed'));
-sidebarRail.addEventListener('click',()=>setDrawer(sidebar.classList.contains('collapsed')));
 $('#toggleSidebar').addEventListener('click',()=>setDrawer(sidebar.classList.contains('collapsed')));
 drawerScrim.addEventListener('click',()=>setDrawer(false));
 let lastMobileMode=innerWidth<=720;
@@ -332,32 +367,29 @@ window.addEventListener('resize',()=>{
 });
 let drawerGesture=null;
 document.addEventListener('touchstart',e=>{
- if(e.touches.length!==1)return;
+ if(innerWidth>720||e.touches.length!==1)return;
  const t=e.touches[0],closed=sidebar.classList.contains('collapsed'),rect=sidebar.getBoundingClientRect();
- const inRail=t.clientX<=48;
- const onPanel=!closed&&t.clientX>=42&&t.clientX<=rect.right+10;
- if((closed&&inRail)||onPanel){
-  drawerGesture={x:t.clientX,y:t.clientY,closed,width:Math.max(120,Math.round(rect.width||143))};
- }
+ const fromEdge=closed&&t.clientX<=22;
+ const fromPanel=!closed&&t.clientX<=Math.min(rect.right,300);
+ if(fromEdge||fromPanel)drawerGesture={x:t.clientX,y:t.clientY,closed,width:Math.max(260,Math.round(innerWidth*.84))};
 },{passive:true});
 document.addEventListener('touchmove',e=>{
  if(!drawerGesture||e.touches.length!==1)return;
  const t=e.touches[0],dx=t.clientX-drawerGesture.x,dy=t.clientY-drawerGesture.y;
- if(Math.abs(dy)>Math.abs(dx)+8){sidebar.style.transform='';drawerScrim.style.opacity='';drawerGesture=null;return}
+ if(Math.abs(dy)>Math.abs(dx)+10){sidebar.style.transform='';drawerScrim.style.opacity='';drawerGesture=null;return}
  if(Math.abs(dx)<5)return;
  const width=drawerGesture.width;
  const tx=drawerGesture.closed?-width+Math.max(0,Math.min(width,dx)):Math.max(-width,Math.min(0,dx));
  sidebar.style.transform='translateX('+tx+'px)';
  const progress=Math.max(0,Math.min(1,(tx+width)/width));
  drawerScrim.style.opacity=String(progress*.58);
- drawerScrim.style.pointerEvents=progress>0.02?'auto':'none';
+ drawerScrim.style.pointerEvents=progress>.02?'auto':'none';
 },{passive:true});
 let suppressDrawerClickUntil=0;
 function finishDrawerGesture(e){
  if(!drawerGesture)return;
- const t=e.changedTouches?.[0],dx=t?t.clientX-drawerGesture.x:0,threshold=drawerGesture.width*.22;
- const moved=Math.abs(dx)>12;
- if(moved)suppressDrawerClickUntil=Date.now()+500;
+ const t=e.changedTouches?.[0],dx=t?t.clientX-drawerGesture.x:0,threshold=64;
+ if(Math.abs(dx)>12)suppressDrawerClickUntil=Date.now()+450;
  const open=drawerGesture.closed?dx>threshold:dx>-threshold;
  sidebar.style.transform='';drawerScrim.style.opacity='';drawerScrim.style.pointerEvents='';
  setDrawer(open);drawerGesture=null;
@@ -367,6 +399,7 @@ document.addEventListener('touchend',finishDrawerGesture,{passive:true});
 document.addEventListener('touchcancel',()=>{
  sidebar.style.transform='';drawerScrim.style.opacity='';drawerScrim.style.pointerEvents='';drawerGesture=null;
 },{passive:true});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&innerWidth<=720&&!sidebar.classList.contains('collapsed'))setDrawer(false)});
 function renderLibrary(filter=''){
  const list=$('#libraryList');list.innerHTML='';
  const query=filter.trim().toLocaleLowerCase('de');
@@ -541,6 +574,7 @@ function cleanBackupChat(chat){
  if(!chat||typeof chat.id!=='string'||!Array.isArray(chat.messages))return null;
  const messages=chat.messages.slice(0,5000).filter(m=>m&&['user','assistant'].includes(m.role)&&typeof m.content==='string').map(m=>({
   role:m.role,content:m.content.slice(0,200000),
+  searches:Array.isArray(m.searches)?m.searches.slice(0,12).map(search=>({name:String(search?.name||'').slice(0,100),status:String(search?.status||'').slice(0,60),count:Number.isFinite(search?.count)?search.count:0})):[],
   sources:Array.isArray(m.sources)?m.sources.slice(0,40).map(source=>({
    title:String(source?.title||'').slice(0,300),domain:String(source?.domain||'').slice(0,200),
    url:typeof source?.url==='string'&&/^https?:\/\//i.test(source.url)?source.url:''
