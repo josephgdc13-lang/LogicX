@@ -756,6 +756,26 @@ window.__logicxBootReady?.();
  installButton.type='button';
  installButton.setAttribute('aria-label','LogicX als App installieren');
  installButton.innerHTML='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>App installieren</span>';
+ const installStyle=document.createElement('style');
+ installStyle.id='logicx-install-floating';
+ installStyle.textContent=`
+@media(max-width:720px){
+ #installAppButton{
+  position:fixed!important;z-index:90!important;
+  top:calc(58px + env(safe-area-inset-top))!important;right:12px!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;min-width:0!important;min-height:38px!important;height:38px!important;
+  margin:0!important;padding:7px 11px!important;gap:7px!important;
+  border:1px solid #7864bf!important;border-radius:12px!important;
+  background:linear-gradient(115deg,#231849,#122b4b)!important;
+  color:#f0eaff!important;box-shadow:0 8px 28px #0007!important;
+  font:600 12px/1 system-ui,sans-serif!important;white-space:nowrap!important;
+ }
+ #installAppButton svg{width:17px!important;height:17px!important;flex:0 0 17px!important}
+ .shell:has(#welcome[hidden]) #installAppButton{top:calc(10px + env(safe-area-inset-top))!important}
+ #installAppButton[hidden]{display:none!important}
+}`;
+ document.head.append(installStyle);
  const settingsButton=document.getElementById('sidebarSettings');
  sidebarBottom.insertBefore(installButton,settingsButton||sidebarBottom.firstChild);
 
