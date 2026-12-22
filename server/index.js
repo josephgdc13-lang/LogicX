@@ -169,14 +169,16 @@ async function requestGoogleNewsRss(query, language, region, edition) {
 async function requestLiveSources(query, originalText) {
   const cacheKey = query.toLocaleLowerCase('de') + '|' + originalText.slice(0, 100).toLocaleLowerCase('de');
   const cached = liveSearchCache.get(cacheKey);
-  if (cached && Date.now() - cached.at < 120_000) return { articles: cached.articles, failed: false };
+  if (cached && Date.now() - cached.at < 120_000) return { articles: cached.articles, failed: false, searches: cached.searches || [] };
   const jobs = await Promise.allSettled([
     requestGdeltContext(query),
     requestGdeltArticles(query),
     requestGoogleNewsRss(originalText || query, 'de', 'DE', 'DE:de'),
     requestGoogleNewsRss(originalText || query, 'en-US', 'US', 'US:en')
   ]);
+  const searchNames = ['GDELT Context 2.0','GDELT DOC 2.0','Google News RSS Deutschland','Google News RSS International'];
   const fulfilled = jobs.filter(job => job.status === 'fulfilled');
+  const searches = jobs.map((job,index) => ({ name: searchNames[index], status: job.status === 'fulfilled' ? 'abgerufen' : 'nicht erreichbar', count: job.status === 'fulfilled' ? job.value.length : 0 }));
   const gathered = fulfilled.flatMap(job => job.value);
   const byUrl = new Map();
   for (const article of gathered) {
@@ -194,9 +196,9 @@ async function requestLiveSources(query, originalText) {
     .sort((a, b) => (Date.parse(b.publishedAt || '') || 0) - (Date.parse(a.publishedAt || '') || 0)
       || Number(Boolean(b.context)) - Number(Boolean(a.context)))
     .slice(0, 16);
-  liveSearchCache.set(cacheKey, { at: Date.now(), articles });
+  liveSearchCache.set(cacheKey, { at: Date.now(), articles, searches });
   if (liveSearchCache.size > 250) liveSearchCache.delete(liveSearchCache.keys().next().value);
-  return { articles, failed: fulfilled.length === 0 };
+  return { articles, failed: fulfilled.length === 0, searches };
 }
 
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'LogicX API', hosting: 'free' }));
@@ -306,15 +308,18 @@ app.post('/api/chat', rateLimit, async (req, res) => {
   const liveSearchRequested = shouldSearchSources(lastUserMessage);
   let liveArticles = [];
   let liveSearchFailed = false;
+  let liveSearches = [];
   if (liveSearchRequested) {
     const liveQuery = makeLiveSearchQuery(recentUserContext) || makeLiveSearchQuery(lastUserMessage) || lastUserMessage.slice(0, 100);
     try {
       const result = await requestLiveSources(liveQuery, recentUserContext || lastUserMessage);
       liveArticles = result.articles;
       liveSearchFailed = result.failed;
+      liveSearches = result.searches || [];
     } catch (error) {
       console.error('Live source search failed:', error.message);
       liveSearchFailed = true;
+      liveSearches = ['GDELT Context 2.0','GDELT DOC 2.0','Google News RSS Deutschland','Google News RSS International'].map(name => ({ name, status: 'Suchanfrage fehlgeschlagen', count: 0 }));
     }
   }
   const liveSourceContext = liveSearchRequested
@@ -446,7 +451,7 @@ app.post('/api/chat', rateLimit, async (req, res) => {
     : (liveSearchRequested
       ? [{ title: 'Keine passenden externen Live-Quellen gefunden', url: null, domain: 'Keine Live-Quellen', seen: '', provider: liveSearchFailed ? 'Suchdienste nicht erreichbar' : 'Keine Treffer' }]
       : []);
-  return res.json({ content: answer, model, webSearch: liveSearchRequested, sources });
+  return res.json({ content: answer, model, webSearch: liveSearchRequested, sources, searches: liveSearches });
 });
 
 app.listen(port, '0.0.0.0', () => console.log(`LogicX API listening on port ${port}`));
