@@ -1,37 +1,20 @@
-# AuftragGPT — Gemini-gestützter Auftragsassistent
+# AuftragGPT — Auftragsassistent mit Benutzerkonten
 
-Ein Web-Prototyp für kleine Dienstleistungsbetriebe. Das Node-Backend stellt die Oberfläche bereit und ruft Gemini serverseitig auf. Der API-Key wird niemals an den Browser ausgeliefert.
+AuftragGPT ist eine Web-App für kleine Dienstleistungsbetriebe. Nutzer registrieren sich mit Name, E-Mail-Adresse und Passwort. Jeder Zugang erhält einen eigenen, getrennt gespeicherten Arbeitsbereich.
 
-## Automatischer Ablauf
+## Funktionen
 
-Wenn eine neue Anfrage über das Formular gespeichert wird und Gemini eingerichtet sowie freigeschaltet ist, kann AuftragGPT:
+- Registrierung und Anmeldung mit E-Mail-Adresse und Passwort
+- Passwort-Hashes mit Node.js scrypt; Passwörter werden nicht im Klartext gespeichert
+- Serverseitige, zufällige Sitzungs-Tokens in HttpOnly-/Secure-Cookies
+- Eigene Anfragen, Kunden und Angebotsentwürfe pro Konto
+- Speicherung in PostgreSQL statt im Local Storage des Browsers
+- Gemini-Analyse automatisch für angemeldete Nutzer, ohne zusätzlichen KI-Zugangscode
+- KI-Entwürfe bleiben unverbindlich; Preise, Steuern, Rabatte, Materialkosten, Dauer und Zusagen werden nicht erfunden
 
-- die Kunden-Nachricht klassifizieren und zusammenfassen
-- Leistungsart, Dringlichkeit, Zeitwunsch und genannte Mengen erkennen
-- konkrete Arbeitsschritte vorschlagen
-- fehlende Informationen als Rückfragen auflisten
-- einen Angebotsentwurf mit einem vorsichtigen Leistungsumfang erstellen
+## Render-Konfiguration
 
-Der Angebotsentwurf bleibt unverbindlich. Preise, Steuern, Rabatte, Materialkosten, Dauer und Zusagen werden nicht erfunden. Der Betrieb muss jeden Entwurf prüfen und den Preis selbst festlegen.
-
-## Gemini sicher konfigurieren
-
-Im Render-Dashboard des Web Service unter **Environment** folgende Variablen hinzufügen:
-
-| Key | Value |
-|---|---|
-| `GEMINI_API_KEY` | Dein Schlüssel aus Google AI Studio |
-| `APP_PASSWORD` | Ein eigener, langer und einzigartiger Zugangscode |
-| `GEMINI_MODEL` | Optional: `gemini-3.8-flash` |
-
-Wichtig:
-- Trage den Gemini-Key ausschließlich im Render-Dashboard als Environment-Secret ein. Nicht in GitHub, nicht in HTML/JavaScript und nicht in einen Chat.
-- Der Zugangscode `APP_PASSWORD` schützt den öffentlichen KI-Endpunkt, damit Besucher nicht ohne Zugang dein Gemini-Kontingent verbrauchen.
-- Nach dem Speichern der Variablen muss Render den Dienst neu deployen. Danach auf der Website auf **KI verbinden** klicken und den Wert von `APP_PASSWORD` eingeben.
-- Der Browser erhält nur ein signiertes, kurzlebiges HttpOnly-Cookie. Der Gemini-Key wird nie an den Browser gesendet.
-- Der Server begrenzt KI-Anfragen pro IP und global pro Prozess. Diese einfache Begrenzung ist kein vollständiger Schutz vor Missbrauch.
-
-## Render Web Service
+Web Service:
 
 - Repository: `josephgdc13-lang/LogicX`
 - Branch: `auftraggpt`
@@ -41,30 +24,52 @@ Wichtig:
 - Health Check: `/healthz`
 - Runtime: Node.js 20+
 
+Erforderliche Environment-Variablen:
+
+| Key | Bedeutung |
+|---|---|
+| `DATABASE_URL` | Interne Render-Postgres-Verbindungs-URL |
+| `GEMINI_API_KEY` | Gemini-API-Key; nur serverseitig speichern |
+| `GEMINI_MODEL` | Optionales Modell-Override |
+
+`APP_PASSWORD` wird nicht mehr verwendet. Nutzer melden sich mit ihrem eigenen Konto an. Der Gemini-Key wird nie an den Browser ausgeliefert.
+
+## KI-Limits
+
+- 10 KI-Analysen pro Konto und Tag
+- Maximal 150 Analysen pro Tag über alle Konten
+- Zusätzlich 8 Anfragen pro IP-Adresse innerhalb von 10 Minuten
+
+Die Limits schützen das gemeinsame API-Kontingent. Sie sind keine Abrechnung oder Zusage eines kostenlosen Gemini-Tarifs. Prüfe Nutzung und Abrechnung im Google-AI-Projekt.
+
 ## API-Routen
 
-- `GET /api/status` — Status ohne geheime Werte
-- `POST /api/login` — Zugangscode prüfen und Sitzung starten
-- `POST /api/logout` — Sitzung beenden
-- `POST /api/analyze` — Text über Gemini analysieren (geschützte Sitzung erforderlich)
-- `GET /healthz` — Render-Health-Check
+- `GET /api/status` — KI-Konfigurationsstatus ohne geheime Werte
+- `POST /api/auth/register` — Benutzerkonto anlegen
+- `POST /api/auth/login` — anmelden
+- `GET /api/auth/me` — aktuelles Konto prüfen
+- `POST /api/auth/logout` — abmelden
+- `GET /api/data` — Daten des angemeldeten Kontos lesen
+- `PUT /api/data` — Daten des angemeldeten Kontos speichern
+- `POST /api/analyze` — Nachricht über Gemini analysieren
+- `GET /healthz` — Server- und Datenbank-Health-Check
 
-## Daten und Datenschutz
+## Wichtige Einschränkungen vor einem öffentlichen Start
 
-- Die Oberfläche speichert Formulareinträge weiterhin im Local Storage des jeweils verwendeten Browsers. Es gibt keine Cloud-Datenbank oder geräteübergreifende Synchronisierung.
-- Für die Gemini-Analyse werden nur der Nachrichtentext und die ausgewählte Kategorie an Google übermittelt. Name, E-Mail, Telefonnummer und Ort werden vom Frontend nicht an die Gemini-Route gesendet.
-- Vor der Nutzung mit echten Kundendaten sind ein vollständiges Datenschutzkonzept, geeignete Rechtsgrundlage/Information der Betroffenen, sichere Nutzerkonten, Datenbank, Lösch- und Exportprozesse sowie ggf. vertragliche Prüfung erforderlich.
-- Der öffentliche Prototyp sollte nicht mit vertraulichen Geschäftsinformationen oder echten Kundendaten produktiv verwendet werden.
+Diese Version ist noch ein Testsystem und kein fertiger Produktionsdienst:
 
-## Kosten
-
-Das Node-Backend selbst hat keine SDK-Abhängigkeiten. Gemini-API-Aufrufe werden nach den Bedingungen, Limits und dem Tarif des Google-AI-Studio-Projekts abgerechnet. Prüfe Nutzung und Abrechnung in Google AI Studio. Ein kostenloser Hosting-Tarif kann schlafen gehen oder Limits haben.
+- Es gibt noch keine E-Mail-Bestätigung und keine Passwort-Wiederherstellung.
+- Es gibt noch keine vollständige Datenschutzseite, kein Impressum und keine formelle Lösch-/Exportfunktion.
+- Bei einer KI-Analyse wird der Nachrichtentext samt gewählter Kategorie an Google Gemini übermittelt. Kontaktdaten werden nicht als separate Felder an die KI-Route gesendet; persönliche Angaben, die Nutzer in den Nachrichtentext schreiben, können jedoch ebenfalls übertragen werden.
+- Die Zugangsdaten und Kontodaten liegen in Render Postgres. Die kostenlose Render-Postgres-Variante ist nur 30 Tage verfügbar, hat keine automatischen Backups und ist nur für Tests geeignet. Vor einem dauerhaften öffentlichen Einsatz muss die Datenbank mit erwachsener Unterstützung auf einen geeigneten bezahlten Tarif umgestellt und die Rechts-/Datenschutzseite geprüft werden.
+- Das Gemini-API-Kontingent kann aufgebraucht werden oder Kosten verursachen. Die KI ist nur für angemeldete Nutzer verfügbar und zusätzlich limitiert.
+- Vor der Nutzung mit echten Kundendaten müssen Datenschutz, Rechtsgrundlage, Betroffeneninformationen, Lösch- und Exportprozesse sowie sichere E-Mail-Verifizierung ergänzt und geprüft werden.
 
 ## Lokal starten
 
+Node.js 20+ erforderlich. Die Umgebungsvariablen sicher über die lokale Shell setzen, keine Schlüssel in GitHub eintragen:
+
 ```bash
 npm install
-APP_PASSWORD="dein-lokaler-code" GEMINI_API_KEY="dein-schlüssel" npm start
+DATABASE_URL="postgres://..." GEMINI_API_KEY="..." npm start
 ```
-
-Setze echte Schlüssel lokal nur über deine sichere Shell-Umgebung; lege keine `.env`-Datei mit Geheimnissen ins Repository.
