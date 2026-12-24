@@ -116,19 +116,19 @@ async function readJson(req, maxBytes = 12000) {
 }
 
 const RESPONSE_SCHEMA = {
-  type: "OBJECT",
+  type: "object",
   properties: {
-    title: { type: "STRING", description: "Kurzer, sachlicher Titel des Auftrags." },
-    category: { type: "STRING", enum: ["Garten & Außenanlagen", "Reinigung", "Hausmeisterservice", "Reparatur", "Sonstiges"] },
-    priority: { type: "STRING", enum: ["Niedrig", "Normal", "Hoch"] },
-    timeWindow: { type: "STRING", description: "Erkannter Terminwunsch oder Nicht angegeben. Relative Zeitangaben nicht in ein Datum umwandeln." },
-    quantity: { type: "STRING", description: "Erkannte Mengen/Größen mit Einheit oder Nicht angegeben." },
-    summary: { type: "STRING", description: "Kurze neutrale Zusammenfassung ohne neue Fakten." },
-    tasks: { type: "ARRAY", items: { type: "STRING" }, description: "Konkrete, aus der Anfrage ableitbare Arbeitsschritte." },
-    questions: { type: "ARRAY", items: { type: "STRING" }, description: "Wichtige fehlende Angaben, die vor Angebot oder Zusage geklärt werden sollten." },
-    quoteTitle: { type: "STRING", description: "Sachlicher Titel für einen Angebotsentwurf." },
-    quoteDescription: { type: "STRING", description: "Vorsichtiger Leistungsentwurf, der nur bestätigte Angaben enthält." },
-    assumptions: { type: "ARRAY", items: { type: "STRING" }, description: "Unsicherheiten oder Annahmen, die vor Verwendung geprüft werden müssen." }
+    title: { type: "string", description: "Kurzer, sachlicher Titel des Auftrags." },
+    category: { type: "string", enum: ["Garten & Außenanlagen", "Reinigung", "Hausmeisterservice", "Reparatur", "Sonstiges"] },
+    priority: { type: "string", enum: ["Niedrig", "Normal", "Hoch"] },
+    timeWindow: { type: "string", description: "Erkannter Terminwunsch oder Nicht angegeben. Relative Zeitangaben nicht in ein Datum umwandeln." },
+    quantity: { type: "string", description: "Erkannte Mengen/Größen mit Einheit oder Nicht angegeben." },
+    summary: { type: "string", description: "Kurze neutrale Zusammenfassung ohne neue Fakten." },
+    tasks: { type: "array", items: { type: "string" }, description: "Konkrete, aus der Anfrage ableitbare Arbeitsschritte." },
+    questions: { type: "array", items: { type: "string" }, description: "Wichtige fehlende Angaben, die vor Angebot oder Zusage geklärt werden sollten." },
+    quoteTitle: { type: "string", description: "Sachlicher Titel für einen Angebotsentwurf." },
+    quoteDescription: { type: "string", description: "Vorsichtiger Leistungsentwurf, der nur bestätigte Angaben enthält." },
+    assumptions: { type: "array", items: { type: "string" }, description: "Unsicherheiten oder Annahmen, die vor Verwendung geprüft werden müssen." }
   },
   required: ["title", "category", "priority", "timeWindow", "quantity", "summary", "tasks", "questions", "quoteTitle", "quoteDescription", "assumptions"]
 };
