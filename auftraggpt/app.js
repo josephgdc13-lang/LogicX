@@ -439,6 +439,17 @@ async function boot(){
  showAuthGate();
  setAuthMode("login");
  try{
+  const statusResponse=await fetch("/api/status",{cache:"no-store",credentials:"same-origin"});
+  if(statusResponse.ok){
+   const status=await statusResponse.json();
+   if(status.databaseReady===false){
+    const node=document.getElementById("authError");
+    node.textContent="Die dauerhafte Datenbank ist noch nicht verbunden. Die Konto-Erstellung wird erst freigeschaltet, wenn deine Daten sicher dauerhaft gespeichert werden können.";
+    node.classList.remove("hidden");
+    document.querySelectorAll("#registerForm button[type=submit],#loginForm button[type=submit]").forEach(button=>{button.disabled=true;button.textContent="Noch nicht verfügbar";});
+    return;
+   }
+  }
   const response=await fetch("/api/auth/me",{cache:"no-store",credentials:"same-origin"});
   if(!response.ok)return;
   const result=await response.json();
