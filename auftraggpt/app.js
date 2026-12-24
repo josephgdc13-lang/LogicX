@@ -109,6 +109,7 @@ document.addEventListener("click",event=>{
  const close=event.target.closest("[data-close]");if(close){closeDialog(close.dataset.close);return;}
  const filter=event.target.closest("[data-filter]");if(filter){activeFilter=filter.dataset.filter;render();return;}
  const open=event.target.closest("[data-open]");if(open){showRequest(open.dataset.open);return;}
+ const quote=event.target.closest("[data-quote]");if(quote){const q=quotes.find(item=>item.id===quote.dataset.quote);if(q)copyText(quoteText(q));return;}
  const action=event.target.closest("[data-action]");if(!action)return;
  const name=action.dataset.action;
  if(name==="new-request")openNewRequest();
@@ -122,7 +123,6 @@ document.addEventListener("click",event=>{
    requests=demoRequests.map(r=>({...r}));quotes=demoQuotes.map(q=>({...q}));save();setView("dashboard");notify("Demo-Daten wurden zurückgesetzt.");
   }
  }
- const quote=event.target.closest("[data-quote]");if(quote){const q=quotes.find(item=>item.id===quote.dataset.quote);if(q)copyText(quoteText(q));}
 });
 document.getElementById("requestForm").addEventListener("submit",event=>{
  event.preventDefault();const form=event.currentTarget;const data=Object.fromEntries(new FormData(form).entries());
