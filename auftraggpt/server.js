@@ -10,6 +10,16 @@ const ROOT = __dirname;
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 const SESSION_COOKIE = "auftrag_gpt_session";
 const SESSION_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+function isApprovedDatabaseUrl(value) {
+  if (typeof value !== "string" || !value.trim()) return false;
+  try {
+    const hostname = new URL(value).hostname.toLowerCase();
+    return !hostname.startsWith("dpg-") && !hostname.endsWith(".render.com") && !hostname.includes(".render.com");
+  } catch {
+    return false;
+  }
+}
+const DATABASE_READY = isApprovedDatabaseUrl(process.env.DATABASE_URL);
 const scryptAsync = promisify(crypto.scrypt);
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -281,21 +291,26 @@ async function handle(req, res) {
   const url = new URL(req.url, "http://localhost");
 
   if (req.method === "GET" && url.pathname === "/healthz") {
-    await pool.query("SELECT 1");
-    return send(res, 200, { ok: true, database: true });
+    if (DATABASE_READY) {
+      await pool.query("SELECT 1");
+      return send(res, 200, { ok: true, database: true });
+    }
+    return send(res, 200, { ok: true, database: false, setupRequired: true });
   }
 
   if (req.method === "GET" && url.pathname === "/api/status") {
-    return send(res, 200, { aiConfigured: Boolean(process.env.GEMINI_API_KEY), model: MODEL });
+    return send(res, 200, { aiConfigured: Boolean(process.env.GEMINI_API_KEY), databaseReady: DATABASE_READY, model: MODEL });
   }
 
   if (req.method === "GET" && url.pathname === "/api/auth/me") {
+    if (!DATABASE_READY) return send(res, 503, { error: "Die dauerhafte Datenbank ist noch nicht verbunden. Die Registrierung wird bis dahin nicht freigeschaltet." });
     const user = await getUser(req);
     if (!user) return send(res, 401, { error: "Bitte melde dich an." });
     return send(res, 200, { user });
   }
 
   if (req.method === "POST" && (url.pathname === "/api/auth/register" || url.pathname === "/api/auth/login")) {
+    if (!DATABASE_READY) return send(res, 503, { error: "Die dauerhafte Datenbank ist noch nicht verbunden. Bitte später erneut versuchen." });
     if (!checkSameOrigin(req, res)) return;
     if (!checkRateLimit(authBuckets, getClientKey(req), 10, 15 * 60 * 1000)) {
       return send(res, 429, { error: "Zu viele Versuche. Bitte warte 15 Minuten und versuche es erneut." });
@@ -346,6 +361,7 @@ async function handle(req, res) {
   }
 
   if (url.pathname === "/api/data" && (req.method === "GET" || req.method === "PUT")) {
+    if (!DATABASE_READY) return send(res, 503, { error: "Die dauerhafte Datenbank ist noch nicht verbunden." });
     const user = await getUser(req);
     if (!user) return send(res, 401, { error: "Bitte melde dich erneut an." });
     if (req.method === "GET") {
@@ -371,6 +387,7 @@ async function handle(req, res) {
   }
 
   if (req.method === "POST" && url.pathname === "/api/analyze") {
+    if (!DATABASE_READY) return send(res, 503, { error: "Die dauerhafte Datenbank ist noch nicht verbunden." });
     if (!checkSameOrigin(req, res)) return;
     const user = await getUser(req);
     if (!user) return send(res, 401, { error: "Bitte melde dich an, damit die KI genutzt werden kann." });
@@ -448,8 +465,12 @@ async function initializeDatabase() {
 }
 
 async function start() {
-  if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not configured");
-  await initializeDatabase();
+  if (DATABASE_READY) {
+    await initializeDatabase();
+    console.log("Persistent PostgreSQL database configured.");
+  } else {
+    console.log("External persistent PostgreSQL required; account registration remains disabled.");
+  }
   http.createServer((req, res) => {
     Promise.resolve(handle(req, res)).catch(error => {
       console.error("Request handler error:", error.code || error.message || "unknown");
