@@ -194,7 +194,7 @@ const RESPONSE_SCHEMA = {
   type: "object",
   properties: {
     title: { type: "string", description: "Kurzer, sachlicher Titel des Auftrags." },
-    category: { type: "string", enum: ["Garten & Außenanlagen", "Reinigung", "Hausmeisterservice", "Reparatur", "Sonstiges"] },
+    category: { type: "string", description: "Leistungsart passend zur vom Nutzer ausgewählten oder frei eingegebenen Kategorie." },
     priority: { type: "string", enum: ["Niedrig", "Normal", "Hoch"] },
     timeWindow: { type: "string", description: "Erkannter Terminwunsch oder Nicht angegeben. Relative Zeitangaben nicht in ein Datum umwandeln." },
     quantity: { type: "string", description: "Erkannte Mengen/Größen mit Einheit oder Nicht angegeben." },
@@ -220,14 +220,13 @@ const SYSTEM_INSTRUCTION = [
   "Bei sicherheitskritischen oder fachlich unklaren Arbeiten: nicht anleiten, sondern eine Prüfung durch qualifiziertes Personal empfehlen."
 ].join(" ");
 
-function cleanAnalysis(value) {
-  const allowedCategories = ["Garten & Außenanlagen", "Reinigung", "Hausmeisterservice", "Reparatur", "Sonstiges"];
+function cleanAnalysis(value, preferredCategory) {
   const allowedPriorities = ["Niedrig", "Normal", "Hoch"];
   const text = (input, max = 600) => typeof input === "string" ? input.trim().slice(0, max) : "";
   const list = input => Array.isArray(input) ? input.slice(0, 10).map(item => text(item, 240)).filter(Boolean) : [];
   return {
     title: text(value.title, 100) || "Kundenanfrage",
-    category: allowedCategories.includes(value.category) ? value.category : "Sonstiges",
+    category: text(preferredCategory, 80) || text(value.category, 80) || "Sonstiges",
     priority: allowedPriorities.includes(value.priority) ? value.priority : "Normal",
     timeWindow: text(value.timeWindow, 100) || "Nicht angegeben",
     quantity: text(value.quantity, 100) || "Nicht angegeben",
@@ -284,7 +283,7 @@ async function analyzeWithGemini(message, category) {
     error.code = "GEMINI_INVALID_JSON";
     throw error;
   }
-  return cleanAnalysis(parsed);
+  return cleanAnalysis(parsed, category);
 }
 
 async function handle(req, res) {
