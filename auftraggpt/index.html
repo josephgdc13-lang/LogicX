@@ -13,21 +13,44 @@
   <script src="./app.js" defer></script>
 </head>
 <body>
-  <div class="app-shell">
+  <div class="auth-gate" id="authGate">
+    <div class="auth-card">
+      <a class="brand auth-brand" href="#" aria-label="AuftragGPT Startseite"><span class="brand-mark">a<span>·</span></span><span>auftrag<span class="brand-accent">gpt</span></span></a>
+      <span class="eyebrow">DEIN DIGITALER ARBEITSPLATZ</span>
+      <h1 id="authTitle">Willkommen zurück</h1>
+      <p class="auth-intro" id="authSubtitle">Melde dich an, um deine Aufträge zu öffnen.</p>
+      <form id="registerForm" class="auth-form hidden">
+        <label>Dein Name<input name="name" type="text" required minlength="2" maxlength="100" autocomplete="name" placeholder="Vor- und Nachname"></label>
+        <label>E-Mail-Adresse<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="name@beispiel.de"></label>
+        <label>Passwort<input name="password" type="password" required minlength="10" maxlength="128" autocomplete="new-password" placeholder="Mindestens 10 Zeichen"></label>
+        <label class="auth-consent"><input name="acceptedDataNotice" type="checkbox" required><span>Ich habe den Hinweis gelesen: Kontodaten und Aufträge werden auf dem Server gespeichert. Bei einer KI-Analyse wird der Nachrichtentext zusammen mit der Kategorie an Google Gemini übermittelt. Ich gebe keine vertraulichen oder besonders sensiblen Daten ein.</span></label>
+        <button class="primary-button auth-submit" type="submit">Konto erstellen</button>
+        <p class="auth-switch">Du hast schon ein Konto? <button type="button" data-auth-mode="login">Anmelden</button></p>
+      </form>
+      <form id="loginForm" class="auth-form">
+        <label>E-Mail-Adresse<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="name@beispiel.de"></label>
+        <label>Passwort<input name="password" type="password" required minlength="10" maxlength="128" autocomplete="current-password" placeholder="Dein Passwort"></label>
+        <button class="primary-button auth-submit" type="submit">Anmelden</button>
+        <p class="auth-switch">Noch kein Konto? <button type="button" data-auth-mode="register">Kostenlos registrieren</button></p>
+      </form>
+      <div class="auth-error hidden" id="authError" role="alert"></div>
+      <p class="auth-footnote">Testversion · Keine E-Mail-Bestätigung oder Passwort-Wiederherstellung verfügbar. Bitte noch keine echten Kundendaten verwenden.</p>
+    </div>
+  </div>
+  <div class="app-shell hidden">
     <aside class="sidebar">
       <a class="brand" href="#" aria-label="AuftragGPT Startseite">
         <span class="brand-mark">a<span>·</span></span>
         <span>auftrag<span class="brand-accent">gpt</span></span>
       </a>
       <div class="workspace-switch">
-        <div class="workspace-logo">N</div>
-        <div class="workspace-copy"><strong>Nordlicht Service</strong><span>Demo-Arbeitsbereich</span></div>
-        <span class="chevron">⌄</span>
+        <div class="workspace-logo" data-user-initials>AG</div>
+        <div class="workspace-copy"><strong data-user-name>Dein Arbeitsbereich</strong><span>Persönliches Konto</span></div>
       </div>
       <div class="nav-label">ARBEITSBEREICH</div>
       <nav class="side-nav" aria-label="Hauptnavigation">
         <button class="nav-item active" type="button" data-view="dashboard"><span class="nav-icon">▦</span> Überblick</button>
-        <button class="nav-item" type="button" data-view="requests"><span class="nav-icon">↙</span> Anfragen <span class="nav-count" id="navRequestCount">4</span></button>
+        <button class="nav-item" type="button" data-view="requests"><span class="nav-icon">↙</span> Anfragen <span class="nav-count" id="navRequestCount">0</span></button>
         <button class="nav-item" type="button" data-view="quotes"><span class="nav-icon">▤</span> Angebote</button>
         <button class="nav-item" type="button" data-view="customers"><span class="nav-icon">♙</span> Kunden</button>
       </nav>
@@ -43,37 +66,24 @@
           <p>Gemini kann Kundenanfragen strukturieren und Angebotsentwürfe vorbereiten.</p>
           <button type="button" data-view="workflow">Funktionen ansehen <span>→</span></button>
         </div>
-        <div class="profile-row"><div class="avatar">NS</div><div><strong>Nordlicht Service</strong><span>Demo-Konto</span></div><span class="profile-dots">···</span></div>
+        <div class="profile-row"><div class="avatar" data-user-initials>AG</div><div><strong data-user-name>Dein Konto</strong><span>Angemeldet</span></div><button class="profile-dots logout-button" type="button" data-action="logout" aria-label="Abmelden" title="Abmelden">↪</button></div>
       </div>
     </aside>
 
     <main class="main-area">
       <header class="topbar">
-        <div class="breadcrumbs"><span>Nordlicht Service</span><b>/</b><strong id="crumbCurrent">Überblick</strong></div>
+        <div class="breadcrumbs"><span id="workspaceCrumb">AuftragGPT</span><b>/</b><strong id="crumbCurrent">Überblick</strong></div>
         <div class="topbar-actions">
           <label class="global-search"><span>⌕</span><input id="globalSearch" type="search" placeholder="Anfragen durchsuchen …" aria-label="Anfragen durchsuchen"><kbd>⌘ K</kbd></label>
-          <button class="ai-connect-btn" type="button" id="aiConnectButton">✦ KI verbinden</button>
+          <span class="ai-connect-btn" id="aiConnectButton" role="status">✦ KI wird geprüft …</span>
           <button class="icon-button notification-button" type="button" aria-label="Hinweise" id="noticeButton">♧<i></i></button>
-          <div class="top-avatar">NS</div>
+          <button class="top-avatar logout-top" type="button" data-action="logout" title="Abmelden" aria-label="Abmelden" data-user-initials>AG</button>
         </div>
       </header>
-      <div class="demo-banner"><span class="demo-pulse"></span><strong>Prototyp</strong><span>Einträge liegen nur in diesem Browser. Gemini-Analyse benötigt eingerichteten Zugang.</span><button type="button" id="dismissBanner" aria-label="Hinweis schließen">×</button></div>
       <section id="viewRoot" class="view-root" aria-live="polite"></section>
     </main>
   </div>
 
-  <dialog class="modal ai-login-modal" id="aiLoginModal">
-    <form id="aiLoginForm" class="modal-form">
-      <div class="modal-heading"><div><span class="eyebrow">GEMINI VERBINDUNG</span><h2>KI-Zugang freischalten</h2><p>Die Gemini-Verbindung läuft geschützt über den AuftragGPT-Server.</p></div><button type="button" class="modal-close" data-close="aiLoginModal" aria-label="Schließen">×</button></div>
-      <div class="ai-setup-note" id="aiLoginStatus">Prüfe Server-Einstellungen …</div>
-      <label class="ai-password-label">Dein AuftragGPT-Zugangscode
-        <input type="password" name="password" autocomplete="current-password" required placeholder="APP_PASSWORD aus Render eingeben">
-      </label>
-      <div class="ai-security-note"><strong>Wichtig:</strong> Deinen Gemini-API-Key trägst du nicht hier ein. Hinterlege ihn ausschließlich in Render unter <b>Environment</b> als <code>GEMINI_API_KEY</code>. Zusätzlich brauchst du dort einen eigenen Zugangscode als <code>APP_PASSWORD</code>.</div>
-      <div class="ai-login-error" id="aiLoginError" hidden></div>
-      <div class="modal-foot"><span>Der Zugang wird als sichere Sitzung auf diesem Gerät gespeichert.</span><button class="primary-button" type="submit">KI freischalten <span>→</span></button></div>
-    </form>
-  </dialog>
 
   <dialog class="modal" id="requestModal">
     <form id="requestForm" class="modal-form">
@@ -87,7 +97,7 @@
         <label class="full-field">Nachricht des Kunden<textarea name="message" rows="4" required placeholder="Was soll erledigt werden? Wann? Gibt es besondere Wünsche?"></textarea></label>
         <label>Priorität<select name="priority"><option>Normal</option><option>Hoch</option><option>Niedrig</option></select></label>
       </div>
-      <div class="modal-foot"><span>Name, E-Mail, Telefon und Ort bleiben in diesem Browser. Bei aktiver Gemini-Verbindung werden nur Nachricht und Kategorie zur Analyse an Google gesendet. Bitte keine echten Kundendaten im öffentlichen Prototyp nutzen.</span><button class="primary-button" type="submit">Analysieren & speichern <span>→</span></button></div>
+      <div class="modal-foot"><span>Die Angaben werden in deinem Konto gespeichert. Bei der KI-Analyse wird der Nachrichtentext mit der Kategorie an Google Gemini gesendet. Bitte keine vertraulichen oder sensiblen Daten eingeben.</span><button class="primary-button" type="submit">KI-Analyse & speichern <span>→</span></button></div>
     </form>
   </dialog>
 
