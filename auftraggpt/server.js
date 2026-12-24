@@ -2,15 +2,23 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
+const { promisify } = require("node:util");
+const { Pool } = require("pg");
 
 const PORT = Number(process.env.PORT || 10000);
 const ROOT = __dirname;
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 const SESSION_COOKIE = "auftrag_gpt_session";
-const SESSION_TTL_MS = 6 * 60 * 60 * 1000;
-const sessionSecret = crypto.randomBytes(32);
-const buckets = new Map();
-let globalWindow = { startedAt: Date.now(), count: 0 };
+const SESSION_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+const scryptAsync = promisify(crypto.scrypt);
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  max: 5,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 10000
+});
+const authBuckets = new Map();
+const aiBuckets = new Map();
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -27,49 +35,60 @@ function send(res, status, payload, headers = {}) {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
     "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
     ...headers
   });
   res.end(JSON.stringify(payload));
 }
 
-function safeEqual(a, b) {
-  const left = Buffer.from(String(a || ""));
-  const right = Buffer.from(String(b || ""));
-  if (left.length !== right.length || left.length === 0) return false;
-  return crypto.timingSafeEqual(left, right);
+function parseCookies(req) {
+  const entries = String(req.headers.cookie || "").split(";").map(part => part.trim()).filter(Boolean);
+  const output = {};
+  for (const entry of entries) {
+    const index = entry.indexOf("=");
+    if (index < 0) continue;
+    try {
+      output[entry.slice(0, index)] = decodeURIComponent(entry.slice(index + 1));
+    } catch {
+      output[entry.slice(0, index)] = "";
+    }
+  }
+  return output;
 }
 
-function cookies(req) {
-  return Object.fromEntries(
-    String(req.headers.cookie || "")
-      .split(";")
-      .map(part => part.trim())
-      .filter(Boolean)
-      .map(part => {
-        const index = part.indexOf("=");
-        return index < 0 ? [part, ""] : [part.slice(0, index), decodeURIComponent(part.slice(index + 1))];
-      })
-  );
+function getSessionToken(req) {
+  const token = parseCookies(req)[SESSION_COOKIE];
+  return typeof token === "string" && /^[A-Za-z0-9_-]{40,100}$/.test(token) ? token : "";
 }
 
-function sign(value) {
-  return crypto.createHmac("sha256", sessionSecret).update(value).digest("base64url");
+function hashToken(token) {
+  return crypto.createHash("sha256").update(token).digest("hex");
 }
 
-function makeSession() {
-  const payload = Buffer.from(JSON.stringify({ exp: Date.now() + SESSION_TTL_MS })).toString("base64url");
-  return payload + "." + sign(payload);
+function sessionCookie(token) {
+  return SESSION_COOKIE + "=" + encodeURIComponent(token) +
+    "; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=" + Math.floor(SESSION_TTL_MS / 1000);
 }
 
-function hasSession(req) {
-  const token = cookies(req)[SESSION_COOKIE];
-  if (!token || !token.includes(".")) return false;
-  const [payload, signature] = token.split(".");
-  if (!safeEqual(signature, sign(payload))) return false;
+function expiredCookie() {
+  return SESSION_COOKIE + "=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0";
+}
+
+function checkSameOrigin(req, res) {
+  const origin = req.headers.origin;
+  if (!origin) return true;
   try {
-    const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
-    return Number(data.exp) > Date.now();
+    const parsed = new URL(origin);
+    const host = String(req.headers.host || "").toLowerCase();
+    const protocol = String(req.headers["x-forwarded-proto"] || "https").split(",")[0].trim();
+    if (parsed.host.toLowerCase() !== host || parsed.protocol !== protocol + ":") {
+      send(res, 403, { error: "Diese Anfrage wurde aus Sicherheitsgründen blockiert." });
+      return false;
+    }
+    return true;
   } catch {
+    send(res, 403, { error: "Ungültiger Anfrage-Ursprung." });
     return false;
   }
 }
@@ -79,27 +98,18 @@ function getClientKey(req) {
   return forwarded || req.socket.remoteAddress || "unknown";
 }
 
-function checkLimit(req, res) {
+function checkRateLimit(map, key, limit, windowMs) {
   const now = Date.now();
-  if (now - globalWindow.startedAt > 60 * 60 * 1000) globalWindow = { startedAt: now, count: 0 };
-  globalWindow.count += 1;
-  if (globalWindow.count > 90) {
-    send(res, 429, { error: "Das KI-Stundenlimit dieser Demo ist erreicht. Bitte später erneut versuchen." });
-    return false;
+  let item = map.get(key);
+  if (!item || now - item.startedAt >= windowMs) item = { startedAt: now, count: 0 };
+  item.count += 1;
+  map.set(key, item);
+  if (map.size > 2000) {
+    for (const [entryKey, value] of map) {
+      if (now - value.startedAt >= windowMs) map.delete(entryKey);
+    }
   }
-  const key = getClientKey(req);
-  let bucket = buckets.get(key);
-  if (!bucket || now - bucket.startedAt > 10 * 60 * 1000) bucket = { startedAt: now, count: 0 };
-  bucket.count += 1;
-  buckets.set(key, bucket);
-  if (bucket.count > 8) {
-    send(res, 429, { error: "Zu viele KI-Anfragen in kurzer Zeit. Bitte warte einige Minuten." });
-    return false;
-  }
-  if (buckets.size > 2000) {
-    for (const [ip, value] of buckets) if (now - value.startedAt > 10 * 60 * 1000) buckets.delete(ip);
-  }
-  return true;
+  return item.count <= limit;
 }
 
 async function readJson(req, maxBytes = 12000) {
@@ -113,6 +123,61 @@ async function readJson(req, maxBytes = 12000) {
   const raw = Buffer.concat(chunks).toString("utf8");
   if (!raw) return {};
   return JSON.parse(raw);
+}
+
+async function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const derived = await scryptAsync(password, salt, 64);
+  return "scrypt$" + salt + "$" + Buffer.from(derived).toString("hex");
+}
+
+async function verifyPassword(password, stored) {
+  try {
+    const parts = String(stored || "").split("$");
+    if (parts.length !== 3 || parts[0] !== "scrypt" || !/^[a-f0-9]{32}$/.test(parts[1]) || !/^[a-f0-9]{128}$/.test(parts[2])) return false;
+    const derived = Buffer.from(await scryptAsync(password, parts[1], 64));
+    const expected = Buffer.from(parts[2], "hex");
+    return derived.length === expected.length && crypto.timingSafeEqual(derived, expected);
+  } catch {
+    return false;
+  }
+}
+
+async function getUser(req) {
+  if (req.authUser !== undefined) return req.authUser;
+  const token = getSessionToken(req);
+  if (!token) {
+    req.authUser = null;
+    return null;
+  }
+  const result = await pool.query(
+    "SELECT u.id, u.name, u.email FROM app_sessions s JOIN app_users u ON u.id = s.user_id WHERE s.token_hash = $1 AND s.expires_at > NOW()",
+    [hashToken(token)]
+  );
+  req.authUser = result.rows[0] || null;
+  return req.authUser;
+}
+
+async function createSession(userId) {
+  const token = crypto.randomBytes(32).toString("base64url");
+  await pool.query(
+    "INSERT INTO app_sessions (token_hash, user_id, expires_at) VALUES ($1, $2, NOW() + INTERVAL '14 days')",
+    [hashToken(token), userId]
+  );
+  return token;
+}
+
+async function incrementDailyUsage(key, limit) {
+  const result = await pool.query(
+    "INSERT INTO ai_usage (bucket, usage_date, request_count) VALUES ($1, CURRENT_DATE, 1) " +
+    "ON CONFLICT (bucket) DO UPDATE SET " +
+    "usage_date = CURRENT_DATE, " +
+    "request_count = CASE WHEN ai_usage.usage_date = CURRENT_DATE THEN ai_usage.request_count + 1 ELSE 1 END " +
+    "WHERE ai_usage.usage_date <> CURRENT_DATE OR ai_usage.request_count < $2 " +
+    "RETURNING request_count",
+    [key, limit]
+  );
+  return result.rowCount === 1;
 }
 
 const RESPONSE_SCHEMA = {
@@ -181,19 +246,11 @@ async function analyzeWithGemini(message, category) {
     "\n\nErstelle eine strukturierte Auftragsübersicht und einen vorsichtigen Angebots-Leistungsentwurf.";
   const response = await fetch(endpoint, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-goog-api-key": apiKey
-    },
+    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
       contents: [{ role: "user", parts: [{ text: prompt }] }],
-      generationConfig: {
-        temperature: 0.15,
-        maxOutputTokens: 1400,
-        responseMimeType: "application/json",
-        responseJsonSchema: RESPONSE_SCHEMA
-      }
+      generationConfig: { temperature: 0.15, maxOutputTokens: 1400, responseMimeType: "application/json", responseJsonSchema: RESPONSE_SCHEMA }
     }),
     signal: AbortSignal.timeout(45000)
   });
@@ -224,50 +281,103 @@ async function handle(req, res) {
   const url = new URL(req.url, "http://localhost");
 
   if (req.method === "GET" && url.pathname === "/healthz") {
-    return send(res, 200, { ok: true });
+    await pool.query("SELECT 1");
+    return send(res, 200, { ok: true, database: true });
   }
 
   if (req.method === "GET" && url.pathname === "/api/status") {
-    return send(res, 200, {
-      aiConfigured: Boolean(process.env.GEMINI_API_KEY),
-      accessConfigured: Boolean(process.env.APP_PASSWORD),
-      authenticated: hasSession(req),
-      model: MODEL
-    });
+    return send(res, 200, { aiConfigured: Boolean(process.env.GEMINI_API_KEY), model: MODEL });
   }
 
-  if (req.method === "POST" && url.pathname === "/api/login") {
-    if (!checkLimit(req, res)) return;
-    if (!process.env.APP_PASSWORD) {
-      return send(res, 503, { error: "APP_PASSWORD fehlt. Bitte zuerst den Zugangscode als Render-Umgebungsvariable eintragen." });
+  if (req.method === "GET" && url.pathname === "/api/auth/me") {
+    const user = await getUser(req);
+    if (!user) return send(res, 401, { error: "Bitte melde dich an." });
+    return send(res, 200, { user });
+  }
+
+  if (req.method === "POST" && (url.pathname === "/api/auth/register" || url.pathname === "/api/auth/login")) {
+    if (!checkSameOrigin(req, res)) return;
+    if (!checkRateLimit(authBuckets, getClientKey(req), 10, 15 * 60 * 1000)) {
+      return send(res, 429, { error: "Zu viele Versuche. Bitte warte 15 Minuten und versuche es erneut." });
     }
     let body;
-    try { body = await readJson(req, 2000); }
+    try { body = await readJson(req, 5000); }
     catch { return send(res, 400, { error: "Ungültige Eingabe." }); }
-    if (!safeEqual(body.password, process.env.APP_PASSWORD)) {
-      return send(res, 401, { error: "Der Zugangscode ist nicht korrekt." });
+
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const password = typeof body.password === "string" ? body.password : "";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254) {
+      return send(res, 400, { error: "Bitte gib eine gültige E-Mail-Adresse ein." });
     }
-    const token = makeSession();
-    return send(res, 200, { ok: true, message: "KI-Zugang freigeschaltet." }, {
-      "Set-Cookie": SESSION_COOKIE + "=" + encodeURIComponent(token) + "; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=" + Math.floor(SESSION_TTL_MS / 1000)
-    });
+    if (password.length < 10 || password.length > 128) {
+      return send(res, 400, { error: "Das Passwort muss zwischen 10 und 128 Zeichen lang sein." });
+    }
+
+    if (url.pathname === "/api/auth/register") {
+      const name = typeof body.name === "string" ? body.name.trim().replace(/\s+/g, " ") : "";
+      if (name.length < 2 || name.length > 100) return send(res, 400, { error: "Bitte gib deinen Namen ein (2 bis 100 Zeichen)." });
+      if (body.acceptedDataNotice !== true) return send(res, 400, { error: "Bitte bestätige zuerst den Datenschutzhinweis." });
+      const id = crypto.randomUUID();
+      const passwordHash = await hashPassword(password);
+      try {
+        await pool.query("INSERT INTO app_users (id, name, email, password_hash) VALUES ($1, $2, $3, $4)", [id, name, email, passwordHash]);
+      } catch (error) {
+        if (error.code === "23505") return send(res, 409, { error: "Für diese E-Mail-Adresse gibt es bereits ein Konto. Melde dich bitte an." });
+        throw error;
+      }
+      await pool.query("INSERT INTO user_data (user_id) VALUES ($1)", [id]);
+      const token = await createSession(id);
+      return send(res, 201, { ok: true, user: { id, name, email } }, { "Set-Cookie": sessionCookie(token) });
+    }
+
+    const found = await pool.query("SELECT id, name, email, password_hash FROM app_users WHERE email = $1", [email]);
+    const account = found.rows[0];
+    const valid = account ? await verifyPassword(password, account.password_hash) : false;
+    if (!valid) return send(res, 401, { error: "E-Mail-Adresse oder Passwort ist nicht korrekt." });
+    const token = await createSession(account.id);
+    return send(res, 200, { ok: true, user: { id: account.id, name: account.name, email: account.email } }, { "Set-Cookie": sessionCookie(token) });
   }
 
-  if (req.method === "POST" && url.pathname === "/api/logout") {
-    return send(res, 200, { ok: true }, {
-      "Set-Cookie": SESSION_COOKIE + "=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0"
-    });
+  if (req.method === "POST" && url.pathname === "/api/auth/logout") {
+    if (!checkSameOrigin(req, res)) return;
+    const token = getSessionToken(req);
+    if (token) await pool.query("DELETE FROM app_sessions WHERE token_hash = $1", [hashToken(token)]);
+    return send(res, 200, { ok: true }, { "Set-Cookie": expiredCookie() });
+  }
+
+  if (url.pathname === "/api/data" && (req.method === "GET" || req.method === "PUT")) {
+    const user = await getUser(req);
+    if (!user) return send(res, 401, { error: "Bitte melde dich erneut an." });
+    if (req.method === "GET") {
+      const result = await pool.query("SELECT requests, quotes FROM user_data WHERE user_id = $1", [user.id]);
+      const row = result.rows[0] || { requests: [], quotes: [] };
+      return send(res, 200, { requests: row.requests || [], quotes: row.quotes || [] });
+    }
+    if (!checkSameOrigin(req, res)) return;
+    let body;
+    try { body = await readJson(req, 250000); }
+    catch (error) {
+      return send(res, error.message === "REQUEST_TOO_LARGE" ? 413 : 400, { error: "Die Daten sind zu groß oder ungültig." });
+    }
+    if (!Array.isArray(body.requests) || !Array.isArray(body.quotes) || body.requests.length > 300 || body.quotes.length > 300) {
+      return send(res, 400, { error: "Die Daten konnten nicht gespeichert werden." });
+    }
+    await pool.query(
+      "INSERT INTO user_data (user_id, requests, quotes, updated_at) VALUES ($1, $2::jsonb, $3::jsonb, NOW()) " +
+      "ON CONFLICT (user_id) DO UPDATE SET requests = EXCLUDED.requests, quotes = EXCLUDED.quotes, updated_at = NOW()",
+      [user.id, JSON.stringify(body.requests), JSON.stringify(body.quotes)]
+    );
+    return send(res, 200, { ok: true });
   }
 
   if (req.method === "POST" && url.pathname === "/api/analyze") {
-    if (!process.env.APP_PASSWORD) {
-      return send(res, 503, { error: "Der KI-Zugang ist noch nicht geschützt. Bitte APP_PASSWORD in Render eintragen." });
+    if (!checkSameOrigin(req, res)) return;
+    const user = await getUser(req);
+    if (!user) return send(res, 401, { error: "Bitte melde dich an, damit die KI genutzt werden kann." });
+    if (!process.env.GEMINI_API_KEY) return send(res, 503, { error: "Die KI ist serverseitig noch nicht eingerichtet." });
+    if (!checkRateLimit(aiBuckets, getClientKey(req), 8, 10 * 60 * 1000)) {
+      return send(res, 429, { error: "Zu viele KI-Anfragen in kurzer Zeit. Bitte warte einige Minuten." });
     }
-    if (!hasSession(req)) return send(res, 401, { error: "Bitte zuerst den KI-Zugang freischalten." });
-    if (!process.env.GEMINI_API_KEY) {
-      return send(res, 503, { error: "GEMINI_API_KEY fehlt noch in den Render-Umgebungsvariablen." });
-    }
-    if (!checkLimit(req, res)) return;
     let body;
     try { body = await readJson(req, 10000); }
     catch (error) {
@@ -275,16 +385,22 @@ async function handle(req, res) {
     }
     const message = typeof body.message === "string" ? body.message.trim() : "";
     if (message.length < 8) return send(res, 400, { error: "Bitte gib eine ausführlichere Kundenanfrage ein." });
+    if (message.length > 6000) return send(res, 413, { error: "Die Kundenanfrage ist zu lang." });
+
+    const userAllowed = await incrementDailyUsage("user:" + user.id, 10);
+    if (!userAllowed) return send(res, 429, { error: "Dein tägliches KI-Kontingent (10 Analysen) ist erreicht. Morgen geht es weiter." });
+    const globalAllowed = await incrementDailyUsage("global", 150);
+    if (!globalAllowed) return send(res, 429, { error: "Das tägliche KI-Kontingent der Website ist erreicht. Bitte versuche es morgen erneut." });
+
     try {
       const analysis = await analyzeWithGemini(message, body.category);
       return send(res, 200, { ok: true, analysis });
     } catch (error) {
-      const status = error.status === 429 ? 429 : error.status === 400 ? 502 : 502;
       console.error("Gemini analysis failed:", error.code || error.status || "unknown");
-      return send(res, status, {
+      return send(res, error.status === 429 ? 429 : 502, {
         error: error.status === 429
-          ? "Gemini meldet ein Nutzungslimit. Prüfe dein Kontingent in Google AI Studio."
-          : "Gemini konnte diese Anfrage gerade nicht analysieren. Prüfe API-Key, Modell und API-Kontingent in den Einstellungen."
+          ? "Gemini meldet ein Nutzungslimit. Bitte später erneut versuchen."
+          : "Gemini konnte diese Anfrage gerade nicht analysieren. Prüfe API-Key, Modell und API-Kontingent."
       });
     }
   }
@@ -308,12 +424,44 @@ async function handle(req, res) {
   });
 }
 
-http.createServer((req, res) => {
-  Promise.resolve(handle(req, res)).catch(error => {
-    console.error("Request handler error:", error.message);
-    if (!res.headersSent) send(res, 500, { error: "Interner Fehler. Bitte später erneut versuchen." });
-    else res.end();
+async function initializeDatabase() {
+  await pool.query(
+    "CREATE TABLE IF NOT EXISTS app_users (" +
+    "id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())"
+  );
+  await pool.query(
+    "CREATE TABLE IF NOT EXISTS app_sessions (" +
+    "token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES app_users(id) ON DELETE CASCADE, " +
+    "expires_at TIMESTAMPTZ NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())"
+  );
+  await pool.query("CREATE INDEX IF NOT EXISTS app_sessions_user_idx ON app_sessions(user_id)");
+  await pool.query(
+    "CREATE TABLE IF NOT EXISTS user_data (" +
+    "user_id TEXT PRIMARY KEY REFERENCES app_users(id) ON DELETE CASCADE, " +
+    "requests JSONB NOT NULL DEFAULT '[]'::jsonb, quotes JSONB NOT NULL DEFAULT '[]'::jsonb, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())"
+  );
+  await pool.query(
+    "CREATE TABLE IF NOT EXISTS ai_usage (" +
+    "bucket TEXT PRIMARY KEY, usage_date DATE NOT NULL, request_count INTEGER NOT NULL DEFAULT 0)"
+  );
+  await pool.query("DELETE FROM app_sessions WHERE expires_at < NOW()");
+}
+
+async function start() {
+  if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not configured");
+  await initializeDatabase();
+  http.createServer((req, res) => {
+    Promise.resolve(handle(req, res)).catch(error => {
+      console.error("Request handler error:", error.code || error.message || "unknown");
+      if (!res.headersSent) send(res, 500, { error: "Interner Fehler. Bitte später erneut versuchen." });
+      else res.end();
+    });
+  }).listen(PORT, "0.0.0.0", () => {
+    console.log("AuftragGPT account server listening on port " + PORT);
   });
-}).listen(PORT, "0.0.0.0", () => {
-  console.log("AuftragGPT server listening on port " + PORT);
+}
+
+start().catch(error => {
+  console.error("Startup failed:", error.code || error.message || "unknown");
+  process.exit(1);
 });
