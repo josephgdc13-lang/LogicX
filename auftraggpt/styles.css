@@ -54,3 +54,309 @@
 .logout-top{border:0;cursor:pointer}
 .profile-row .profile-dots{flex:0 0 auto}
 @media(max-width:720px){.auth-card{padding:27px 22px}.auth-card h1{font-size:23px}.auth-gate{padding:18px 12px}}
+
+
+/* AuftragGPT UI refresh — typography, hierarchy, spacing and accessibility */
+:root{
+  --ink:#17243a;
+  --muted:#66748c;
+  --line:#e4e9f2;
+  --bg:#f4f6fb;
+  --paper:#ffffff;
+  --blue:#4968df;
+  --blue2:#3655c7;
+  --blue-light:#edf1ff;
+  --nav:#111b2d;
+  --nav-muted:#a2aec2;
+  --shadow:0 10px 28px rgba(27,43,78,.055);
+}
+html{scroll-behavior:smooth}
+body{
+  font-size:15px;
+  line-height:1.55;
+  letter-spacing:.005em;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+button,input,textarea,select{font-size:inherit}
+button{transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .16s ease}
+:focus-visible{outline:3px solid rgba(73,104,223,.35);outline-offset:2px}
+.sidebar{width:264px;padding:27px 18px 20px}
+.brand{font-size:22px;gap:11px}
+.brand-mark{width:38px;height:38px;border-radius:12px}
+.workspace-switch{margin:31px 0 29px;padding:13px 11px;border-radius:12px}
+.workspace-logo{width:38px;height:38px;font-size:13px}
+.workspace-copy strong{font-size:13px;line-height:1.35}
+.workspace-copy span{font-size:11px}
+.nav-label{font-size:10px;letter-spacing:1.25px;padding-bottom:11px}
+.nav-item{height:46px;padding:0 12px;font-size:13px;gap:13px;border-radius:10px}
+.nav-icon{font-size:18px}
+.nav-count{font-size:11px;padding:3px 8px}
+.tools-label{margin-top:27px}
+.upgrade-card{padding:17px 15px;border-radius:14px}
+.upgrade-card strong{font-size:13px}
+.upgrade-card p{font-size:11px;line-height:1.65}
+.upgrade-card button{font-size:11px}
+.profile-row{gap:10px;padding-top:14px}
+.avatar{width:35px;height:35px;font-size:11px}
+.profile-row strong{font-size:12px}
+.profile-row span{font-size:11px}
+.profile-dots{font-size:19px!important}
+.main-area{margin-left:264px}
+.topbar{height:76px;padding:0 38px}
+.breadcrumbs{font-size:12px;gap:12px}
+.topbar-actions{gap:13px}
+.global-search{width:275px;height:41px;padding:0 12px;border-radius:10px}
+.global-search input{font-size:12px}
+.global-search kbd{font-size:10px}
+.ai-connect-btn{font-size:11px;padding:9px 12px;border-radius:9px}
+.icon-button{width:36px;height:36px}
+.top-avatar{width:36px;height:36px;font-size:11px}
+.view-root{max-width:1500px;padding:34px 38px 64px}
+.page-heading{margin-bottom:27px;gap:22px}
+.eyebrow{font-size:10px;letter-spacing:1.35px}
+.page-heading h1{font-size:29px;letter-spacing:-.9px;margin:6px 0 5px}
+.page-heading p{font-size:14px;line-height:1.55;max-width:720px}
+.primary-button,.secondary-button{padding:12px 17px;border-radius:9px;font-size:13px;min-height:42px}
+.primary-button{box-shadow:0 5px 13px rgba(73,104,223,.17)}
+.secondary-button{background:#fff}
+.stat-grid{gap:16px;margin-bottom:21px}
+.stat-card{padding:19px 20px;border-radius:13px}
+.stat-top{font-size:12px}
+.stat-icon{width:34px;height:34px;border-radius:10px;font-size:17px}
+.stat-value{font-size:29px;margin:13px 0 4px;letter-spacing:-.8px}
+.stat-foot{font-size:11px;line-height:1.5}
+.dashboard-grid{gap:17px;margin-bottom:19px}
+.panel,.table-panel{border-radius:13px}
+.panel-heading{padding:19px 21px}
+.panel-heading h2{font-size:15px}
+.panel-heading p{font-size:12px;line-height:1.5}
+.text-button{font-size:12px;padding:7px}
+.request-row{padding:15px 20px;gap:12px}
+.customer-cell{gap:11px}
+.customer-avatar{width:34px;height:34px;border-radius:10px;font-size:11px}
+.customer-cell strong{font-size:12px}
+.customer-cell span,.service-cell span{font-size:10px}
+.service-cell strong{font-size:12px}
+.status-pill{font-size:10px;padding:6px 10px}
+.row-date{font-size:10px}
+.activity-list{padding:5px 21px 14px}
+.activity-item{gap:12px;padding:14px 0}
+.activity-item strong{font-size:12px}
+.activity-item p{font-size:11px;line-height:1.55}
+.workflow-strip{gap:12px}
+.workflow-step{padding:17px;border-radius:12px}
+.workflow-step span{font-size:10px}
+.workflow-step strong{font-size:12px;margin-top:8px}
+.workflow-step p{font-size:11px;line-height:1.55}
+.table-toolbar{padding:16px 19px}
+.filter-group{gap:7px}
+.filter-button{padding:8px 12px;border-radius:8px;font-size:11px}
+.table-toolbar>span{font-size:11px!important}
+table{min-width:760px}
+th{padding:14px 17px;font-size:10px;letter-spacing:.8px}
+td{padding:15px 17px;font-size:12px}
+td strong{font-size:12px}
+.table-action{font-size:11px;padding:5px}
+.empty-cell{padding:42px;font-size:13px}
+.quote-grid{gap:16px}
+.quote-card{padding:20px;border-radius:13px}
+.quote-card h3{font-size:16px;margin:14px 0 5px}
+.quote-card p{font-size:12px;line-height:1.5}
+.quote-amount{font-size:24px;margin:19px 0 12px}
+.quote-meta{padding-top:13px;font-size:10px}
+.customer-grid{gap:15px}
+.customer-card{padding:19px;border-radius:13px}
+.customer-card .customer-avatar{width:42px;height:42px;font-size:13px}
+.customer-card h3{font-size:15px;margin:13px 0 5px}
+.customer-card p{font-size:12px;line-height:1.6}
+.customer-stat{padding-top:12px;font-size:11px}
+.workflow-board{gap:15px}
+.workflow-card{padding:21px;border-radius:13px}
+.workflow-card .workflow-icon{width:40px;height:40px;font-size:19px}
+.workflow-card h3{font-size:15px;margin:15px 0 7px}
+.workflow-card p{font-size:12px;line-height:1.65;min-height:58px}
+.planned-label{font-size:10px;padding:6px 9px}
+.notice-box{padding:16px 18px;margin-top:17px;border-radius:10px;font-size:12px;line-height:1.7}
+.settings-grid{gap:15px}
+.settings-card{padding:21px;border-radius:13px}
+.settings-card h3{font-size:15px;margin-bottom:9px}
+.settings-card p{font-size:12px;line-height:1.7;margin-bottom:5px}
+.settings-line{padding:13px 0;font-size:12px}
+.settings-line span:last-child{text-align:right}
+.modal{width:min(720px,calc(100% - 32px));max-height:92vh;border-radius:18px}
+.modal-form{padding:30px}
+.modal-heading{margin-bottom:23px}
+.modal-heading h2{font-size:24px}
+.modal-heading p{font-size:13px;line-height:1.6}
+.modal-close{width:36px;height:36px;font-size:21px}
+.form-grid{gap:17px}
+.form-grid label{gap:8px;font-size:12px}
+.form-grid input,.form-grid select,.form-grid textarea{
+  padding:12px 13px;
+  min-height:44px;
+  border:1px solid #dfe5ef;
+  border-radius:9px;
+  background:#fcfdff;
+  font-size:13px;
+  line-height:1.5;
+}
+.form-grid textarea{min-height:110px}
+.modal-foot{gap:18px;margin-top:22px;padding-top:18px}
+.modal-foot>span{font-size:10px;line-height:1.6;max-width:55%}
+.detail-modal{padding:28px;width:min(620px,calc(100% - 32px));border-radius:17px}
+.detail-top h2{font-size:24px}
+.detail-customer{font-size:12px}
+.detail-message{padding:17px;margin:19px 0;font-size:13px;line-height:1.75;border-radius:11px}
+.detail-info{gap:12px;margin:17px 0}
+.detail-info div{padding:13px;border-radius:9px}
+.detail-info span{font-size:10px}
+.detail-info strong{font-size:12px;margin-top:5px}
+.detail-actions{gap:10px;margin-top:19px}
+.toast{bottom:25px;padding:13px 18px;border-radius:10px;font-size:12px;max-width:min(560px,calc(100vw - 32px));text-align:center;line-height:1.5}
+.structured-box{padding:17px 18px;border-radius:12px;margin:18px 0}
+.structured-heading strong{font-size:13px}
+.structured-heading span{font-size:10px;padding:6px 9px}
+.structured-box p{font-size:12px;line-height:1.7;margin-bottom:12px}
+.structured-box .subheading{font-size:12px;margin:11px 0 6px}
+.structured-box li{font-size:12px;line-height:1.7}
+.structured-box small{font-size:10px;line-height:1.6;padding-top:11px;margin-top:10px}
+.auth-card{width:min(100%,490px);padding:40px 42px;border-radius:22px}
+.auth-brand{margin-bottom:31px}
+.auth-card>.eyebrow{font-size:10px}
+.auth-card h1{font-size:30px}
+.auth-intro{font-size:13px;line-height:1.65;margin-bottom:25px}
+.auth-form{gap:16px}
+.auth-form>label:not(.auth-consent){gap:8px;font-size:12px}
+.auth-form input:not([type=checkbox]){padding:14px 15px;border-radius:9px;font-size:14px;min-height:48px}
+.auth-consent{padding:13px;font-size:11px;line-height:1.65;border-radius:9px}
+.auth-submit{padding:14px;font-size:13px}
+.auth-switch{font-size:12px}
+.auth-error{font-size:12px;padding:12px}
+.auth-footnote{font-size:10px;line-height:1.7;margin-top:24px;padding-top:17px}
+
+/* Clear visual grouping and more useful hover/focus feedback */
+.panel,.stat-card,.table-panel,.quote-card,.customer-card,.workflow-card,.settings-card,.workflow-step{
+  box-shadow:0 4px 18px rgba(27,43,78,.035);
+  border-color:#e3e8f1;
+}
+.stat-card:hover,.quote-card:hover,.customer-card:hover,.workflow-card:hover{
+  border-color:#d4dcf0;
+  box-shadow:0 10px 28px rgba(27,43,78,.075);
+}
+tbody tr{transition:background-color .14s ease}
+tbody tr:hover{background:#f6f8ff}
+input::placeholder,textarea::placeholder{color:#a1aabc}
+select{cursor:pointer}
+.filter-button:hover{border-color:#cdd7f1;color:#405fce;background:#f8f9ff}
+.table-action:hover,.text-button:hover{color:#304fbd;text-decoration:underline}
+.primary-button:focus-visible,.secondary-button:focus-visible,.nav-item:focus-visible{outline-offset:3px}
+.auth-consent input{width:16px;height:16px}
+
+/* Tablet and mobile layout refinements */
+@media(max-width:1100px){
+  .sidebar{width:232px}
+  .main-area{margin-left:232px}
+  .topbar{padding:0 25px}
+  .view-root{padding:28px 25px 52px}
+  .global-search{width:225px}
+  .customer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:720px){
+  body{font-size:14px}
+  .sidebar{width:66px;padding:17px 8px}
+  .brand-mark{width:36px;height:36px}
+  .workspace-switch{margin:24px 0 19px}
+  .nav-item{height:47px}
+  .main-area{margin-left:66px;min-width:0}
+  .topbar{height:64px;padding:0 12px;gap:8px}
+  .breadcrumbs{font-size:10px;gap:6px;white-space:nowrap;overflow:hidden}
+  .topbar-actions{gap:6px;min-width:0}
+  .global-search{width:min(38vw,180px);height:36px;padding:0 8px;gap:5px}
+  .global-search input{font-size:11px}
+  .global-search>span{font-size:18px}
+  .global-search kbd{display:none}
+  .ai-connect-btn{font-size:9px;padding:8px 7px;gap:4px}
+  .top-avatar{width:32px;height:32px}
+  .view-root{padding:23px 13px 44px}
+  .page-heading{gap:14px;margin-bottom:20px}
+  .page-heading h1{font-size:25px;line-height:1.2}
+  .page-heading p{font-size:13px}
+  .eyebrow{font-size:9px}
+  .heading-actions{width:100%}
+  .heading-actions .primary-button,.heading-actions .secondary-button{width:100%}
+  .primary-button,.secondary-button{font-size:12px;min-height:42px}
+  .stat-grid{gap:9px}
+  .stat-card{padding:13px 12px;border-radius:11px}
+  .stat-top{font-size:10px;gap:5px}
+  .stat-icon{width:29px;height:29px;font-size:15px}
+  .stat-value{font-size:24px;margin:10px 0 3px}
+  .stat-foot{font-size:10px}
+  .panel-heading{padding:15px 14px}
+  .panel-heading h2{font-size:14px}
+  .panel-heading p{font-size:11px}
+  .request-row{grid-template-columns:minmax(0,1fr) 74px 56px;gap:7px;padding:12px 11px}
+  .customer-cell{gap:8px}
+  .customer-avatar{width:30px;height:30px}
+  .customer-cell strong{font-size:11px}
+  .customer-cell span{font-size:9px}
+  .request-row .service-cell{display:none}
+  .status-pill{font-size:9px;padding:5px 7px}
+  .row-date{font-size:9px}
+  .activity-list{padding:3px 14px 10px}
+  .activity-item{padding:12px 0}
+  .activity-item strong{font-size:11px}
+  .activity-item p{font-size:10px}
+  .workflow-strip{gap:8px}
+  .workflow-step{padding:13px}
+  .workflow-step span{font-size:9px}
+  .workflow-step strong{font-size:11px}
+  .workflow-step p{font-size:10px}
+  .table-toolbar{padding:12px;gap:9px}
+  .filter-button{font-size:10px;padding:7px 9px}
+  table{min-width:720px}
+  th{padding:12px;font-size:9px}
+  td{padding:12px;font-size:11px}
+  .quote-card,.customer-card,.workflow-card,.settings-card{padding:16px}
+  .quote-card h3,.workflow-card h3{font-size:14px}
+  .quote-card p,.customer-card p,.workflow-card p,.settings-card p{font-size:11px}
+  .notice-box{font-size:11px;padding:13px}
+  .form-grid{grid-template-columns:1fr;gap:13px}
+  .full-field{grid-column:auto}
+  .modal{width:calc(100% - 18px);max-height:94vh}
+  .modal-form{padding:18px}
+  .modal-heading h2{font-size:21px}
+  .modal-heading p{font-size:12px}
+  .form-grid label{font-size:11px}
+  .form-grid input,.form-grid select,.form-grid textarea{font-size:13px;padding:11px 12px}
+  .modal-foot{align-items:stretch;flex-direction:column;gap:12px}
+  .modal-foot>span{max-width:none;font-size:10px}
+  .modal-foot .primary-button{width:100%}
+  .detail-modal{padding:19px;width:calc(100% - 18px)}
+  .detail-top h2{font-size:21px}
+  .detail-message{font-size:12px;padding:12px}
+  .detail-info{grid-template-columns:1fr 1fr}
+  .detail-info strong{font-size:11px;overflow-wrap:anywhere}
+  .detail-actions .primary-button,.detail-actions .secondary-button{flex:1}
+  .auth-card{padding:29px 23px;border-radius:18px}
+  .auth-card h1{font-size:25px}
+  .auth-intro{font-size:12px}
+  .auth-form>label:not(.auth-consent){font-size:11px}
+  .auth-form input:not([type=checkbox]){font-size:13px;min-height:46px}
+  .auth-consent{font-size:10px}
+  .auth-switch{font-size:11px}
+  .auth-footnote{font-size:9px}
+  .structured-heading{align-items:flex-start;flex-direction:column;gap:6px}
+  .structured-box p,.structured-box li{font-size:11px}
+  .structured-box .subheading{font-size:11px}
+}
+@media(max-width:420px){
+  #workspaceCrumb,.breadcrumbs b{display:none}
+  .breadcrumbs{max-width:68px}
+  .global-search{width:34vw}
+  .notification-button{display:none}
+  .topbar-actions{gap:5px}
+  .ai-connect-btn{font-size:8px;padding:7px 6px}
+  .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .page-heading h1{font-size:23px}
+}
