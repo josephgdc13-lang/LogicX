@@ -1,16 +1,7 @@
-const demoRequests = [
-  {id:"AG-1048",customer:"Mara Beispiel",email:"mara@example.test",phone:"+49 170 0000001",category:"Garten & Außenanlagen",title:"Gartenpflege im Frühjahr",location:"Wernigerode",message:"Wir würden gern unseren Vorgarten und die Hecke schneiden lassen. Haben Sie in den nächsten zwei Wochen einen Termin frei? Bitte schicken Sie uns zunächst eine grobe Kostenschätzung.",priority:"Normal",status:"Neu",received:"Heute, 09:42",amount:420},
-  {id:"AG-1047",customer:"Tom Muster",email:"tom@example.test",phone:"+49 170 0000002",category:"Hausmeisterservice",title:"Regelmäßige Objektbetreuung",location:"Halberstadt",message:"Wir suchen Unterstützung für die regelmäßige Kontrolle unseres kleinen Mehrfamilienhauses. Interessant wäre ein monatliches Angebot.",priority:"Hoch",status:"In Bearbeitung",received:"Heute, 08:15",amount:290},
-  {id:"AG-1046",customer:"Lena Demo",email:"lena@example.test",phone:"+49 170 0000003",category:"Reinigung",title:"Treppenhausreinigung",location:"Ilsenburg",message:"Könnten Sie ein Angebot für die Reinigung unseres Treppenhauses erstellen? Drei Etagen, wöchentlich.",priority:"Normal",status:"Angebot erstellt",received:"Gestern",amount:180},
-  {id:"AG-1045",customer:"Jonas Platzhalter",email:"jonas@example.test",phone:"+49 170 0000004",category:"Reparatur",title:"Kleine Reparaturarbeiten",location:"Blankenburg",message:"Es gibt mehrere kleine Dinge im Haus, die geprüft werden müssten. Können wir einen Besichtigungstermin vereinbaren?",priority:"Niedrig",status:"Erledigt",received:"23. Dez.",amount:150}
-];
-const demoQuotes = [
-  {id:"ANG-020",requestId:"AG-1046",customer:"Lena Demo",service:"Treppenhausreinigung",amount:180,validUntil:"2027-01-15",details:"Wöchentliche Reinigung des Treppenhauses, drei Etagen.",notes:"Material inklusive, sofern nicht anders vereinbart.",status:"Entwurf",created:"Gestern"}
-];
-const storageKeys = {requests:"auftraggpt-requests-v1",quotes:"auftraggpt-quotes-v1"};
-function readStore(key,fallback){try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw):fallback;}catch{return fallback;}}
-let requests=readStore(storageKeys.requests,demoRequests);
-let quotes=readStore(storageKeys.quotes,demoQuotes);
+let requests=[];
+let quotes=[];
+let currentUser=null;
+let saveChain=Promise.resolve();
 let activeView="dashboard";
 let activeFilter="Alle";
 let query="";
@@ -20,8 +11,16 @@ const root=document.getElementById("viewRoot");
 const money=value=>new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR",maximumFractionDigits:2}).format(Number(value)||0);
 const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[char]));
 const initials=name=>String(name||"??").split(/\s+/).slice(0,2).map(part=>part.charAt(0)).join("").toUpperCase();
-function save(){try{localStorage.setItem(storageKeys.requests,JSON.stringify(requests));localStorage.setItem(storageKeys.quotes,JSON.stringify(quotes));}catch{notify("Speichern ist in diesem Browser nicht verfügbar.");}}
-function notify(message){const el=document.getElementById("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2400);}
+function notify(message){const el=document.getElementById("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600);}
+function save(){
+ const snapshot=JSON.stringify({requests,quotes});
+ saveChain=saveChain.catch(()=>{}).then(async()=>{
+  const response=await fetch("/api/data",{method:"PUT",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:snapshot});
+  if(response.status===401){showAuthGate();throw new Error("Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.");}
+  if(!response.ok)throw new Error("Die Daten konnten nicht in deinem Konto gespeichert werden.");
+ }).catch(error=>{notify(error.message);});
+ return saveChain;
+}
 function analyseRequest(data){
  const raw=String(data.message||"").replace(/\s+/g," ").trim();
  const lower=raw.toLocaleLowerCase("de");
@@ -108,43 +107,24 @@ function prepareQuoteDraft(request){
  };
 }
 
-let aiStatus={aiConfigured:false,accessConfigured:false,authenticated:false,model:"gemini-3.8-flash",checked:false};
+let aiStatus={aiConfigured:false,model:"gemini-3.8-flash",checked:false};
 function updateAIButton(){
  const button=document.getElementById("aiConnectButton");
  if(!button)return;
- const active=aiStatus.aiConfigured&&aiStatus.accessConfigured&&aiStatus.authenticated;
- button.textContent=active?"✦ Gemini aktiv":(aiStatus.aiConfigured&&aiStatus.accessConfigured?"✦ KI freischalten":"✦ KI einrichten");
+ const active=Boolean(currentUser)&&aiStatus.aiConfigured;
+ button.textContent=active?"✦ KI aktiv":"✦ KI gerade nicht verfügbar";
  button.classList.toggle("connected",active);
- button.title=active?"Gemini ist für diese Sitzung freigeschaltet.":"Gemini-Zugang konfigurieren oder freischalten.";
+ button.title=active?"Die KI ist für dein angemeldetes Konto verfügbar.":"Die KI-Verbindung ist momentan nicht verfügbar.";
 }
 async function refreshAIStatus(){
  try{
   const response=await fetch("/api/status",{cache:"no-store",credentials:"same-origin"});
-  if(!response.ok)throw new Error("Serverstatus nicht verfügbar");
+  if(!response.ok)throw new Error("Status nicht verfügbar");
   aiStatus={...(await response.json()),checked:true};
  }catch{
-  aiStatus={aiConfigured:false,accessConfigured:false,authenticated:false,checked:true,model:"gemini-3.8-flash"};
+  aiStatus={aiConfigured:false,checked:true,model:"gemini-3.8-flash"};
  }
  updateAIButton();
-}
-function openAIConnect(){
- if(!aiStatus.checked){
-  refreshAIStatus().then(()=>openAIConnect());
-  return;
- }
- const note=document.getElementById("aiLoginStatus");
- const error=document.getElementById("aiLoginError");
- error.hidden=true;
- if(!aiStatus.accessConfigured){
-  note.textContent="APP_PASSWORD fehlt noch. Trage im Render-Dienst unter Environment einen privaten Zugangscode ein. Zusätzlich brauchst du GEMINI_API_KEY.";
- }else if(!aiStatus.aiConfigured){
-  note.textContent="GEMINI_API_KEY fehlt noch. Hinterlege deinen Gemini-Key zuerst in Render unter Environment. Danach kannst du dich hier mit APP_PASSWORD anmelden.";
- }else if(aiStatus.authenticated){
-  note.textContent="Gemini ist für diese Sitzung freigeschaltet. Neue Anfragen werden mit "+aiStatus.model+" analysiert.";
- }else{
-  note.textContent="Gemini und Zugangscode sind auf dem Server eingerichtet. Gib deinen APP_PASSWORD-Zugangscode ein, um die KI für dieses Gerät freizuschalten.";
- }
- openDialog("aiLoginModal");
 }
 
 function statusClass(status){return status==="Neu"?"status-new":status==="Strukturiert"?"status-structured":status==="Preis ergänzen"?"status-price":status==="In Bearbeitung"?"status-progress":status==="Angebot erstellt"?"status-quote":status==="Überfällig"?"status-overdue":"status-done";}
@@ -161,13 +141,15 @@ function renderDashboard(){
  const quoteCount=quotes.length;
  const volume=quotes.reduce((sum,q)=>sum+Number(q.amount||0),0);
  const recent=requests.slice(0,4);
- return heading("DEIN ARBEITSPLATZ","Guten Tag! 👋","Hier siehst du, was in deinem Betrieb gerade ansteht.",newRequestButton())+
+ const greeting=currentUser?"Willkommen, "+esc(currentUser.name)+"!":"Willkommen bei AuftragGPT!";
+ const emptyNote=requests.length?"Behalte neue Kundenwünsche im Blick.":"Dein Arbeitsbereich ist bereit. Erfasse deine erste Anfrage, um loszulegen.";
+ return heading("DEIN ARBEITSPLATZ",greeting,emptyNote,newRequestButton())+
  '<div class="stat-grid">'+
  stat("Offene Anfragen",open,'<span class="positive">↗ '+newCount+' neu</span> · wartet auf Bearbeitung',"↙")+
  stat("Angebotsentwürfe",quoteCount,"Noch nicht automatisch versendet","▤")+
- stat("Geschätztes Angebotsvolumen",money(volume),"Summe deiner Entwürfe","€")+
- stat("Erledigte Aufträge",requests.filter(r=>r.status==="Erledigt").length,"Aus deinen Demo-Aufträgen","✓")+
- '</div><div class="dashboard-grid"><section class="panel"><div class="panel-heading"><div><h2>Neueste Anfragen</h2><p>Behalte neue Kundenwünsche im Blick.</p></div><button class="text-button" data-view="requests">Alle Anfragen →</button></div><div class="request-list">'+requestRows(recent)+'</div></section><section class="panel"><div class="panel-heading"><div><h2>Was heute wichtig ist</h2><p>Deine nächsten sinnvollen Schritte.</p></div><span class="status-pill status-new">Übersicht</span></div><div class="activity-list"><div class="activity-item"><span class="activity-dot"></span><div><strong>'+newCount+' neue Anfragen prüfen</strong><p>Kontaktiere Interessenten und kläre offene Fragen.</p></div></div><div class="activity-item"><span class="activity-dot" style="background:#e8b65d;box-shadow:0 0 0 4px #fff4e0"></span><div><strong>Angebote nachfassen</strong><p>Prüfe, ob Kunden noch Informationen benötigen.</p></div></div><div class="activity-item"><span class="activity-dot" style="background:#43ad80;box-shadow:0 0 0 4px #e8f7f0"></span><div><strong>Aufträge abschließen</strong><p>Aktualisiere den Status nach erledigter Arbeit.</p></div></div></div></section></div>'+
+ stat("Angebotsvolumen",money(volume),"Summe deiner Entwürfe","€")+
+ stat("Erledigte Aufträge",requests.filter(r=>r.status==="Erledigt").length,"Aus deinem Konto","✓")+
+ '</div><div class="dashboard-grid"><section class="panel"><div class="panel-heading"><div><h2>Neueste Anfragen</h2><p>Deine zuletzt erfassten Kundenwünsche.</p></div><button class="text-button" data-view="requests">Alle Anfragen →</button></div><div class="request-list">'+requestRows(recent)+'</div></section><section class="panel"><div class="panel-heading"><div><h2>Was als Nächstes ansteht</h2><p>Deine nächsten sinnvollen Schritte.</p></div><span class="status-pill status-new">Übersicht</span></div><div class="activity-list"><div class="activity-item"><span class="activity-dot"></span><div><strong>'+newCount+' neue Anfragen prüfen</strong><p>Kontaktiere Interessenten und kläre offene Fragen.</p></div></div><div class="activity-item"><span class="activity-dot" style="background:#e8b65d;box-shadow:0 0 0 4px #fff4e0"></span><div><strong>Angebote nachfassen</strong><p>Prüfe, ob Kunden noch Informationen benötigen.</p></div></div><div class="activity-item"><span class="activity-dot" style="background:#43ad80;box-shadow:0 0 0 4px #e8f7f0"></span><div><strong>Aufträge abschließen</strong><p>Aktualisiere den Status nach erledigter Arbeit.</p></div></div></div></section></div>'+
  '<section class="workflow-strip"><div class="workflow-step"><span>01 · EINGANG</span><strong>Anfrage erfassen</strong><p>Nachrichten an einem Ort sammeln.</p></div><div class="workflow-step"><span>02 · KLÄREN</span><strong>Bedarf verstehen</strong><p>Details prüfen und Rückfragen notieren.</p></div><div class="workflow-step"><span>03 · PLANEN</span><strong>Angebot vorbereiten</strong><p>Leistung und Preis kalkulieren.</p></div><div class="workflow-step"><span>04 · ABSCHLIESSEN</span><strong>Status aktualisieren</strong><p>Den Auftrag im Blick behalten.</p></div></section>';
 }
 function renderRequests(){
@@ -190,22 +172,21 @@ function renderCustomers(){
 }
 function renderWorkflow(){
  const cards=[
-  ["✦","Gemini-Analyse","Bei freigeschaltetem Gemini-Zugang werden Kundenwünsche aus der Nachricht erkannt und strukturiert."],
+  ["✦","KI-Analyse","Nach dem Anmelden steht die Gemini-Analyse automatisch zur Verfügung."],
   ["▦","Auftrag strukturieren","Leistungsart, Dringlichkeit, Zeitwunsch, Arbeitsschritte und fehlende Angaben werden zusammengefasst."],
   ["▤","Angebot vorbereiten","Zu jeder neuen Anfrage wird automatisch ein Entwurf mit Leistungsbeschreibung erstellt."],
   ["€","Preis selbst prüfen","Gemini erfindet keine Preise. Ergänze deine echten Betriebs-Preise und prüfe alle Positionen."],
   ["⌁","WhatsApp & E-Mail","Offizielle Schnittstellen können später angebunden werden; aktuell nicht aktiv."],
-  ["▣","Sichere Teamdaten","Cloud-Datenbank, Nutzerkonten und Rechteverwaltung müssen noch ergänzt werden."]
+  ["▣","Deine Kontodaten","Aufträge und Angebotsentwürfe werden deinem Konto zugeordnet in der Datenbank gespeichert."]
  ];
- return heading("AUTOMATISIERUNG","So arbeitet AuftragGPT","Die Gemini-Anbindung ist vorbereitet. Nach Einrichtung der beiden Render-Geheimnisse kannst du sie freischalten.","")+
- '<div class="workflow-board">'+cards.map((item,index)=>'<article class="workflow-card"><div class="workflow-icon">'+item[0]+'</div><h3>'+item[1]+'</h3><p>'+item[2]+'</p><span class="planned-label">'+(index<4?"Im MVP enthalten":"Noch nicht verbunden")+'</span></article>').join("")+'</div><div class="notice-box"><strong>Wichtig:</strong> KI-Ergebnisse können falsch oder unvollständig sein. Prüfe jede Auftragsstruktur und jeden Angebotsentwurf. Es werden keine Preise oder verbindlichen Zusagen automatisch erstellt. Die Gemini-API kann Nutzungslimits oder Kosten haben.</div>';
+ return heading("AUTOMATISIERUNG","So arbeitet AuftragGPT","Deine Aufträge bleiben in deinem persönlichen Konto. Die KI ist automatisch verfügbar, solange der Server eingerichtet ist.","")+
+ '<div class="workflow-board">'+cards.map((item,index)=>'<article class="workflow-card"><div class="workflow-icon">'+item[0]+'</div><h3>'+item[1]+'</h3><p>'+item[2]+'</p><span class="planned-label">'+(index<4?"Im MVP enthalten":"Noch nicht verbunden")+'</span></article>').join("")+'</div><div class="notice-box"><strong>Wichtig:</strong> KI-Ergebnisse können falsch oder unvollständig sein. Prüfe jede Auftragsstruktur und jeden Angebotsentwurf. Die KI erstellt keine Preise oder verbindlichen Zusagen. Es gelten tägliche Nutzungslimits.</div>';
 }
 
 function renderSettings(){
- const aiConnected=aiStatus.aiConfigured&&aiStatus.accessConfigured&&aiStatus.authenticated;
- const aiState=aiConnected?"Freigeschaltet":(!aiStatus.checked?"Wird geprüft …":(!aiStatus.accessConfigured?"APP_PASSWORD fehlt":(!aiStatus.aiConfigured?"GEMINI_API_KEY fehlt":"Noch nicht angemeldet")));
- return heading("KONTO","Einstellungen","Demo-Umgebung, KI-Verbindung und Datenverwaltung.","")+
- '<div class="settings-grid"><section class="settings-card"><h3>Arbeitsbereich</h3><p>Die aktuelle Oberfläche nutzt einen lokalen Demo-Arbeitsbereich.</p><div class="settings-line"><span>Name</span><span>Nordlicht Service</span></div><div class="settings-line"><span>Modus</span><span>Prototyp</span></div><div class="settings-line"><span>Speicherung</span><span>Dieser Browser</span></div></section><section class="settings-card"><h3>Gemini-Verbindung</h3><p>Die API wird über einen serverseitigen Proxy auf Render aufgerufen. Der API-Key wird nicht im Browser gespeichert.</p><div class="settings-line"><span>Status</span><span>'+esc(aiState)+'</span></div><div class="settings-line"><span>Modell</span><span>'+esc(aiStatus.model||"gemini-3.8-flash")+'</span></div><div class="settings-line"><span>Automatischer Versand</span><span>Nicht aktiv</span></div><button class="secondary-button" style="margin-top:11px" data-action="connect-ai" type="button">Gemini verbinden / Zugang freischalten</button></section><section class="settings-card"><h3>Datenschutz & Sicherheit</h3><p>Einträge liegen nur im Local Storage des jeweils verwendeten Browsers. Es gibt keine Anmeldung für den Betrieb und keine Cloud-Synchronisierung.</p><div class="settings-line"><span>Nachricht an Gemini</span><span>Nur bei aktiver KI</span></div><div class="settings-line"><span>Kundenkontaktfelder</span><span>Bleiben lokal</span></div><div class="settings-line"><span>Teamkonten / Rechte</span><span>Nicht aktiv</span></div></section><section class="settings-card"><h3>Demo-Daten</h3><p>Du kannst die Beispieldaten jederzeit wiederherstellen.</p><div class="settings-line"><span>Anfragen</span><span>'+requests.length+'</span></div><div class="settings-line"><span>Angebotsentwürfe</span><span>'+quotes.length+'</span></div><button class="secondary-button" style="margin-top:11px" data-action="reset-demo" type="button">Demo zurücksetzen</button></section></div><div class="notice-box">Vor dem Einsatz mit echten Kundendaten brauchst du eine sichere Datenbank, echte Nutzerkonten, passende Datenschutzinformationen und die Prüfung, ob Kundeninhalte an Google übermittelt werden dürfen.</div>';
+ const aiState=!aiStatus.checked?"Wird geprüft …":(aiStatus.aiConfigured?"Für dein Konto aktiv":"Serververbindung fehlt");
+ return heading("KONTO","Einstellungen","Dein persönlicher AuftragGPT-Zugang.","")+
+ '<div class="settings-grid"><section class="settings-card"><h3>Dein Konto</h3><p>Deine Anmeldedaten für diesen Arbeitsbereich.</p><div class="settings-line"><span>Name</span><span>'+esc(currentUser?.name||"")+'</span></div><div class="settings-line"><span>E-Mail</span><span>'+esc(currentUser?.email||"")+'</span></div><div class="settings-line"><span>Zugang</span><span>Persönliches Konto</span></div><button class="secondary-button" style="margin-top:11px" data-action="logout" type="button">Abmelden</button></section><section class="settings-card"><h3>Gemini-KI</h3><p>Die KI-Verbindung wird serverseitig bereitgestellt. Du musst keinen zusätzlichen KI-Code eingeben.</p><div class="settings-line"><span>Status</span><span>'+esc(aiState)+'</span></div><div class="settings-line"><span>Modell</span><span>'+esc(aiStatus.model||"gemini-3.8-flash")+'</span></div><div class="settings-line"><span>Tägliches Kontingent</span><span>10 Analysen pro Konto</span></div><div class="settings-line"><span>Automatischer Versand</span><span>Nicht aktiv</span></div></section><section class="settings-card"><h3>Speicherung</h3><p>Deine Aufträge und Angebotsentwürfe werden in einer Datenbank gespeichert und sind nach dem Login wieder verfügbar.</p><div class="settings-line"><span>Anfragen</span><span>'+requests.length+'</span></div><div class="settings-line"><span>Angebotsentwürfe</span><span>'+quotes.length+'</span></div><div class="settings-line"><span>Kontentrennung</span><span>Aktiv</span></div></section><section class="settings-card"><h3>Datenschutz</h3><p>Dein Name, deine E-Mail-Adresse und die erfassten Daten werden für dein Konto gespeichert. Bei KI-Analysen wird der Nachrichtentext zusammen mit der gewählten Kategorie an Google Gemini gesendet. Gib keine vertraulichen Daten ein.</p><div class="settings-line"><span>E-Mail-Bestätigung</span><span>Noch nicht verfügbar</span></div><div class="settings-line"><span>Passwort zurücksetzen</span><span>Noch nicht verfügbar</span></div></section></div><div class="notice-box">Diese Version ist noch ein Testsystem. Vor dem Einsatz mit echten Kundendaten müssen unter anderem eine vollständige Datenschutzerklärung, ein Impressum, E-Mail-Bestätigung und Passwort-Wiederherstellung ergänzt und geprüft werden.</div>';
 }
 
 function render(){
@@ -214,6 +195,12 @@ function render(){
  const labels={dashboard:"Überblick",requests:"Anfragen",quotes:"Angebote",customers:"Kunden",workflow:"Arbeitsablauf",settings:"Einstellungen"};
  document.getElementById("crumbCurrent").textContent=labels[activeView]||"Überblick";
  document.getElementById("navRequestCount").textContent=requests.filter(r=>r.status==="Neu").length;
+ const name=currentUser?.name||"AuftragGPT";
+ document.querySelectorAll("[data-user-name]").forEach(node=>node.textContent=name);
+ document.querySelectorAll("[data-user-initials]").forEach(node=>node.textContent=initials(name));
+ const crumb=document.getElementById("workspaceCrumb");
+ if(crumb)crumb.textContent=name;
+ updateAIButton();
 }
 function openDialog(id){const el=document.getElementById(id);if(el&&typeof el.showModal==="function")el.showModal();}
 function closeDialog(id){const el=document.getElementById(id);if(el)el.close();}
@@ -266,17 +253,11 @@ document.addEventListener("click",event=>{
  const action=event.target.closest("[data-action]");if(!action)return;
  const name=action.dataset.action;
  if(name==="new-request")openNewRequest();
- if(name==="connect-ai")openAIConnect();
  if(name==="edit-quote")openQuote((quotes.find(q=>q.id===action.dataset.id)||{}).requestId,action.dataset.id);
  if(name==="make-quote")openQuote(action.dataset.id);
  if(name==="cycle-status"){
   const r=requests.find(item=>item.id===action.dataset.id);if(!r)return;
   const order=["Strukturiert","In Bearbeitung","Angebot erstellt","Erledigt"];r.status=order[(order.indexOf(r.status)+1)%order.length];save();render();showRequest(r.id);notify("Status aktualisiert.");
- }
- if(name==="reset-demo"){
-  if(confirm("Demo-Daten wirklich zurücksetzen? Eigene Demo-Eingaben in diesem Browser werden gelöscht.")){
-   requests=demoRequests.map(r=>({...r}));quotes=demoQuotes.map(q=>({...q}));save();setView("dashboard");notify("Demo-Daten wurden zurückgesetzt.");
-  }
  }
 });
 async function runGeminiAnalysis(data){
@@ -303,18 +284,18 @@ document.getElementById("requestForm").addEventListener("submit",async event=>{
  let usedGemini=false;
  try{
   await refreshAIStatus();
-  if(aiStatus.authenticated&&aiStatus.aiConfigured&&aiStatus.accessConfigured){
+  if(currentUser&&aiStatus.aiConfigured){
    try{
     structured=await runGeminiAnalysis(data);
     usedGemini=true;
    }catch(error){
     structured=analyseRequest(data);
     structured.source="Lokale Regelanalyse (Fallback)";
-    notify("Gemini nicht erreichbar. Es wurde eine lokale Demo-Analyse erstellt: "+error.message);
+    notify("Die KI ist gerade nicht erreichbar. Es wurde eine lokale Voranalyse erstellt: "+error.message);
    }
   }else{
    structured=analyseRequest(data);
-   structured.source="Lokale Regelanalyse (Demo)";
+   structured.source="Lokale Regelanalyse";
   }
   const request={
    id:"AG-"+nextNumberForRequest(),
@@ -334,7 +315,7 @@ document.getElementById("requestForm").addEventListener("submit",async event=>{
   setView("requests");
   showRequest(request.id);
   if(usedGemini)notify("Gemini hat den Auftrag strukturiert und den Angebotsentwurf vorbereitet.");
-  else notify("Demo-Analyse erstellt. Für Gemini bitte erst API-Key und Zugangscode in Render hinterlegen und freischalten.");
+  else notify("Die Anfrage wurde gespeichert. Die KI war gerade nicht verfügbar; bitte prüfe die Voranalyse.");
  }finally{
   submitButton.disabled=false;
   submitButton.innerHTML=previousText;
@@ -342,7 +323,7 @@ document.getElementById("requestForm").addEventListener("submit",async event=>{
 });
 function nextNumberForRequest(){
  const nums=requests.map(item=>Number(String(item.id||"").replace("AG-",""))).filter(Number.isFinite);
- return Math.max(1048,...nums)+1;
+ return Math.max(0,...nums)+1;
 }
 
 document.getElementById("quoteForm").addEventListener("submit",event=>{
@@ -368,33 +349,104 @@ document.getElementById("globalSearch").addEventListener("input",event=>{
  document.querySelectorAll(".nav-item[data-view]").forEach(button=>button.classList.toggle("active",button.dataset.view==="requests"));render();
 });
 
-document.getElementById("aiConnectButton").addEventListener("click",openAIConnect);
-document.getElementById("aiLoginForm").addEventListener("submit",async event=>{
+document.getElementById("noticeButton").addEventListener("click",()=>notify("Hinweise und Benachrichtigungen sind noch nicht angebunden."));
+document.addEventListener("keydown",event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==="k"){event.preventDefault();document.getElementById("globalSearch").focus();}});
+document.querySelectorAll(".modal").forEach(modal=>modal.addEventListener("click",event=>{if(event.target===modal)modal.close();}));
+function showAuthGate(){
+ const gate=document.getElementById("authGate");
+ const shell=document.querySelector(".app-shell");
+ if(gate)gate.classList.remove("hidden");
+ if(shell)shell.classList.add("hidden");
+}
+function setAuthMode(mode){
+ const register=mode==="register";
+ document.getElementById("registerForm").classList.toggle("hidden",!register);
+ document.getElementById("loginForm").classList.toggle("hidden",register);
+ document.getElementById("authError").classList.add("hidden");
+ document.getElementById("authTitle").textContent=register?"Konto erstellen":"Willkommen zurück";
+ document.getElementById("authSubtitle").textContent=register?"Erstelle deinen persönlichen AuftragGPT-Zugang.":"Melde dich an, um deine Aufträge zu öffnen.";
+}
+async function postAuth(path,body){
+ const response=await fetch(path,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(result.error||"Die Anmeldung ist fehlgeschlagen.");
+ return result;
+}
+async function activateUser(user){
+ currentUser=user;
+ try{
+  const response=await fetch("/api/data",{cache:"no-store",credentials:"same-origin"});
+  if(!response.ok)throw new Error("Deine Kontodaten konnten nicht geladen werden.");
+  const data=await response.json();
+  requests=Array.isArray(data.requests)?data.requests:[];
+  quotes=Array.isArray(data.quotes)?data.quotes:[];
+  activeView="dashboard";activeFilter="Alle";query="";
+  document.getElementById("globalSearch").value="";
+  const gate=document.getElementById("authGate");
+  if(gate)gate.classList.add("hidden");
+  document.querySelector(".app-shell").classList.remove("hidden");
+  await refreshAIStatus();
+  render();
+ }catch(error){
+  currentUser=null;
+  showAuthGate();
+  throw error;
+ }
+}
+document.querySelectorAll("[data-auth-mode]").forEach(button=>button.addEventListener("click",()=>setAuthMode(button.dataset.authMode)));
+document.getElementById("registerForm").addEventListener("submit",async event=>{
  event.preventDefault();
  const form=event.currentTarget;
  const button=form.querySelector('button[type="submit"]');
- const error=document.getElementById("aiLoginError");
- const password=form.elements.password.value;
- button.disabled=true;button.textContent="Verbinde …";error.hidden=true;
+ const error=document.getElementById("authError");
+ const data=Object.fromEntries(new FormData(form).entries());
+ button.disabled=true;button.textContent="Konto wird erstellt …";error.classList.add("hidden");
  try{
-  const response=await fetch("/api/login",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({password})});
-  const result=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(result.error||"Anmeldung fehlgeschlagen.");
+  const result=await postAuth("/api/auth/register",{name:data.name,email:data.email,password:data.password,acceptedDataNotice:form.elements.acceptedDataNotice.checked});
+  await activateUser(result.user);
   form.reset();
-  await refreshAIStatus();
-  closeDialog("aiLoginModal");
-  notify("Gemini ist für diese Sitzung freigeschaltet.");
- }catch(err){
-  error.textContent=err.message;
-  error.hidden=false;
- }finally{
-  button.disabled=false;button.innerHTML='KI freischalten <span>→</span>';
- }
+  notify("Dein Konto wurde erstellt.");
+ }catch(err){error.textContent=err.message;error.classList.remove("hidden");}
+ finally{button.disabled=false;button.textContent="Konto erstellen";}
 });
-
-document.getElementById("dismissBanner").addEventListener("click",()=>document.querySelector(".demo-banner").classList.add("hidden"));
-document.getElementById("noticeButton").addEventListener("click",()=>notify("Du bist im Demo-Modus. Es gibt keine externen Benachrichtigungen."));
-document.addEventListener("keydown",event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==="k"){event.preventDefault();document.getElementById("globalSearch").focus();}});
-document.querySelectorAll(".modal").forEach(modal=>modal.addEventListener("click",event=>{if(event.target===modal)modal.close();}));
-render();
-refreshAIStatus();
+document.getElementById("loginForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const form=event.currentTarget;
+ const button=form.querySelector('button[type="submit"]');
+ const error=document.getElementById("authError");
+ const data=Object.fromEntries(new FormData(form).entries());
+ button.disabled=true;button.textContent="Anmeldung läuft …";error.classList.add("hidden");
+ try{
+  const result=await postAuth("/api/auth/login",{email:data.email,password:data.password});
+  await activateUser(result.user);
+  form.reset();
+  notify("Du bist angemeldet.");
+ }catch(err){error.textContent=err.message;error.classList.remove("hidden");}
+ finally{button.disabled=false;button.textContent="Anmelden";}
+});
+document.addEventListener("click",async event=>{
+ const logout=event.target.closest('[data-action="logout"]');
+ if(!logout)return;
+ logout.disabled=true;
+ try{
+  await fetch("/api/auth/logout",{method:"POST",credentials:"same-origin"});
+  currentUser=null;requests=[];quotes=[];
+  showAuthGate();setAuthMode("login");
+ }catch{notify("Abmelden gerade nicht möglich.");}
+ finally{logout.disabled=false;}
+});
+async function boot(){
+ showAuthGate();
+ setAuthMode("login");
+ try{
+  const response=await fetch("/api/auth/me",{cache:"no-store",credentials:"same-origin"});
+  if(!response.ok)return;
+  const result=await response.json();
+  await activateUser(result.user);
+ }catch(error){
+  const node=document.getElementById("authError");
+  node.textContent=error.message;
+  node.classList.remove("hidden");
+ }
+}
+boot();
