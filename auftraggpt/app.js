@@ -266,30 +266,66 @@ document.addEventListener("click",event=>{
   }
  }
 });
-document.getElementById("requestForm").addEventListener("submit",event=>{
+async function runGeminiAnalysis(data){
+ const response=await fetch("/api/analyze",{
+  method:"POST",
+  credentials:"same-origin",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({message:data.message,category:data.category})
+ });
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(result.error||"Gemini-Analyse fehlgeschlagen.");
+ if(!result.analysis||!Array.isArray(result.analysis.tasks)||!Array.isArray(result.analysis.questions))throw new Error("Die KI-Antwort war nicht vollständig.");
+ return {...result.analysis,source:"Gemini"};
+}
+document.getElementById("requestForm").addEventListener("submit",async event=>{
  event.preventDefault();
  const form=event.currentTarget;
  const data=Object.fromEntries(new FormData(form).entries());
- const nextNumber=nextNumberForRequest();
- const structured=analyseRequest(data);
- const request={
-  id:"AG-"+nextNumber,
-  customer:data.customer,email:data.email,phone:data.phone,category:structured.category,
-  title:structured.title,location:data.location,message:data.message,
-  priority:structured.priority,status:"Strukturiert",received:"Gerade eben",amount:null,
-  structured
- };
- requests.unshift(request);
- const quote=prepareQuoteDraft(request);
- quotes.unshift(quote);
- request.quoteId=quote.id;
- save();
- closeDialog("requestModal");
- activeFilter="Alle";query="";
- document.getElementById("globalSearch").value="";
- setView("requests");
- showRequest(request.id);
- notify("Auftrag strukturiert und Angebotsentwurf automatisch vorbereitet.");
+ const submitButton=form.querySelector('button[type="submit"]');
+ const previousText=submitButton.innerHTML;
+ submitButton.disabled=true;
+ submitButton.textContent="Analysiere Anfrage …";
+ let structured;
+ let usedGemini=false;
+ try{
+  await refreshAIStatus();
+  if(aiStatus.authenticated&&aiStatus.aiConfigured&&aiStatus.accessConfigured){
+   try{
+    structured=await runGeminiAnalysis(data);
+    usedGemini=true;
+   }catch(error){
+    structured=analyseRequest(data);
+    structured.source="Lokale Regelanalyse (Fallback)";
+    notify("Gemini nicht erreichbar. Es wurde eine lokale Demo-Analyse erstellt: "+error.message);
+   }
+  }else{
+   structured=analyseRequest(data);
+   structured.source="Lokale Regelanalyse (Demo)";
+  }
+  const request={
+   id:"AG-"+nextNumberForRequest(),
+   customer:data.customer,email:data.email,phone:data.phone,category:structured.category,
+   title:structured.title,location:data.location,message:data.message,
+   priority:structured.priority,status:"Strukturiert",received:"Gerade eben",amount:null,
+   structured
+  };
+  requests.unshift(request);
+  const quote=prepareQuoteDraft(request);
+  quotes.unshift(quote);
+  request.quoteId=quote.id;
+  save();
+  closeDialog("requestModal");
+  activeFilter="Alle";query="";
+  document.getElementById("globalSearch").value="";
+  setView("requests");
+  showRequest(request.id);
+  if(usedGemini)notify("Gemini hat den Auftrag strukturiert und den Angebotsentwurf vorbereitet.");
+  else notify("Demo-Analyse erstellt. Für Gemini bitte erst API-Key und Zugangscode in Render hinterlegen und freischalten.");
+ }finally{
+  submitButton.disabled=false;
+  submitButton.innerHTML=previousText;
+ }
 });
 function nextNumberForRequest(){
  const nums=requests.map(item=>Number(String(item.id||"").replace("AG-",""))).filter(Number.isFinite);
