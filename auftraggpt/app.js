@@ -22,7 +22,89 @@ const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&
 const initials=name=>String(name||"??").split(/\s+/).slice(0,2).map(part=>part.charAt(0)).join("").toUpperCase();
 function save(){try{localStorage.setItem(storageKeys.requests,JSON.stringify(requests));localStorage.setItem(storageKeys.quotes,JSON.stringify(quotes));}catch{notify("Speichern ist in diesem Browser nicht verfügbar.");}}
 function notify(message){const el=document.getElementById("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2400);}
-function statusClass(status){return status==="Neu"?"status-new":status==="In Bearbeitung"?"status-progress":status==="Angebot erstellt"?"status-quote":status==="Überfällig"?"status-overdue":"status-done";}
+function analyseRequest(data){
+ const raw=String(data.message||"").replace(/\s+/g," ").trim();
+ const lower=raw.toLocaleLowerCase("de");
+ const categoryRules=[
+  ["Garten & Außenanlagen",/\b(garten|rasen|hecke|heckenschnitt|beet|bepflanz|baum|laub|terrasse|zaun)\b/],
+  ["Reinigung",/\b(reinig|putz|treppenhaus|fenster|sauber|boden|wischen)\b/],
+  ["Hausmeisterservice",/\b(hausmeister|objektbetreuung|mehrfamilienhaus|hausverwaltung|kontrolle|winterdienst)\b/],
+  ["Reparatur",/\b(repar|defekt|kaputt|montier|befestig|austausch|undicht|tropft|prüfen|reparieren)\b/]
+ ];
+ const matched=categoryRules.find(rule=>rule[1].test(lower));
+ const category=matched?matched[0]:(data.category||"Sonstiges");
+ let title=(raw.split(/[.!?]/)[0]||category).replace(/^(hallo|guten tag|liebes team|ich wollte fragen|wir wollten fragen)[,: ]*/i,"").trim();
+ if(title.length>64)title=title.slice(0,61).replace(/\s+\S*$/,"")+"…";
+ if(title.length<5)title=category+" – Anfrage";
+ const urgent=/\b(dringend|sofort|akut|notfall|heute noch|schnellstmöglich|umgehend)\b/.test(lower);
+ const priority=urgent?"Hoch":(data.priority||"Normal");
+ let timeWindow="Nicht angegeben";
+ const dateMatch=raw.match(/\b(?:am|bis zum|bis spätestens|bis)\s+(\d{1,2}[./-]\d{1,2}(?:[./-]\d{2,4})?)/i);
+ if(dateMatch)timeWindow=dateMatch[1];
+ else if(/\bübermorgen\b/i.test(raw))timeWindow="Übermorgen (bitte Datum bestätigen)";
+ else if(/\bmorgen\b/i.test(raw))timeWindow="Morgen (bitte Datum bestätigen)";
+ else if(/\bheute\b/i.test(raw))timeWindow="Heute (bitte Uhrzeit bestätigen)";
+ else if(/\bnächste woche\b/i.test(raw))timeWindow="Nächste Woche (Termin abstimmen)";
+ else if(/\b(wochenende|vormittag|nachmittag|abends|werktags)\b/i.test(raw))timeWindow="Zeitwunsch erwähnt – konkret abstimmen";
+ const quantityMatch=raw.match(/\b(\d+(?:[,.]\d+)?)\s*(m²|qm|m2|meter|metern|etagen|zimmer|fenster|stunden|tage|bäume|hecken)\b/i);
+ const quantity=quantityMatch?quantityMatch[0]:"Keine Menge/Größe erkannt";
+ const tasks=[];
+ const add=(condition,label)=>{if(condition.test(lower)&&!tasks.includes(label))tasks.push(label);};
+ if(category==="Garten & Außenanlagen"){
+  add(/rasen|wiese|mähen/.test(lower)?/x/:/$a/,"Rasenfläche und Mäharbeiten prüfen");
+  add(/hecke|heckenschnitt/.test(lower)?/x/:/a^/,"Hecke / Schnittarbeiten aufnehmen");
+  add(/beet|pflanz|blumen/.test(lower)?/x/:/a^/,"Beete und Bepflanzung abstimmen");
+  add(/baum|ast|laub/.test(lower)?/x/:/a^/,"Bäume, Äste oder Laub prüfen");
+  add(/terrasse|zaun|weg/.test(lower)?/x/:/a^/,"Weitere Außenflächen prüfen");
+ }else if(category==="Reinigung"){
+  add(/treppenhaus|treppe/.test(lower)?/x/:/a^/,"Treppenhaus und Etagen erfassen");
+  add(/fenster|glas/.test(lower)?/x/:/a^/,"Fenster-/Glasflächen erfassen");
+  add(/boden|wischen|saugen/.test(lower)?/x/:/a^/,"Bodenreinigung aufnehmen");
+  add(/regelmäßig|wöchentlich|monatlich/.test(lower)?/x/:/a^/,"Reinigungsintervall abstimmen");
+ }else if(category==="Hausmeisterservice"){
+  add(/kontroll|prüf|überwach/.test(lower)?/x/:/a^/,"Kontrollumfang festlegen");
+  add(/winterdienst|schnee|streu/.test(lower)?/x/:/a^/,"Winterdienst-Anforderungen prüfen");
+  add(/regelmäßig|monatlich|wöchentlich/.test(lower)?/x/:/a^/,"Betreuungsintervall abstimmen");
+ }else if(category==="Reparatur"){
+  add(/defekt|kaputt|repar|funktioniert nicht/.test(lower)?/x/:/a^/,"Fehlerbild und Reparaturbedarf prüfen");
+  add(/montier|befestig|aufbauen/.test(lower)?/x/:/a^/,"Montage-/Befestigungsarbeiten klären");
+  add(/undicht|tropft|wasser/.test(lower)?/x/:/a^/,"Mögliche Wasser-/Dichtigkeitsprobleme fachlich prüfen");
+ }
+ if(!tasks.length)tasks.push("Leistungsumfang anhand der Kundenbeschreibung konkretisieren");
+ const questions=[];
+ if(!data.location)questions.push("Wo genau soll die Leistung erbracht werden?");
+ if(timeWindow==="Nicht angegeben")questions.push("Wann soll die Arbeit stattfinden bzw. bis wann?");
+ if(quantity==="Keine Menge/Größe erkannt")questions.push("Welche Fläche, Menge oder Anzahl ist ungefähr betroffen?");
+ if(!/\b(foto|bilder|anhang|bild)\b/i.test(raw)&&["Garten & Außenanlagen","Reinigung","Reparatur"].includes(category))questions.push("Können Fotos oder weitere Details zur Einschätzung bereitgestellt werden?");
+ if(!/\b(material|gerät|werkzeug|vorhanden|stellen)\b/i.test(raw))questions.push("Sind Material und benötigte Geräte vorhanden oder sollen sie mitgebracht werden?");
+ const sentences=raw.split(/(?<=[.!?])\s+/).filter(Boolean);
+ const summary=(sentences.slice(0,2).join(" ")||"Kundenanfrage eingegangen.").slice(0,260);
+ return {title,category,priority,timeWindow,quantity,summary,tasks,questions,source:"Regelbasierte Automatik",reviewRequired:true};
+}
+function nextNumber(items,prefix,start){
+ const nums=items.map(item=>Number(String(item.id||"").replace(prefix,""))).filter(Number.isFinite);
+ return Math.max(start-1,...nums)+1;
+}
+function prepareQuoteDraft(request){
+ const sequence=nextNumber(quotes,"ANG-",21);
+ const structured=request.structured||analyseRequest(request);
+ const detailLines=structured.tasks.map(task=>"• "+task).join("\n");
+ const questionLines=structured.questions.length?structured.questions.map(q=>"• "+q).join("\n"):"• Keine weiteren Pflichtangaben automatisch erkannt.";
+ return {
+  id:"ANG-"+String(sequence).padStart(3,"0"),
+  requestId:request.id,
+  customer:request.customer,
+  service:structured.title,
+  amount:null,
+  validUntil:"",
+  details:"LEISTUNGSENTWURF (bitte prüfen)\n"+detailLines+"\n\nKUNDENANFRAGE\n"+request.message,
+  notes:"Automatisch vorbereitet, nicht geprüft und nicht versendet.\n\nNoch zu klären:\n"+questionLines+"\n\nPreis, Mengen, Material, Termin und Steuerangaben vor Verwendung ergänzen.",
+  status:"Preis ergänzen",
+  created:"Gerade eben",
+  automated:true
+ };
+}
+function statusClass(status){return status==="Neu"?"status-new":status==="Strukturiert"?"status-structured":status==="Preis ergänzen"?"status-price":status==="In Bearbeitung"?"status-progress":status==="Angebot erstellt"?"status-quote":status==="Überfällig"?"status-overdue":"status-done";}
 function statusPill(status){return '<span class="status-pill '+statusClass(status)+'">'+esc(status)+'</span>';}
 function setView(view){activeView=view;document.querySelectorAll("[data-view]").forEach(button=>button.classList.toggle("active",button.dataset.view===view));render();}
 function heading(kicker,title,subtitle,action){return '<div class="page-heading"><div><span class="eyebrow">'+kicker+'</span><h1>'+title+'</h1><p>'+subtitle+'</p></div><div class="heading-actions">'+(action||"")+'</div></div>';}
@@ -47,14 +129,15 @@ function renderDashboard(){
 }
 function renderRequests(){
  const list=requests.filter(r=>(activeFilter==="Alle"||r.status===activeFilter)&&([r.id,r.customer,r.title,r.category,r.location,r.message].join(" ").toLowerCase().includes(query)));
- const filters=["Alle","Neu","In Bearbeitung","Angebot erstellt","Erledigt"];
+ const filters=["Alle","Neu","Strukturiert","In Bearbeitung","Angebot erstellt","Erledigt"];
  return heading("KUNDENKONTAKT","Anfragen","Alle Kundenwünsche an einem Ort – vom ersten Kontakt bis zum Auftrag.",newRequestButton())+
  '<section class="table-panel"><div class="table-toolbar"><div class="filter-group">'+filters.map(f=>'<button class="filter-button '+(activeFilter===f?"active":"")+'" type="button" data-filter="'+f+'">'+f+'</button>').join("")+'</div><span style="font-size:9px;color:#99a3b2">'+list.length+' von '+requests.length+' Anfragen</span></div><div class="table-scroll"><table><thead><tr><th>ANFRAGE / KUNDE</th><th>LEISTUNG</th><th>EINGANG</th><th>PRIORITÄT</th><th>STATUS</th><th></th></tr></thead><tbody>'+(list.length?list.map(r=>'<tr><td>'+customerCell(r.customer,r.email)+'<span style="display:block;margin:5px 0 0 38px;color:#a1aaba;font-size:8px">'+esc(r.id)+'</span></td><td><strong>'+esc(r.title)+'</strong><br><span style="color:#9aa4b4">'+esc(r.location||r.category)+'</span></td><td>'+esc(r.received)+'</td><td>'+esc(r.priority)+'</td><td>'+statusPill(r.status)+'</td><td><button class="table-action" type="button" data-open="'+r.id+'">Öffnen →</button></td></tr>').join(""):'<tr><td colspan="6" class="empty-cell">Keine Anfragen gefunden.</td></tr>')+'</tbody></table></div></section>';
 }
 function renderQuotes(){
- return heading("ANGEBOTE","Angebote","Bereite klare Angebotsentwürfe vor und behalte den Überblick.",'<button class="secondary-button" data-view="requests" type="button">＋ Aus Anfrage erstellen</button>')+
- '<div class="quote-grid">'+(quotes.length?quotes.map(q=>'<article class="quote-card"><div class="quote-card-top"><span class="eyebrow">'+esc(q.id)+'</span>'+statusPill(q.status)+'</div><h3>'+esc(q.service)+'</h3><p>Für '+esc(q.customer)+'</p><div class="quote-amount">'+money(q.amount)+'</div><div class="quote-meta"><span>Erstellt: '+esc(q.created||"Gerade eben")+'</span><button class="table-action" data-quote="'+q.id+'" type="button">Entwurf ansehen →</button></div></article>').join(""):'<div class="panel" style="padding:28px;color:#929db0;font-size:10px">Noch keine Angebotsentwürfe. Öffne eine Anfrage und erstelle dein erstes Angebot.</div>')+'</div><div class="notice-box">Hinweis: Die Angebote sind unverbindliche Entwürfe. AuftragGPT versendet keine E-Mails und erstellt keine rechtsverbindlichen Dokumente.</div>';
+ return heading("ANGEBOTE","Angebote","Automatisch vorbereitete Entwürfe – prüfe Umfang und ergänze deinen Preis.",'<button class="secondary-button" data-view="requests" type="button">＋ Anfragen öffnen</button>')+
+ '<div class="quote-grid">'+(quotes.length?quotes.map(q=>'<article class="quote-card"><div class="quote-card-top"><span class="eyebrow">'+esc(q.id)+'</span>'+statusPill(q.status)+'</div><h3>'+esc(q.service)+'</h3><p>Für '+esc(q.customer)+(q.automated?' · automatisch vorbereitet':'')+'</p><div class="quote-amount">'+(q.amount===null||q.amount===undefined||q.amount===""?'<span style="font-size:15px;color:#b17b27">Preis ergänzen</span>':money(q.amount))+'</div><div class="quote-meta"><span>Erstellt: '+esc(q.created||"Gerade eben")+'</span><button class="table-action" data-edit-quote="'+q.id+'" type="button">'+(q.amount===null||q.amount===undefined||q.amount===""?"Preis ergänzen →":"Entwurf bearbeiten →")+'</button></div></article>').join(""):'<div class="panel" style="padding:28px;color:#929db0;font-size:10px">Noch keine Angebotsentwürfe. Neue Anfragen erzeugen automatisch einen Entwurf.</div>')+'</div><div class="notice-box">Automatische Entwürfe enthalten eine Leistungsbeschreibung und erkannte offene Fragen. Ein Preis wird absichtlich nicht erfunden: Ergänze deine echten Betriebs-Preise und prüfe jeden Entwurf, bevor du ihn versendest. Es findet kein automatischer Versand statt.</div>';
 }
+
 function renderCustomers(){
  const map=new Map();
  requests.forEach(r=>{const key=(r.email||r.customer).toLowerCase();if(!map.has(key))map.set(key,{name:r.customer,email:r.email,phone:r.phone,count:0,volume:0});const c=map.get(key);c.count++;c.volume+=Number(r.amount||0);});
@@ -63,14 +146,16 @@ function renderCustomers(){
  '<div class="customer-grid">'+customers.map(c=>'<article class="customer-card"><div class="customer-avatar">'+esc(initials(c.name))+'</div><h3>'+esc(c.name)+'</h3><p>'+esc(c.email||"Keine E-Mail")+'<br>'+esc(c.phone||"Keine Telefonnummer")+'</p><div class="customer-stat"><span>'+c.count+' Anfrage(n)</span><strong>'+money(c.volume)+'</strong></div></article>').join("")+'</div>';
 }
 function renderWorkflow(){
- const cards=[["⌕","Anfragen bündeln","Ein gemeinsamer Eingang für E-Mail, Website und Messenger. So geht keine Anfrage unter."],["✦","KI-Zusammenfassungen","Nachrichten automatisch strukturieren und wichtige Rückfragen vorschlagen."],["▤","Angebote vorbereiten","Aus bestätigten Leistungsdaten einen Angebotsentwurf erzeugen."],["↗","Termine & Erinnerungen","Rückmeldungen, Fristen und nächste Schritte im Blick behalten."],["⌁","WhatsApp & E-Mail","Kundennachrichten mit offiziellen Schnittstellen verbinden."],["▣","Team & Kundenportal","Aufgaben verteilen und Kunden einen sicheren Status geben."]];
- return heading("PRODUKTPLAN","Dein Arbeitsablauf","Diese Bausteine zeigen, wohin sich AuftragGPT entwickeln kann.","")+
- '<div class="workflow-board">'+cards.map(c=>'<article class="workflow-card"><div class="workflow-icon">'+c[0]+'</div><h3>'+c[1]+'</h3><p>'+c[2]+'</p><span class="planned-label">Für spätere Version geplant</span></article>').join("")+'</div><div class="notice-box">Die aktuelle Website ist ein interaktiver Prototyp. Es gibt noch keine echte KI-Verarbeitung, keine WhatsApp-/E-Mail-Verbindung und keine Nutzerkonten. Verwende deshalb keine echten Kunden- oder vertraulichen Geschäftsdaten.</div>';
+ const cards=[["⌕","Anfrage erkennen","Beim Speichern erkennt die lokale Automatik Thema, Dringlichkeit, Zeitwunsch und mögliche Mengenangaben."],["▦","Auftrag strukturieren","Leistungsart, Aufgabenliste und offene Rückfragen werden automatisch als Arbeitsgrundlage angelegt."],["▤","Angebot vorbereiten","Aus jeder neuen Anfrage entsteht automatisch ein Angebotsentwurf mit Leistungsbeschreibung."],["€","Preis ergänzen","Deine echten Preise müssen hinterlegt oder manuell ergänzt werden – es werden keine Beträge erfunden."],["⌁","WhatsApp & E-Mail","Offizielle Schnittstellen können später angebunden werden; aktuell nicht aktiv."],["✦","Echte KI-Analyse","Ein KI-Modell benötigt einen sicheren Server und einen API-Schlüssel; das ist noch nicht verbunden."]];
+ return heading("AUTOMATISIERUNG","So arbeitet AuftragGPT","Die erste automatische Verarbeitung ist aktiv – ohne externe API und ohne zusätzliche KI-Kosten.","")+
+ '<div class="workflow-board">'+cards.map((c,i)=>'<article class="workflow-card"><div class="workflow-icon">'+c[0]+'</div><h3>'+c[1]+'</h3><p>'+c[2]+'</p><span class="planned-label">'+(i<4?"Im Prototyp aktiv":"Noch nicht verbunden")+'</span></article>').join("")+'</div><div class="notice-box"><strong>Wichtig:</strong> Die aktuelle Automatik arbeitet mit nachvollziehbaren Textregeln im Browser. Sie ist keine echte generative KI und kann Inhalte falsch einordnen. Kontrolliere Kategorie, Aufgaben und Rückfragen immer selbst.</div>';
 }
+
 function renderSettings(){
- return heading("KONTO","Einstellungen","Demo-Umgebung und Datenverwaltung.","")+
- '<div class="settings-grid"><section class="settings-card"><h3>Arbeitsbereich</h3><p>Die aktuelle Oberfläche nutzt einen lokalen Demo-Arbeitsbereich.</p><div class="settings-line"><span>Name</span><span>Nordlicht Service</span></div><div class="settings-line"><span>Modus</span><span>Nur Demo</span></div><div class="settings-line"><span>Speicherung</span><span>Dieser Browser</span></div></section><section class="settings-card"><h3>Datenschutz & Sicherheit</h3><p>Diese Version hat keine Anmeldung, keinen Server-Speicher und keine Rollenverwaltung.</p><div class="settings-line"><span>Cloud-Synchronisierung</span><span>Nicht aktiv</span></div><div class="settings-line"><span>KI-Verarbeitung</span><span>Nicht aktiv</span></div><div class="settings-line"><span>Externe Integrationen</span><span>Nicht aktiv</span></div></section><section class="settings-card"><h3>Demo-Daten</h3><p>Du kannst die Beispieldaten jederzeit wiederherstellen.</p><div class="settings-line"><span>Anfragen</span><span>'+requests.length+'</span></div><div class="settings-line"><span>Angebotsentwürfe</span><span>'+quotes.length+'</span></div><button class="secondary-button" style="margin-top:11px" data-action="reset-demo" type="button">Demo zurücksetzen</button></section><section class="settings-card"><h3>Geplantes Preismodell</h3><p>Unverbindliche Planung – noch keine Abos, Zahlungen oder kostenpflichtigen Funktionen.</p><div class="settings-line"><span>Starter</span><span>0 € / Monat</span></div><div class="settings-line"><span>Plus (geplant)</span><span>19 € / Monat</span></div><div class="settings-line"><span>Team (geplant)</span><span>49 € / Monat</span></div></section></div>';
+ return heading("KONTO","Einstellungen","Demo-Umgebung, Automatik und Datenverwaltung.","")+
+ '<div class="settings-grid"><section class="settings-card"><h3>Arbeitsbereich</h3><p>Die aktuelle Oberfläche nutzt einen lokalen Demo-Arbeitsbereich.</p><div class="settings-line"><span>Name</span><span>Nordlicht Service</span></div><div class="settings-line"><span>Modus</span><span>Nur Demo</span></div><div class="settings-line"><span>Speicherung</span><span>Dieser Browser</span></div></section><section class="settings-card"><h3>Automatische Verarbeitung</h3><p>Erkennung und Angebotsvorbereitung erfolgen aktuell durch Textregeln auf diesem Gerät.</p><div class="settings-line"><span>Auftrag strukturieren</span><span>Aktiv (Regeln)</span></div><div class="settings-line"><span>Echte KI</span><span>Nicht verbunden</span></div><div class="settings-line"><span>Automatischer Versand</span><span>Nicht aktiv</span></div></section><section class="settings-card"><h3>Datenschutz & Sicherheit</h3><p>Es gibt keine Anmeldung, keinen Server-Speicher und keine Rollenverwaltung. Daten bleiben im Browser dieses Geräts.</p><div class="settings-line"><span>Cloud-Synchronisierung</span><span>Nicht aktiv</span></div><div class="settings-line"><span>Externe Integrationen</span><span>Nicht aktiv</span></div></section><section class="settings-card"><h3>Demo-Daten</h3><p>Du kannst die Beispieldaten jederzeit wiederherstellen.</p><div class="settings-line"><span>Anfragen</span><span>'+requests.length+'</span></div><div class="settings-line"><span>Angebotsentwürfe</span><span>'+quotes.length+'</span></div><button class="secondary-button" style="margin-top:11px" data-action="reset-demo" type="button">Demo zurücksetzen</button></section></div>';
 }
+
 function render(){
  const views={dashboard:renderDashboard,requests:renderRequests,quotes:renderQuotes,customers:renderCustomers,workflow:renderWorkflow,settings:renderSettings};
  root.innerHTML=(views[activeView]||renderDashboard)();
@@ -83,22 +168,37 @@ function closeDialog(id){const el=document.getElementById(id);if(el)el.close();}
 function openNewRequest(){document.getElementById("requestForm").reset();openDialog("requestModal");}
 function showRequest(id){
  const r=requests.find(item=>item.id===id);if(!r)return;selectedRequestId=id;
- document.getElementById("detailContent").innerHTML='<div class="detail-top"><div><span class="eyebrow">'+esc(r.id)+' · '+esc(r.category)+'</span><h2>'+esc(r.title)+'</h2><div class="detail-customer">'+esc(r.customer)+' · '+esc(r.received)+'</div></div><button class="modal-close" data-close="detailModal" type="button" aria-label="Schließen">×</button></div><div class="detail-info"><div><span>Status</span><strong>'+esc(r.status)+'</strong></div><div><span>Priorität</span><strong>'+esc(r.priority)+'</strong></div><div><span>Ort</span><strong>'+esc(r.location||"Nicht angegeben")+'</strong></div><div><span>Kontakt</span><strong>'+esc(r.email||r.phone||"Nicht angegeben")+'</strong></div></div><div class="detail-message">'+esc(r.message)+'</div><div class="notice-box" style="margin-top:0">Analyse-Vorschlag (Demo): Prüfe Leistungsumfang, gewünschtes Zeitfenster und mögliche Zusatzkosten. Dies ist eine feste Beispielhilfe, keine echte KI-Auswertung.</div><div class="detail-actions"><button class="primary-button" data-action="make-quote" data-id="'+r.id+'" type="button">Angebot vorbereiten →</button><button class="secondary-button" data-action="cycle-status" data-id="'+r.id+'" type="button">Status ändern</button></div>';
+ const a=r.structured||analyseRequest(r);
+ const linkedQuote=quotes.find(q=>q.requestId===r.id);
+ const taskHtml=a.tasks.map(task=>'<li>'+esc(task)+'</li>').join("");
+ const questionHtml=a.questions.length?a.questions.map(question=>'<li>'+esc(question)+'</li>').join(""):'<li>Keine weiteren Fragen automatisch erkannt.</li>';
+ document.getElementById("detailContent").innerHTML=
+ '<div class="detail-top"><div><span class="eyebrow">'+esc(r.id)+' · '+esc(a.category)+'</span><h2>'+esc(a.title||r.title)+'</h2><div class="detail-customer">'+esc(r.customer)+' · '+esc(r.received)+'</div></div><button class="modal-close" data-close="detailModal" type="button" aria-label="Schließen">×</button></div>'+
+ '<div class="detail-info"><div><span>Status</span><strong>'+esc(r.status)+'</strong></div><div><span>Priorität</span><strong>'+esc(a.priority)+'</strong></div><div><span>Ort</span><strong>'+esc(r.location||"Nicht angegeben")+'</strong></div><div><span>Wunschzeitraum</span><strong>'+esc(a.timeWindow)+'</strong></div><div><span>Erkannte Menge</span><strong>'+esc(a.quantity)+'</strong></div><div><span>Kontakt</span><strong>'+esc(r.email||r.phone||"Nicht angegeben")+'</strong></div></div>'+
+ '<div class="structured-box"><div class="structured-heading"><strong>✦ Automatisch strukturierter Auftrag</strong><span>Regelbasierte Analyse</span></div><p>'+esc(a.summary)+'</p><strong class="subheading">Vorgeschlagene Arbeitsschritte</strong><ul>'+taskHtml+'</ul><strong class="subheading">Noch beim Kunden klären</strong><ul>'+questionHtml+'</ul><small>Bitte alle Vorschläge prüfen und vor einer Zusage mit dem Kunden abstimmen.</small></div>'+
+ '<div class="detail-message">'+esc(r.message)+'</div>'+
+ '<div class="detail-actions"><button class="primary-button" data-action="make-quote" data-id="'+r.id+'" type="button">'+(linkedQuote?"Angebotsentwurf prüfen →":"Angebot vorbereiten →")+'</button><button class="secondary-button" data-action="cycle-status" data-id="'+r.id+'" type="button">Status ändern</button></div>';
  openDialog("detailModal");
 }
-function openQuote(requestId){
+
+function openQuote(requestId,quoteId){
  const form=document.getElementById("quoteForm");form.reset();
  const r=requests.find(item=>item.id===requestId);
- form.elements.requestId.value=r?r.id:"";
- form.elements.customer.value=r?r.customer:"";
- form.elements.service.value=r?r.title:"";
- form.elements.amount.value=r?r.amount||"": "";
- form.elements.details.value=r?r.message:"";
+ const q=quoteId?quotes.find(item=>item.id===quoteId):quotes.find(item=>item.requestId===requestId);
+ form.elements.requestId.value=r?r.id:(q?q.requestId:"");
+ form.elements.quoteId.value=q?q.id:"";
+ form.elements.customer.value=q?q.customer:(r?r.customer:"");
+ form.elements.service.value=q?q.service:(r?r.title:"");
+ form.elements.amount.value=q&&q.amount!==null&&q.amount!==undefined?q.amount:(r&&r.amount?r.amount:"");
+ form.elements.details.value=q?q.details:(r?r.message:"");
+ form.elements.notes.value=q?q.notes:"";
+ form.elements.validUntil.value=q?q.validUntil||"":"";
  if(r)closeDialog("detailModal");
  openDialog("quoteModal");
 }
+
 function quoteText(q){
- return "ANGEBOTSENTWURF "+q.id+"\n\nKunde: "+q.customer+"\nLeistung: "+q.service+"\n\nLeistungsbeschreibung:\n"+q.details+"\n\nBetrag (Entwurf): "+money(q.amount)+"\nGültig bis: "+(q.validUntil||"Bitte ergänzen")+"\n\nHinweise: "+(q.notes||"Bitte vor Versand prüfen.")+"\n\nDieser Entwurf ist nicht automatisch versendet und muss vor Verwendung geprüft werden.";
+ return "ANGEBOTSENTWURF "+q.id+"\n\nKunde: "+q.customer+"\nLeistung: "+q.service+"\n\nLeistungsbeschreibung:\n"+q.details+"\n\nBetrag (bitte ergänzen): "+(q.amount===null||q.amount===undefined||q.amount===""?"Noch offen":money(q.amount))+"\nGültig bis: "+(q.validUntil||"Bitte ergänzen")+"\n\nHinweise: "+(q.notes||"Bitte vor Versand prüfen.")+"\n\nDieser Entwurf ist nicht automatisch versendet und muss vor Verwendung geprüft werden."
 }
 async function copyText(text){
  try{await navigator.clipboard.writeText(text);notify("Angebotsentwurf in die Zwischenablage kopiert.");}
@@ -110,13 +210,15 @@ document.addEventListener("click",event=>{
  const filter=event.target.closest("[data-filter]");if(filter){activeFilter=filter.dataset.filter;render();return;}
  const open=event.target.closest("[data-open]");if(open){showRequest(open.dataset.open);return;}
  const quote=event.target.closest("[data-quote]");if(quote){const q=quotes.find(item=>item.id===quote.dataset.quote);if(q)copyText(quoteText(q));return;}
+ const editQuote=event.target.closest("[data-edit-quote]");if(editQuote){const q=quotes.find(item=>item.id===editQuote.dataset.editQuote);if(q)openQuote(q.requestId,q.id);return;}
  const action=event.target.closest("[data-action]");if(!action)return;
  const name=action.dataset.action;
  if(name==="new-request")openNewRequest();
+ if(name==="edit-quote")openQuote((quotes.find(q=>q.id===action.dataset.id)||{}).requestId,action.dataset.id);
  if(name==="make-quote")openQuote(action.dataset.id);
  if(name==="cycle-status"){
   const r=requests.find(item=>item.id===action.dataset.id);if(!r)return;
-  const order=["Neu","In Bearbeitung","Angebot erstellt","Erledigt"];r.status=order[(order.indexOf(r.status)+1)%order.length];save();render();showRequest(r.id);notify("Status aktualisiert.");
+  const order=["Strukturiert","In Bearbeitung","Angebot erstellt","Erledigt"];r.status=order[(order.indexOf(r.status)+1)%order.length];save();render();showRequest(r.id);notify("Status aktualisiert.");
  }
  if(name==="reset-demo"){
   if(confirm("Demo-Daten wirklich zurücksetzen? Eigene Demo-Eingaben in diesem Browser werden gelöscht.")){
@@ -125,20 +227,53 @@ document.addEventListener("click",event=>{
  }
 });
 document.getElementById("requestForm").addEventListener("submit",event=>{
- event.preventDefault();const form=event.currentTarget;const data=Object.fromEntries(new FormData(form).entries());
- const nextNumber=1049+requests.length;
- const title=(data.message.trim().split(/[.!?\n]/)[0]||data.category).slice(0,54);
- requests.unshift({id:"AG-"+nextNumber,customer:data.customer,email:data.email,phone:data.phone,category:data.category,title,location:data.location,message:data.message,priority:data.priority,status:"Neu",received:"Gerade eben",amount:0});
- save();closeDialog("requestModal");activeFilter="Alle";query="";document.getElementById("globalSearch").value="";setView("requests");notify("Anfrage wurde lokal gespeichert.");
-});
-document.getElementById("quoteForm").addEventListener("submit",event=>{
- event.preventDefault();const form=event.currentTarget;const data=Object.fromEntries(new FormData(form).entries());
- const id="ANG-"+String(21+quotes.length).padStart(3,"0");
- const quote={id,requestId:data.requestId,customer:data.customer,service:data.service,amount:Number(data.amount),validUntil:data.validUntil,details:data.details,notes:data.notes,status:"Entwurf",created:"Gerade eben"};
+ event.preventDefault();
+ const form=event.currentTarget;
+ const data=Object.fromEntries(new FormData(form).entries());
+ const nextNumber=nextNumberForRequest();
+ const structured=analyseRequest(data);
+ const request={
+  id:"AG-"+nextNumber,
+  customer:data.customer,email:data.email,phone:data.phone,category:structured.category,
+  title:structured.title,location:data.location,message:data.message,
+  priority:structured.priority,status:"Strukturiert",received:"Gerade eben",amount:null,
+  structured
+ };
+ requests.unshift(request);
+ const quote=prepareQuoteDraft(request);
  quotes.unshift(quote);
- const source=requests.find(r=>r.id===data.requestId);if(source)source.status="Angebot erstellt";
- save();closeDialog("quoteModal");setView("quotes");notify("Angebotsentwurf wurde gespeichert.");
+ request.quoteId=quote.id;
+ save();
+ closeDialog("requestModal");
+ activeFilter="Alle";query="";
+ document.getElementById("globalSearch").value="";
+ setView("requests");
+ showRequest(request.id);
+ notify("Auftrag strukturiert und Angebotsentwurf automatisch vorbereitet.");
 });
+function nextNumberForRequest(){
+ const nums=requests.map(item=>Number(String(item.id||"").replace("AG-",""))).filter(Number.isFinite);
+ return Math.max(1048,...nums)+1;
+}
+
+document.getElementById("quoteForm").addEventListener("submit",event=>{
+ event.preventDefault();
+ const form=event.currentTarget;
+ const data=Object.fromEntries(new FormData(form).entries());
+ const existing=quotes.find(item=>item.id===data.quoteId);
+ const quote=existing||{id:"ANG-"+String(nextNumber(quotes,"ANG-",21)).padStart(3,"0"),created:"Gerade eben"};
+ Object.assign(quote,{
+  requestId:data.requestId,customer:data.customer,service:data.service,
+  amount:data.amount===""?null:Number(data.amount),validUntil:data.validUntil,
+  details:data.details,notes:data.notes,status:"Entwurf",automated:quote.automated||false
+ });
+ if(!existing)quotes.unshift(quote);
+ const source=requests.find(r=>r.id===data.requestId);
+ if(source)source.status="Angebot erstellt";
+ save();closeDialog("quoteModal");setView("quotes");
+ notify(existing?"Angebotsentwurf aktualisiert.":"Angebotsentwurf gespeichert.");
+});
+
 document.getElementById("globalSearch").addEventListener("input",event=>{
  query=event.target.value.trim().toLowerCase();activeView="requests";activeFilter="Alle";
  document.querySelectorAll(".nav-item[data-view]").forEach(button=>button.classList.toggle("active",button.dataset.view==="requests"));render();
