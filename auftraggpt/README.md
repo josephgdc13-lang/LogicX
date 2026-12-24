@@ -1,60 +1,70 @@
-# AuftragGPT — Automatische Auftragsvorbereitung (MVP)
+# AuftragGPT — Gemini-gestützter Auftragsassistent
 
-Ein statischer, interaktiver Prototyp für kleine Dienstleistungsbetriebe.
+Ein Web-Prototyp für kleine Dienstleistungsbetriebe. Das Node-Backend stellt die Oberfläche bereit und ruft Gemini serverseitig auf. Der API-Key wird niemals an den Browser ausgeliefert.
 
-## Neu: Automatischer Ablauf
+## Automatischer Ablauf
 
-Wenn eine neue Kundenanfrage über das Formular gespeichert wird, führt AuftragGPT im Browser eine regelbasierte Textanalyse aus und erzeugt automatisch:
+Wenn eine neue Anfrage über das Formular gespeichert wird und Gemini eingerichtet sowie freigeschaltet ist, kann AuftragGPT:
 
-- eine sortierte Leistungsart (z. B. Garten, Reinigung, Hausmeisterservice oder Reparatur)
-- einen kurzen Titel und eine Zusammenfassung
-- erkannte Dringlichkeit und genannte Zeitwünsche
-- erkannte Mengen-/Größenangaben, sofern vorhanden
-- eine Liste vorgeschlagener Arbeitsschritte
-- gezielte Rückfragen zu fehlenden Angaben
-- einen verknüpften Angebotsentwurf mit vorbereitetem Leistungstext
+- die Kunden-Nachricht klassifizieren und zusammenfassen
+- Leistungsart, Dringlichkeit, Zeitwunsch und genannte Mengen erkennen
+- konkrete Arbeitsschritte vorschlagen
+- fehlende Informationen als Rückfragen auflisten
+- einen Angebotsentwurf mit einem vorsichtigen Leistungsumfang erstellen
 
-Der neue Auftrag erhält den Status „Strukturiert“. Der Angebotsentwurf erscheint automatisch unter „Angebote“. Dort kann der Nutzer den Entwurf öffnen, Preis und Gültigkeit ergänzen und ihn aktualisieren.
+Der Angebotsentwurf bleibt unverbindlich. Preise, Steuern, Rabatte, Materialkosten, Dauer und Zusagen werden nicht erfunden. Der Betrieb muss jeden Entwurf prüfen und den Preis selbst festlegen.
 
-## Weitere Funktionen
+## Gemini sicher konfigurieren
 
-- Dashboard mit Anfragen, Angeboten und Auftragsstatus
-- Kundenanfragen manuell erfassen und durchsuchen
-- Statuswechsel: Strukturiert → In Bearbeitung → Angebot erstellt → Erledigt
-- Kundenübersicht aus Anfragen
-- Angebotsentwürfe bearbeiten und in die Zwischenablage kopieren
-- Beispieldaten zurücksetzen
-- Responsive Darstellung für Desktop und Smartphone
+Im Render-Dashboard des Web Service unter **Environment** folgende Variablen hinzufügen:
 
-## Lokal starten
+| Key | Value |
+|---|---|
+| `GEMINI_API_KEY` | Dein Schlüssel aus Google AI Studio |
+| `APP_PASSWORD` | Ein eigener, langer und einzigartiger Zugangscode |
+| `GEMINI_MODEL` | Optional: `gemini-3.8-flash` |
 
-Öffne `index.html` im Browser oder nutze einen lokalen statischen Server.
+Wichtig:
+- Trage den Gemini-Key ausschließlich im Render-Dashboard als Environment-Secret ein. Nicht in GitHub, nicht in HTML/JavaScript und nicht in einen Chat.
+- Der Zugangscode `APP_PASSWORD` schützt den öffentlichen KI-Endpunkt, damit Besucher nicht ohne Zugang dein Gemini-Kontingent verbrauchen.
+- Nach dem Speichern der Variablen muss Render den Dienst neu deployen. Danach auf der Website auf **KI verbinden** klicken und den Wert von `APP_PASSWORD` eingeben.
+- Der Browser erhält nur ein signiertes, kurzlebiges HttpOnly-Cookie. Der Gemini-Key wird nie an den Browser gesendet.
+- Der Server begrenzt KI-Anfragen pro IP und global pro Prozess. Diese einfache Begrenzung ist kein vollständiger Schutz vor Missbrauch.
 
-## Render Static Site
+## Render Web Service
 
 - Repository: `josephgdc13-lang/LogicX`
 - Branch: `auftraggpt`
 - Root Directory: `auftraggpt`
-- Build Command: `echo "No build required"`
-- Publish Directory: `.`
+- Build Command: `npm install`
+- Start Command: `npm start`
+- Health Check: `/healthz`
+- Runtime: Node.js 20+
 
-## Wichtige Grenzen und Datenschutz
+## API-Routen
 
-Diese Version hat **keine generative KI**. Die Analyse nutzt feste, nachvollziehbare Textregeln direkt im Browser; sie kann falsch klassifizieren oder Details übersehen. Alle Vorschläge müssen geprüft werden.
+- `GET /api/status` — Status ohne geheime Werte
+- `POST /api/login` — Zugangscode prüfen und Sitzung starten
+- `POST /api/logout` — Sitzung beenden
+- `POST /api/analyze` — Text über Gemini analysieren (geschützte Sitzung erforderlich)
+- `GET /healthz` — Render-Health-Check
 
-Es gibt keine WhatsApp- oder E-Mail-Integration, keine Nutzerkonten, keine Cloud-Datenbank und keinen automatischen Versand. Alle Einträge bleiben ausschließlich im Local Storage des jeweils verwendeten Browsers und werden nicht zwischen Geräten synchronisiert.
+## Daten und Datenschutz
 
-Bitte in diesem Prototyp keine echten Kundendaten, privaten Telefonnummern, vollständigen Adressen oder vertraulichen Geschäftsinformationen speichern.
+- Die Oberfläche speichert Formulareinträge weiterhin im Local Storage des jeweils verwendeten Browsers. Es gibt keine Cloud-Datenbank oder geräteübergreifende Synchronisierung.
+- Für die Gemini-Analyse werden nur der Nachrichtentext und die ausgewählte Kategorie an Google übermittelt. Name, E-Mail, Telefonnummer und Ort werden vom Frontend nicht an die Gemini-Route gesendet.
+- Vor der Nutzung mit echten Kundendaten sind ein vollständiges Datenschutzkonzept, geeignete Rechtsgrundlage/Information der Betroffenen, sichere Nutzerkonten, Datenbank, Lösch- und Exportprozesse sowie ggf. vertragliche Prüfung erforderlich.
+- Der öffentliche Prototyp sollte nicht mit vertraulichen Geschäftsinformationen oder echten Kundendaten produktiv verwendet werden.
 
-## Was für einen echten Geschäftsbetrieb noch fehlt
+## Kosten
 
-1. Backend mit sicherer Anmeldung und Datenbank.
-2. Sichere serverseitige Verbindung zu einem KI-Modell. Ein API-Schlüssel darf niemals im Browsercode veröffentlicht werden.
-3. Konfigurierbare betriebliche Preislisten, Steuern, Zuschläge und Kalkulationsregeln. Der Prototyp erfindet daher absichtlich keine Preise.
-4. Offizielle WhatsApp-/E-Mail-APIs und Einwilligungs-/Vorlagenregeln.
-5. Rollen- und Rechteverwaltung, Backups, Export/Löschung, Datenschutz und rechtliche Pflichtseiten.
-6. Zahlungsanbieter und echte Tarife erst nach Tests und rechtlicher Prüfung.
+Das Node-Backend selbst hat keine SDK-Abhängigkeiten. Gemini-API-Aufrufe werden nach den Bedingungen, Limits und dem Tarif des Google-AI-Studio-Projekts abgerechnet. Prüfe Nutzung und Abrechnung in Google AI Studio. Ein kostenloser Hosting-Tarif kann schlafen gehen oder Limits haben.
 
-## Geplante Preisidee
+## Lokal starten
 
-Starter kostenlos, Plus 19 €/Monat und Team 49 €/Monat sind nur Platzhalter für die Produktplanung. Es werden derzeit keine Gebühren erhoben.
+```bash
+npm install
+APP_PASSWORD="dein-lokaler-code" GEMINI_API_KEY="dein-schlüssel" npm start
+```
+
+Setze echte Schlüssel lokal nur über deine sichere Shell-Umgebung; lege keine `.env`-Datei mit Geheimnissen ins Repository.
