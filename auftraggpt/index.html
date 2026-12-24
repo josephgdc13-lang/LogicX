@@ -52,6 +52,7 @@
         <div class="breadcrumbs"><span>Nordlicht Service</span><b>/</b><strong id="crumbCurrent">Überblick</strong></div>
         <div class="topbar-actions">
           <label class="global-search"><span>⌕</span><input id="globalSearch" type="search" placeholder="Anfragen durchsuchen …" aria-label="Anfragen durchsuchen"><kbd>⌘ K</kbd></label>
+          <button class="ai-connect-btn" type="button" id="aiConnectButton">✦ KI verbinden</button>
           <button class="icon-button notification-button" type="button" aria-label="Hinweise" id="noticeButton">♧<i></i></button>
           <div class="top-avatar">NS</div>
         </div>
@@ -60,6 +61,19 @@
       <section id="viewRoot" class="view-root" aria-live="polite"></section>
     </main>
   </div>
+
+  <dialog class="modal ai-login-modal" id="aiLoginModal">
+    <form id="aiLoginForm" class="modal-form">
+      <div class="modal-heading"><div><span class="eyebrow">GEMINI VERBINDUNG</span><h2>KI-Zugang freischalten</h2><p>Die Gemini-Verbindung läuft geschützt über den AuftragGPT-Server.</p></div><button type="button" class="modal-close" data-close="aiLoginModal" aria-label="Schließen">×</button></div>
+      <div class="ai-setup-note" id="aiLoginStatus">Prüfe Server-Einstellungen …</div>
+      <label class="ai-password-label">Dein AuftragGPT-Zugangscode
+        <input type="password" name="password" autocomplete="current-password" required placeholder="APP_PASSWORD aus Render eingeben">
+      </label>
+      <div class="ai-security-note"><strong>Wichtig:</strong> Deinen Gemini-API-Key trägst du nicht hier ein. Hinterlege ihn ausschließlich in Render unter <b>Environment</b> als <code>GEMINI_API_KEY</code>. Zusätzlich brauchst du dort einen eigenen Zugangscode als <code>APP_PASSWORD</code>.</div>
+      <div class="ai-login-error" id="aiLoginError" hidden></div>
+      <div class="modal-foot"><span>Der Zugang wird als sichere Sitzung auf diesem Gerät gespeichert.</span><button class="primary-button" type="submit">KI freischalten <span>→</span></button></div>
+    </form>
+  </dialog>
 
   <dialog class="modal" id="requestModal">
     <form id="requestForm" class="modal-form">
