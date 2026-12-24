@@ -31,7 +31,7 @@ function analyseRequest(data){
   ["Reparatur",/\b(repar|defekt|kaputt|montier|befestig|austausch|undicht|tropft|prüfen|reparieren)\b/]
  ];
  const matched=categoryRules.find(rule=>rule[1].test(lower));
- const category=matched?matched[0]:(data.category||"Sonstiges");
+ const category=String(data.category||"").trim().slice(0,80)||(matched?matched[0]:"Sonstiges");
  let title=(raw.split(/[.!?]/)[0]||category).replace(/^(hallo|guten tag|liebes team|ich wollte fragen|wir wollten fragen)[,: ]*/i,"").trim();
  if(title.length>64)title=title.slice(0,61).replace(/\s+\S*$/,"")+"…";
  if(title.length<5)title=category+" – Anfrage";
