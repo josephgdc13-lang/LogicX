@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10172c">
+  <meta name="description" content="AuftragGPT bündelt Kundenanfragen, Aufträge und Angebotsentwürfe an einem Ort.">
+  <title>AuftragGPT — Dein Büro. Nur einfacher.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="AuftragGPT Startseite">
+        <span class="brand-mark">a<span>·</span></span>
+        <span>auftrag<span class="brand-accent">gpt</span></span>
+      </a>
+      <div class="workspace-switch">
+        <div class="workspace-logo">N</div>
+        <div class="workspace-copy"><strong>Nordlicht Service</strong><span>Demo-Arbeitsbereich</span></div>
+        <span class="chevron">⌄</span>
+      </div>
+      <div class="nav-label">ARBEITSBEREICH</div>
+      <nav class="side-nav" aria-label="Hauptnavigation">
+        <button class="nav-item active" type="button" data-view="dashboard"><span class="nav-icon">▦</span> Überblick</button>
+        <button class="nav-item" type="button" data-view="requests"><span class="nav-icon">↙</span> Anfragen <span class="nav-count" id="navRequestCount">4</span></button>
+        <button class="nav-item" type="button" data-view="quotes"><span class="nav-icon">▤</span> Angebote</button>
+        <button class="nav-item" type="button" data-view="customers"><span class="nav-icon">♙</span> Kunden</button>
+      </nav>
+      <div class="nav-label tools-label">WEITERE TOOLS</div>
+      <nav class="side-nav">
+        <button class="nav-item" type="button" data-view="workflow"><span class="nav-icon">⌁</span> Arbeitsablauf</button>
+        <button class="nav-item" type="button" data-view="settings"><span class="nav-icon">⚙</span> Einstellungen</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="upgrade-card">
+          <div class="upgrade-spark">✦</div>
+          <strong>Mehr Zeit für dein Geschäft.</strong>
+          <p>KI-Automationen und Integrationen sind für spätere Versionen geplant.</p>
+          <button type="button" data-view="workflow">Funktionen ansehen <span>→</span></button>
+        </div>
+        <div class="profile-row"><div class="avatar">NS</div><div><strong>Nordlicht Service</strong><span>Demo-Konto</span></div><span class="profile-dots">···</span></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>Nordlicht Service</span><b>/</b><strong id="crumbCurrent">Überblick</strong></div>
+        <div class="topbar-actions">
+          <label class="global-search"><span>⌕</span><input id="globalSearch" type="search" placeholder="Anfragen durchsuchen …" aria-label="Anfragen durchsuchen"><kbd>⌘ K</kbd></label>
+          <button class="icon-button notification-button" type="button" aria-label="Hinweise" id="noticeButton">♧<i></i></button>
+          <div class="top-avatar">NS</div>
+        </div>
+      </header>
+      <div class="demo-banner"><span class="demo-pulse"></span><strong>Demo-Modus</strong><span>Beispieldaten · Änderungen werden nur in diesem Browser gespeichert</span><button type="button" id="dismissBanner" aria-label="Hinweis schließen">×</button></div>
+      <section id="viewRoot" class="view-root" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <dialog class="modal" id="requestModal">
+    <form id="requestForm" class="modal-form">
+      <div class="modal-heading"><div><span class="eyebrow">NEUE KUNDENANFRAGE</span><h2>Anfrage erfassen</h2><p>Trage die Nachricht ein. Du kannst sie danach als Auftrag weiterbearbeiten.</p></div><button type="button" class="modal-close" data-close="requestModal" aria-label="Schließen">×</button></div>
+      <div class="form-grid">
+        <label>Kundenname<input name="customer" required placeholder="z. B. Alex Beispiel"></label>
+        <label>E-Mail<input name="email" type="email" placeholder="name@beispiel.de"></label>
+        <label>Telefon<input name="phone" type="tel" placeholder="+49 …"></label>
+        <label>Art der Anfrage<select name="category"><option>Garten & Außenanlagen</option><option>Reinigung</option><option>Hausmeisterservice</option><option>Reparatur</option><option>Sonstiges</option></select></label>
+        <label class="full-field">Ort / Einsatzadresse<input name="location" placeholder="Ort oder Straße (keine sensiblen Daten in der Demo)"></label>
+        <label class="full-field">Nachricht des Kunden<textarea name="message" rows="4" required placeholder="Was soll erledigt werden? Wann? Gibt es besondere Wünsche?"></textarea></label>
+        <label>Priorität<select name="priority"><option>Normal</option><option>Hoch</option><option>Niedrig</option></select></label>
+      </div>
+      <div class="modal-foot"><span>Demo: Die Eingaben bleiben auf diesem Gerät.</span><button class="primary-button" type="submit">Anfrage speichern <span>→</span></button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="quoteModal">
+    <form id="quoteForm" class="modal-form">
+      <div class="modal-heading"><div><span class="eyebrow">ANGEBOTSENTWURF</span><h2>Angebot vorbereiten</h2><p>Erstelle einen bearbeitbaren Entwurf für deinen Kunden.</p></div><button type="button" class="modal-close" data-close="quoteModal" aria-label="Schließen">×</button></div>
+      <input type="hidden" name="requestId">
+      <div class="form-grid">
+        <label>Kunde<input name="customer" required></label>
+        <label>Leistung<input name="service" required placeholder="z. B. Gartenpflege"></label>
+        <label>Geschätzter Betrag (€)<input name="amount" type="number" min="0" step="0.01" required placeholder="350"></label>
+        <label>Gültig bis<input name="validUntil" type="date"></label>
+        <label class="full-field">Leistungsbeschreibung<textarea name="details" rows="4" required placeholder="Welche Arbeiten sind enthalten?"></textarea></label>
+        <label class="full-field">Zusätzliche Hinweise<textarea name="notes" rows="2" placeholder="z. B. Material nach tatsächlichem Aufwand"></textarea></label>
+      </div>
+      <div class="modal-foot"><span>Unverbindlicher Entwurf · Nicht automatisch versendet</span><button class="primary-button" type="submit">Entwurf speichern <span>→</span></button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal detail-modal" id="detailModal">
+    <div id="detailContent"></div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
