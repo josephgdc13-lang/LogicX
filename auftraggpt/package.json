@@ -1,0 +1,12 @@
+{
+  "name": "auftrag-gpt",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AuftragGPT web app with secure Gemini API proxy",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
