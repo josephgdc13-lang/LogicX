@@ -128,10 +128,13 @@ async function refreshAIStatus(){
  updateAIButton();
 }
 function openAIConnect(){
+ if(!aiStatus.checked){
+  refreshAIStatus().then(()=>openAIConnect());
+  return;
+ }
  const note=document.getElementById("aiLoginStatus");
  const error=document.getElementById("aiLoginError");
  error.hidden=true;
- if(!aiStatus.checked)refreshAIStatus().then(openAIConnect);
  if(!aiStatus.accessConfigured){
   note.textContent="APP_PASSWORD fehlt noch. Trage im Render-Dienst unter Environment einen privaten Zugangscode ein. Zusätzlich brauchst du GEMINI_API_KEY.";
  }else if(!aiStatus.aiConfigured){
