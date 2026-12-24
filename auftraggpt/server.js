@@ -237,6 +237,7 @@ async function handle(req, res) {
   }
 
   if (req.method === "POST" && url.pathname === "/api/login") {
+    if (!checkLimit(req, res)) return;
     if (!process.env.APP_PASSWORD) {
       return send(res, 503, { error: "APP_PASSWORD fehlt. Bitte zuerst den Zugangscode als Render-Umgebungsvariable eintragen." });
     }
