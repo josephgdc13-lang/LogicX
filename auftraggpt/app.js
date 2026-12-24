@@ -51,24 +51,24 @@ function analyseRequest(data){
  const tasks=[];
  const add=(condition,label)=>{if(condition.test(lower)&&!tasks.includes(label))tasks.push(label);};
  if(category==="Garten & Außenanlagen"){
-  add(/rasen|wiese|mähen/.test(lower)?/x/:/$a/,"Rasenfläche und Mäharbeiten prüfen");
-  add(/hecke|heckenschnitt/.test(lower)?/x/:/a^/,"Hecke / Schnittarbeiten aufnehmen");
-  add(/beet|pflanz|blumen/.test(lower)?/x/:/a^/,"Beete und Bepflanzung abstimmen");
-  add(/baum|ast|laub/.test(lower)?/x/:/a^/,"Bäume, Äste oder Laub prüfen");
-  add(/terrasse|zaun|weg/.test(lower)?/x/:/a^/,"Weitere Außenflächen prüfen");
+  add(/rasen|wiese|mähen/,"Rasenfläche und Mäharbeiten prüfen");
+  add(/hecke|heckenschnitt/,"Hecke / Schnittarbeiten aufnehmen");
+  add(/beet|pflanz|blumen/,"Beete und Bepflanzung abstimmen");
+  add(/baum|ast|laub/,"Bäume, Äste oder Laub prüfen");
+  add(/terrasse|zaun|weg/,"Weitere Außenflächen prüfen");
  }else if(category==="Reinigung"){
-  add(/treppenhaus|treppe/.test(lower)?/x/:/a^/,"Treppenhaus und Etagen erfassen");
-  add(/fenster|glas/.test(lower)?/x/:/a^/,"Fenster-/Glasflächen erfassen");
-  add(/boden|wischen|saugen/.test(lower)?/x/:/a^/,"Bodenreinigung aufnehmen");
-  add(/regelmäßig|wöchentlich|monatlich/.test(lower)?/x/:/a^/,"Reinigungsintervall abstimmen");
+  add(/treppenhaus|treppe/,"Treppenhaus und Etagen erfassen");
+  add(/fenster|glas/,"Fenster-/Glasflächen erfassen");
+  add(/boden|wischen|saugen/,"Bodenreinigung aufnehmen");
+  add(/regelmäßig|wöchentlich|monatlich/,"Reinigungsintervall abstimmen");
  }else if(category==="Hausmeisterservice"){
-  add(/kontroll|prüf|überwach/.test(lower)?/x/:/a^/,"Kontrollumfang festlegen");
-  add(/winterdienst|schnee|streu/.test(lower)?/x/:/a^/,"Winterdienst-Anforderungen prüfen");
+  add(/kontroll|prüf|überwach/,"Kontrollumfang festlegen");
+  add(/winterdienst|schnee|streu/,"Winterdienst-Anforderungen prüfen");
   add(/regelmäßig|monatlich|wöchentlich/.test(lower)?/x/:/a^/,"Betreuungsintervall abstimmen");
  }else if(category==="Reparatur"){
-  add(/defekt|kaputt|repar|funktioniert nicht/.test(lower)?/x/:/a^/,"Fehlerbild und Reparaturbedarf prüfen");
-  add(/montier|befestig|aufbauen/.test(lower)?/x/:/a^/,"Montage-/Befestigungsarbeiten klären");
-  add(/undicht|tropft|wasser/.test(lower)?/x/:/a^/,"Mögliche Wasser-/Dichtigkeitsprobleme fachlich prüfen");
+  add(/defekt|kaputt|repar|funktioniert nicht/,"Fehlerbild und Reparaturbedarf prüfen");
+  add(/montier|befestig|aufbauen/,"Montage-/Befestigungsarbeiten klären");
+  add(/undicht|tropft|wasser/,"Mögliche Wasser-/Dichtigkeitsprobleme fachlich prüfen");
  }
  if(!tasks.length)tasks.push("Leistungsumfang anhand der Kundenbeschreibung konkretisieren");
  const questions=[];
