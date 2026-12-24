@@ -90,20 +90,60 @@ function prepareQuoteDraft(request){
  const structured=request.structured||analyseRequest(request);
  const detailLines=structured.tasks.map(task=>"• "+task).join("\n");
  const questionLines=structured.questions.length?structured.questions.map(q=>"• "+q).join("\n"):"• Keine weiteren Pflichtangaben automatisch erkannt.";
+ const assumptionLines=(structured.assumptions||[]).map(item=>"• "+item).join("\n");
+ const description=structured.quoteDescription||("Vorgeschlagene Leistungen:\n"+detailLines+"\n\nKundenanfrage:\n"+request.message);
  return {
   id:"ANG-"+String(sequence).padStart(3,"0"),
   requestId:request.id,
   customer:request.customer,
-  service:structured.title,
+  service:structured.quoteTitle||structured.title,
   amount:null,
   validUntil:"",
-  details:"LEISTUNGSENTWURF (bitte prüfen)\n"+detailLines+"\n\nKUNDENANFRAGE\n"+request.message,
-  notes:"Automatisch vorbereitet, nicht geprüft und nicht versendet.\n\nNoch zu klären:\n"+questionLines+"\n\nPreis, Mengen, Material, Termin und Steuerangaben vor Verwendung ergänzen.",
+  details:"LEISTUNGSENTWURF (bitte prüfen)\n"+description+"\n\nVORGESCHLAGENE ARBEITSSCHRITTE\n"+detailLines,
+  notes:"Automatisch vorbereitet durch "+(structured.source||"AuftragGPT")+". Nicht geprüft und nicht versendet.\n\nNoch zu klären:\n"+questionLines+(assumptionLines?"\n\nAnnahmen / Unsicherheiten:\n"+assumptionLines:"")+"\n\nPreis, Mengen, Material, Termin und Steuerangaben vor Verwendung ergänzen.",
   status:"Preis ergänzen",
   created:"Gerade eben",
-  automated:true
+  automated:true,
+  source:structured.source||"AuftragGPT"
  };
 }
+
+let aiStatus={aiConfigured:false,accessConfigured:false,authenticated:false,model:"gemini-3.8-flash",checked:false};
+function updateAIButton(){
+ const button=document.getElementById("aiConnectButton");
+ if(!button)return;
+ const active=aiStatus.aiConfigured&&aiStatus.accessConfigured&&aiStatus.authenticated;
+ button.textContent=active?"✦ Gemini aktiv":(aiStatus.aiConfigured&&aiStatus.accessConfigured?"✦ KI freischalten":"✦ KI einrichten");
+ button.classList.toggle("connected",active);
+ button.title=active?"Gemini ist für diese Sitzung freigeschaltet.":"Gemini-Zugang konfigurieren oder freischalten.";
+}
+async function refreshAIStatus(){
+ try{
+  const response=await fetch("/api/status",{cache:"no-store",credentials:"same-origin"});
+  if(!response.ok)throw new Error("Serverstatus nicht verfügbar");
+  aiStatus={...(await response.json()),checked:true};
+ }catch{
+  aiStatus={aiConfigured:false,accessConfigured:false,authenticated:false,checked:true,model:"gemini-3.8-flash"};
+ }
+ updateAIButton();
+}
+function openAIConnect(){
+ const note=document.getElementById("aiLoginStatus");
+ const error=document.getElementById("aiLoginError");
+ error.hidden=true;
+ if(!aiStatus.checked)refreshAIStatus().then(openAIConnect);
+ if(!aiStatus.accessConfigured){
+  note.textContent="APP_PASSWORD fehlt noch. Trage im Render-Dienst unter Environment einen privaten Zugangscode ein. Zusätzlich brauchst du GEMINI_API_KEY.";
+ }else if(!aiStatus.aiConfigured){
+  note.textContent="GEMINI_API_KEY fehlt noch. Hinterlege deinen Gemini-Key zuerst in Render unter Environment. Danach kannst du dich hier mit APP_PASSWORD anmelden.";
+ }else if(aiStatus.authenticated){
+  note.textContent="Gemini ist für diese Sitzung freigeschaltet. Neue Anfragen werden mit "+aiStatus.model+" analysiert.";
+ }else{
+  note.textContent="Gemini und Zugangscode sind auf dem Server eingerichtet. Gib deinen APP_PASSWORD-Zugangscode ein, um die KI für dieses Gerät freizuschalten.";
+ }
+ openDialog("aiLoginModal");
+}
+
 function statusClass(status){return status==="Neu"?"status-new":status==="Strukturiert"?"status-structured":status==="Preis ergänzen"?"status-price":status==="In Bearbeitung"?"status-progress":status==="Angebot erstellt"?"status-quote":status==="Überfällig"?"status-overdue":"status-done";}
 function statusPill(status){return '<span class="status-pill '+statusClass(status)+'">'+esc(status)+'</span>';}
 function setView(view){activeView=view;document.querySelectorAll("[data-view]").forEach(button=>button.classList.toggle("active",button.dataset.view===view));render();}
@@ -170,17 +210,17 @@ function showRequest(id){
  const r=requests.find(item=>item.id===id);if(!r)return;selectedRequestId=id;
  const a=r.structured||analyseRequest(r);
  const linkedQuote=quotes.find(q=>q.requestId===r.id);
- const taskHtml=a.tasks.map(task=>'<li>'+esc(task)+'</li>').join("");
- const questionHtml=a.questions.length?a.questions.map(question=>'<li>'+esc(question)+'</li>').join(""):'<li>Keine weiteren Fragen automatisch erkannt.</li>';
+ const taskHtml=a.tasks.map(task=>"<li>"+esc(task)+"</li>").join("");
+ const questionHtml=a.questions.length?a.questions.map(question=>"<li>"+esc(question)+"</li>").join(""):"<li>Keine weiteren Fragen automatisch erkannt.</li>";
+ const assumptionHtml=(a.assumptions||[]).map(item=>"<li>"+esc(item)+"</li>").join("");
  document.getElementById("detailContent").innerHTML=
  '<div class="detail-top"><div><span class="eyebrow">'+esc(r.id)+' · '+esc(a.category)+'</span><h2>'+esc(a.title||r.title)+'</h2><div class="detail-customer">'+esc(r.customer)+' · '+esc(r.received)+'</div></div><button class="modal-close" data-close="detailModal" type="button" aria-label="Schließen">×</button></div>'+
  '<div class="detail-info"><div><span>Status</span><strong>'+esc(r.status)+'</strong></div><div><span>Priorität</span><strong>'+esc(a.priority)+'</strong></div><div><span>Ort</span><strong>'+esc(r.location||"Nicht angegeben")+'</strong></div><div><span>Wunschzeitraum</span><strong>'+esc(a.timeWindow)+'</strong></div><div><span>Erkannte Menge</span><strong>'+esc(a.quantity)+'</strong></div><div><span>Kontakt</span><strong>'+esc(r.email||r.phone||"Nicht angegeben")+'</strong></div></div>'+
- '<div class="structured-box"><div class="structured-heading"><strong>✦ Automatisch strukturierter Auftrag</strong><span>Regelbasierte Analyse</span></div><p>'+esc(a.summary)+'</p><strong class="subheading">Vorgeschlagene Arbeitsschritte</strong><ul>'+taskHtml+'</ul><strong class="subheading">Noch beim Kunden klären</strong><ul>'+questionHtml+'</ul><small>Bitte alle Vorschläge prüfen und vor einer Zusage mit dem Kunden abstimmen.</small></div>'+
+ '<div class="structured-box"><div class="structured-heading"><strong>✦ Automatisch strukturierter Auftrag</strong><span>'+esc(a.source||"Regelbasierte Analyse")+'</span></div><p>'+esc(a.summary)+'</p><strong class="subheading">Vorgeschlagene Arbeitsschritte</strong><ul>'+taskHtml+'</ul><strong class="subheading">Noch beim Kunden klären</strong><ul>'+questionHtml+'</ul>'+(assumptionHtml?'<strong class="subheading">Annahmen / Unsicherheiten</strong><ul>'+assumptionHtml+'</ul>':'')+'<small>Bitte alle Vorschläge prüfen und vor einer Zusage mit dem Kunden abstimmen. Es wird kein Preis automatisch festgelegt.</small></div>'+
  '<div class="detail-message">'+esc(r.message)+'</div>'+
  '<div class="detail-actions"><button class="primary-button" data-action="make-quote" data-id="'+r.id+'" type="button">'+(linkedQuote?"Angebotsentwurf prüfen →":"Angebot vorbereiten →")+'</button><button class="secondary-button" data-action="cycle-status" data-id="'+r.id+'" type="button">Status ändern</button></div>';
  openDialog("detailModal");
 }
-
 function openQuote(requestId,quoteId){
  const form=document.getElementById("quoteForm");form.reset();
  const r=requests.find(item=>item.id===requestId);
@@ -278,6 +318,31 @@ document.getElementById("globalSearch").addEventListener("input",event=>{
  query=event.target.value.trim().toLowerCase();activeView="requests";activeFilter="Alle";
  document.querySelectorAll(".nav-item[data-view]").forEach(button=>button.classList.toggle("active",button.dataset.view==="requests"));render();
 });
+
+document.getElementById("aiConnectButton").addEventListener("click",openAIConnect);
+document.getElementById("aiLoginForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const form=event.currentTarget;
+ const button=form.querySelector('button[type="submit"]');
+ const error=document.getElementById("aiLoginError");
+ const password=form.elements.password.value;
+ button.disabled=true;button.textContent="Verbinde …";error.hidden=true;
+ try{
+  const response=await fetch("/api/login",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({password})});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||"Anmeldung fehlgeschlagen.");
+  form.reset();
+  await refreshAIStatus();
+  closeDialog("aiLoginModal");
+  notify("Gemini ist für diese Sitzung freigeschaltet.");
+ }catch(err){
+  error.textContent=err.message;
+  error.hidden=false;
+ }finally{
+  button.disabled=false;button.innerHTML='KI freischalten <span>→</span>';
+ }
+});
+
 document.getElementById("dismissBanner").addEventListener("click",()=>document.querySelector(".demo-banner").classList.add("hidden"));
 document.getElementById("noticeButton").addEventListener("click",()=>notify("Du bist im Demo-Modus. Es gibt keine externen Benachrichtigungen."));
 document.addEventListener("keydown",event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==="k"){event.preventDefault();document.getElementById("globalSearch").focus();}});
