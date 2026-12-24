@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10172c">
+  <meta name="description" content="Finde Ideen, Orte, Hobbys und neue Möglichkeiten, die zu dir passen.">
+  <title>FindIt — Entdecke, was als Nächstes kommt</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%237c6cff'/%3E%3Cpath d='M43 20a23 23 0 1 0 14 41l18 18 9-9-18-18A23 23 0 0 0 43 20Zm0 12a11 11 0 1 1 0 22 11 11 0 0 1 0-22Z' fill='white'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="top-glow" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="FindIt Startseite">
+      <span class="brand-mark">f<span>.</span></span>
+      <span>find<span class="brand-dot">it</span></span>
+    </a>
+    <nav class="main-nav" aria-label="Hauptnavigation">
+      <a href="#entdecken">Entdecken</a>
+      <a href="#so-funktionierts">So funktioniert's</a>
+      <a href="#partner">Für Anbieter</a>
+    </nav>
+    <button class="saved-nav" id="savedNav" type="button" aria-label="Favoriten anzeigen">
+      <span aria-hidden="true">♡</span> Gespeichert <b id="savedCount">0</b>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-pulse"></span> DEIN NÄCHSTER LIEBLINGSMOMENT WARTET</div>
+        <h1>Du suchst nicht.<br><span>Du entdeckst.</span></h1>
+        <p class="hero-text">Neue Hobbys, clevere Ideen und Dinge, von denen du noch gar nicht wusstest, dass du sie suchst.</p>
+        <a class="text-link" href="#entdecken">Lass dich inspirieren <span aria-hidden="true">↘</span></a>
+      </div>
+      <div class="hero-art" aria-label="Abstrakte Illustration einer Entdeckung">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="orbit-dot dot-a"></div><div class="orbit-dot dot-b"></div><div class="orbit-dot dot-c"></div>
+        <div class="hero-glass"><span class="glass-star">✳</span><span class="glass-handle"></span></div>
+        <div class="float-card float-card-top"><span class="float-icon">✦</span><span><b>Etwas Neues</b><small>wartet auf dich</small></span></div>
+        <div class="float-card float-card-bottom"><span class="float-emoji">🌱</span><span><b>Heute entdecken</b><small>Dein Moment beginnt hier</small></span></div>
+      </div>
+    </section>
+
+    <section class="search-panel" id="entdecken">
+      <div class="search-heading">
+        <div><span class="section-kicker">FINDE DEINEN FUNKEN</span><h2>Was möchtest du entdecken?</h2></div>
+        <span class="search-spark" aria-hidden="true">✳</span>
+      </div>
+      <form class="search-box" id="searchForm" role="search">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <label class="sr-only" for="searchInput">Wonach suchst du?</label>
+        <input id="searchInput" type="search" placeholder="z. B. neues Hobby, kostenlos, kreativ …" autocomplete="off">
+        <button class="search-submit" type="submit">Entdecken <span aria-hidden="true">→</span></button>
+      </form>
+      <div class="quick-searches"><span>Beliebt:</span>
+        <button type="button" data-query="kostenlos">Kostenlos</button>
+        <button type="button" data-query="kreativ">Kreativ</button>
+        <button type="button" data-query="draußen">Draußen</button>
+        <button type="button" data-query="lernen">Etwas lernen</button>
+      </div>
+    </section>
+
+    <section class="discover-section">
+      <div class="section-head">
+        <div><span class="section-kicker">DEIN SUCHRAUM</span><h2>In welche Richtung geht's?</h2></div>
+        <button class="ghost-button" id="randomButton" type="button"><span>⤨</span> Überrasch mich</button>
+      </div>
+      <div class="category-list" id="categoryList" aria-label="Kategorien">
+        <button class="category-chip active" type="button" data-category="Alle"><span>✦</span> Alles</button>
+        <button class="category-chip" type="button" data-category="Freizeit"><span>☀</span> Freizeit</button>
+        <button class="category-chip" type="button" data-category="Lernen"><span>↗</span> Lernen</button>
+        <button class="category-chip" type="button" data-category="Kreativ"><span>✎</span> Kreativ</button>
+        <button class="category-chip" type="button" data-category="Draußen"><span>⌁</span> Draußen</button>
+        <button class="category-chip" type="button" data-category="Community"><span>♡</span> Community</button>
+      </div>
+    </section>
+
+    <section class="results-section" aria-live="polite">
+      <div class="results-head"><div><span class="section-kicker" id="resultsKicker">FRISCH FÜR DICH</span><h2 id="resultsTitle">Kleine Ideen, große Möglichkeiten.</h2></div><span class="result-count" id="resultCount">12 Entdeckungen</span></div>
+      <div class="idea-grid" id="ideaGrid"></div>
+      <div class="empty-state" id="emptyState" hidden><span>◌</span><h3>Noch nichts gefunden.</h3><p>Versuch einen anderen Suchbegriff oder wähle eine andere Kategorie.</p><button class="ghost-button" id="resetButton" type="button">Alle Ideen ansehen</button></div>
+    </section>
+
+    <section class="how-section" id="so-funktionierts">
+      <div class="how-intro"><span class="section-kicker">WENIGER SUCHEN. MEHR FINDEN.</span><h2>Ein guter Fund<br><span>verändert den Tag.</span></h2><p>FindIt bringt frische Ideen in deinen Alltag. Ohne endloses Scrollen und ohne komplizierte Suche.</p></div>
+      <div class="steps">
+        <article class="step"><span class="step-number">01</span><div class="step-icon purple">⌕</div><h3>Erzähl, was dich reizt.</h3><p>Suche nach einem Thema oder stöbere durch die Kategorien.</p></article>
+        <article class="step"><span class="step-number">02</span><div class="step-icon orange">✳</div><h3>Entdecke neue Wege.</h3><p>Finde Ideen, die zu deiner Neugier und deinen Interessen passen.</p></article>
+        <article class="step"><span class="step-number">03</span><div class="step-icon green">♡</div><h3>Behalte deine Favoriten.</h3><p>Speichere spannende Funde direkt in deinem Browser.</p></article>
+      </div>
+    </section>
+
+    <section class="partner-section" id="partner">
+      <div class="partner-orb" aria-hidden="true">↗</div>
+      <div><span class="section-kicker">FÜR MACHER & ANBIETER</span><h2>Eine gute Idee verdient<br>mehr Aufmerksamkeit.</h2><p>Du bietest einen Kurs, ein Event oder ein besonderes Projekt an? FindIt soll künftig auch spannende Angebote sichtbar machen.</p></div>
+      <div class="partner-action"><span class="coming-soon">IN VORBEREITUNG</span><p>Partnerschaften und hervorgehobene Empfehlungen sind für eine spätere Version geplant.</p><a class="partner-link" href="mailto:partners@findit.example?subject=FindIt%20Partnerschaft">Interesse vormerken <span>→</span></a></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="#"><span class="brand-mark">f<span>.</span></span><span>find<span class="brand-dot">it</span></span></a>
+    <p>Neugier ist ein guter Anfang.</p>
+    <div class="footer-meta"><span>© <span id="year"></span> FindIt</span><span>Eine unabhängige Entdeckungsplattform</span></div>
+  </footer>
+
+  <dialog class="idea-dialog" id="ideaDialog">
+    <button class="dialog-close" id="dialogClose" aria-label="Schließen" type="button">×</button>
+    <div id="dialogContent"></div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
